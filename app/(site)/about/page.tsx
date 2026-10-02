@@ -1,0 +1,93 @@
+import Link from 'next/link';
+import type { CSSProperties } from 'react';
+import { aboutSections } from '../../../lib/about-navigation';
+
+// Public website route.
+
+export default function AboutContent() {
+  return (
+    <main>
+<section className="page-hero py-28 md:py-36 text-white" style={{ '--hero': "url('https://i0.wp.com/rcu.lk/wp-content/uploads/2026/08/1-scaled.jpg?fit=1920%2C2560&ssl=1')" } as CSSProperties}>
+<div className="max-w-7xl mx-auto px-5">
+<p className="section-label text-[#efd77f]">The official alumni association</p>
+<h1 className="text-5xl md:text-6xl mt-3">History &amp; Structure</h1>
+<p className="max-w-xl mt-5 text-lg text-slate-200">The Royal College Union was established on 17 January 1891.</p>
+</div>
+</section>
+<section className="py-20">
+<div className="max-w-5xl mx-auto px-5 text-center">
+<p className="section-label">Our history</p>
+<h2 className="text-4xl md:text-5xl mt-3">A legacy of devotion to Mother Royal.</h2>
+<p className="max-w-3xl mx-auto text-slate-600 leading-8 mt-7">The RCU has played its part in making Royal College what it is today. Playing the roles of past pupil, guardian, parent, friend and sibling, the Union has nurtured the College to become the country’s premier institution in primary and secondary education.</p>
+</div>
+</section>
+<section className="bg-[#f5f7fa] py-20">
+<div className="max-w-7xl mx-auto px-5 grid md:grid-cols-3 gap-7">
+<div className="bg-white p-8">
+<p className="text-[#e5b634] text-3xl">01</p>
+<h3 className="text-2xl mt-5">Principal</h3>
+<p className="mt-4 leading-7 text-slate-600">The Principal of Royal College serves as the ex officio President of the Union.</p>
+</div>
+<div className="bg-white p-8">
+<p className="text-[#e5b634] text-3xl">02</p>
+<h3 className="text-2xl mt-5">Council</h3>
+<p className="mt-4 leading-7 text-slate-600">Nine main office bearers are elected at the AGM and the Council comprises 288 members.</p>
+</div>
+<div className="bg-white p-8">
+<p className="text-[#e5b634] text-3xl">03</p>
+<h3 className="text-2xl mt-5">Trust &amp; Finance</h3>
+<p className="mt-4 leading-7 text-slate-600">The RCU Trust and Finance Committee administer funds and endowments responsibly.</p>
+</div>
+</div>
+</section>
+<section className="py-20">
+<div className="max-w-7xl mx-auto px-5 grid lg:grid-cols-2 gap-16">
+<div>
+<p className="section-label">How we serve</p>
+<h2 className="text-4xl mt-3">The RCU in action.</h2>
+<div className="mt-9 space-y-7">
+<div className="timeline-item pl-7">
+<h3 className="text-xl">Student welfare</h3>
+<p className="mt-2 text-slate-600 leading-7">The Union and its affiliates fund co-curricular, extra-curricular, sports, skills development, scholarships and student welfare.</p>
+</div>
+<div className="timeline-item pl-7">
+<h3 className="text-xl">Infrastructure</h3>
+<p className="mt-2 text-slate-600 leading-7">The RCU has built and donated the RC Sports Complex, swimming pool, new hostel, Skills Development Centre and JRJ Pavilion.</p>
+</div>
+<div className="timeline-item pl-7">
+<h3 className="text-xl">Loyalty Pledge</h3>
+<p className="mt-2 text-slate-600 leading-7">The Loyalty Pledge supports academically, aesthetically and athletically capable students through voluntary alumni donations.</p>
+</div>
+</div>
+</div>
+<img className="w-full h-[500px] object-cover" src="https://i0.wp.com/rcu.lk/wp-content/uploads/2026/07/750553758_1039009195171225_9160568041687835644_n.jpg?fit=851%2C1363&ssl=1" alt="Royal College Union leadership" />
+</div>
+</section>
+<section className="bg-[#f5f7fa] py-20">
+<div className="max-w-7xl mx-auto px-5">
+<div className="max-w-2xl">
+<p className="section-label">Explore the Union</p>
+<h2 className="text-4xl mt-3">Our people, purpose and governance.</h2>
+<p className="mt-4 leading-7 text-slate-600">Learn more about the RCU, its Council and the people who help guide its work.</p>
+</div>
+<div className="mt-10 grid md:grid-cols-2 gap-6">
+{aboutSections.map((section) => <div key={section.label} className="bg-white p-7 border border-slate-100">
+<h3 className="text-2xl text-[#062e67]">{section.label}</h3>
+<div className="mt-5 grid sm:grid-cols-2 gap-3">
+{section.links.map((item) => <Link key={item.href} href={item.href} target={item.external ? '_blank' : undefined} rel={item.external ? 'noreferrer' : undefined} className="group flex items-center justify-between border border-slate-200 px-4 py-3 text-sm font-bold text-[#062e67] hover:border-[#e5b634] hover:bg-[#fffaf0]">{item.label}<span aria-hidden="true" className="text-[#b58b18]">{item.external ? '↗' : '→'}</span></Link>)}
+</div>
+</div>)}
+</div>
+</div>
+</section>
+<section className="bg-[#062e67] text-white py-16">
+<div className="max-w-5xl mx-auto px-5 text-center">
+<p className="section-label text-[#e5c24a]">Join the Union</p>
+<h2 className="text-4xl mt-3">Be part of the RCU legacy.</h2>
+<Link className="btn-primary mt-7" href="/member">Join the RCU →</Link>
+</div>
+</section>
+</main>
+  );
+}
+
