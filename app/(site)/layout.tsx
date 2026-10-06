@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { DM_Sans, Playfair_Display } from 'next/font/google';
+import { headers } from 'next/headers';
 import { SiteFooter, SiteHeader } from '../../components/SiteChrome';
 import { getNavigationItems } from '../../lib/content';
 import '../globals.css';
@@ -17,10 +18,11 @@ const themeBootstrap = `(() => { try { const theme = localStorage.getItem('royal
 export const dynamic = 'force-dynamic';
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const navigationItems = await getNavigationItems();
+  const [navigationItems, requestHeaders] = await Promise.all([getNavigationItems(), headers()]);
+  const nonce = requestHeaders.get('x-nonce') || undefined;
   return (
     <html lang="en" suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: themeBootstrap }} /></head>
+      <head><script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeBootstrap }} /></head>
       <body className={`${dmSans.variable} ${playfairDisplay.variable}`}>
         <SiteHeader navigationItems={navigationItems} />
         {children}

@@ -1,6 +1,5 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@config "../tailwind.config.ts";
+@import "tailwindcss";
 
 :root { color-scheme:light; --royal:#062e67; --royal-dark:#031b3d; --gold:#e5b634; --ink:#0f2441; --mist:#f5f7fa; --surface:#fff; --surface-soft:#f5f7fa; --text-muted:#52677f; --border:#d9e1eb; --shadow:rgba(3,27,61,.16); --radius-sm:12px; --radius-md:20px; --radius-lg:30px; }
 :root[data-theme="dark"] { color-scheme:dark; --royal:#6aa9ff; --royal-dark:#071a35; --gold:#f3c84d; --ink:#edf4ff; --mist:#0d1d35; --surface:#09182d; --surface-soft:#0d213d; --text-muted:#b9c8dc; --border:#294664; --shadow:rgba(0,0,0,.38); }
