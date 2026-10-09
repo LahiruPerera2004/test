@@ -164,7 +164,7 @@ export interface Homepage {
   heroTitle: string;
   heroText?: string | null;
   /**
-   * Use an HTTPS image URL hosted on i0.wp.com.
+   * Enter an image URL.
    */
   heroImage?: string | null;
   updatedAt: string;
@@ -177,8 +177,12 @@ export interface Homepage {
 export interface Post {
   id: string;
   title: string;
-  slug: string;
   excerpt?: string | null;
+  content?: string | null;
+  /**
+   * Lower numbers appear first.
+   */
+  displayOrder?: number | null;
   publishedAt?: string | null;
   image?: string | null;
   updatedAt: string;
@@ -193,7 +197,6 @@ export interface Offer {
   title: string;
   partner?: string | null;
   summary?: string | null;
-  url?: string | null;
   image?: string | null;
   orderRank?: number | null;
   updatedAt: string;
@@ -402,8 +405,9 @@ export interface HomepageSelect<T extends boolean = true> {
  */
 export interface PostsSelect<T extends boolean = true> {
   title?: T;
-  slug?: T;
   excerpt?: T;
+  content?: T;
+  displayOrder?: T;
   publishedAt?: T;
   image?: T;
   updatedAt?: T;
@@ -417,7 +421,6 @@ export interface OffersSelect<T extends boolean = true> {
   title?: T;
   partner?: T;
   summary?: T;
-  url?: T;
   image?: T;
   orderRank?: T;
   updatedAt?: T;

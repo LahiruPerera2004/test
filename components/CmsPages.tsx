@@ -1,9 +1,10 @@
 import type { CmsGalleryItem, CmsOffer, CmsPost } from '../lib/content';
+import { NewsGrid } from './NewsGrid';
 
 const imageUrl = (image?: string) => image || undefined;
 
 export function CmsNewsPage({ posts }: { posts: CmsPost[] }) {
-  return <main><section className="bg-[#062e67] text-white py-20"><div className="max-w-7xl mx-auto px-5"><p className="section-label text-[#e5c24a]">Royal College Union</p><h1 className="text-5xl md:text-6xl mt-3">RCU News</h1><p className="max-w-xl text-slate-200 mt-4">Stay updated with our latest news and articles.</p></div></section><section className="bg-[#f5f7fa] py-20"><div className="max-w-7xl mx-auto px-5 grid md:grid-cols-3 gap-7">{posts.map((post) => <article key={post._id} className="bg-white border border-slate-200"><div className="h-56 bg-[#062e67]">{imageUrl(post.image) && <img className="w-full h-full object-cover" src={imageUrl(post.image)} alt={post.title} />}</div><div className="p-6"><p className="section-label">{post.publishedAt ? new Date(post.publishedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : 'RCU News'}</p><h2 className="text-2xl mt-3 leading-snug">{post.title}</h2>{post.excerpt && <p className="text-slate-600 leading-7 mt-3">{post.excerpt}</p>}</div></article>)}</div></section></main>;
+  return <main><section className="bg-[#062e67] text-white py-20"><div className="max-w-7xl mx-auto px-5"><p className="section-label text-[#e5c24a]">Royal College Union</p><h1 className="text-5xl md:text-6xl mt-3">RCU News</h1><p className="max-w-xl text-slate-200 mt-4">Stay updated with our latest news and articles.</p></div></section><section className="bg-[#f5f7fa] py-20"><div className="max-w-7xl mx-auto px-5"><NewsGrid posts={posts} /></div></section></main>;
 }
 
 export function CmsOffersPage({ offers }: { offers: CmsOffer[] }) {

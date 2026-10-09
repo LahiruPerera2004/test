@@ -8,7 +8,7 @@ import type { CmsNavigationItem } from '../lib/content';
 import { organisationLinks, orgacoSections } from '../lib/organisation-navigation';
 
 const navigation = [
-  ['News', '/news'], ['Contact', '/contact'],
+  ['News', '/news'], ['Events', '/event'], ['Contact', '/contact'],
 ] as const;
 
 function ThemeToggle() {
@@ -28,6 +28,15 @@ export function SiteHeader({ navigationItems = [] }: { navigationItems?: CmsNavi
   const [menuOpen, setMenuOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [organisationsOpen, setOrganisationsOpen] = useState(false);
+  const [aboutHoverEnabled, setAboutHoverEnabled] = useState(true);
+  const [organisationsHoverEnabled, setOrganisationsHoverEnabled] = useState(true);
+  const [hasScrolled, setHasScrolled] = useState(false);
+  useEffect(() => {
+    const updateScrolledState = () => setHasScrolled(window.scrollY > 24);
+    updateScrolledState();
+    window.addEventListener('scroll', updateScrolledState, { passive: true });
+    return () => window.removeEventListener('scroll', updateScrolledState);
+  }, []);
   const navClass = (href: string, mobile = false) => `${mobile ? 'block ' : ''}nav-link ${pathname === href ? 'is-active' : ''}`;
   const aboutActive = pathname === '/about' || pathname.startsWith('/about/');
   const organisationsActive = pathname === '/organisations' || pathname.startsWith('/organisations/');
@@ -77,14 +86,14 @@ export function SiteHeader({ navigationItems = [] }: { navigationItems?: CmsNavi
   </>;
 
   return (
-    <header className="site-header bg-white shadow-sm">
-      <div className="max-w-7xl mx-auto px-5 h-20 flex items-center justify-between gap-4">
-        <Link href="/" className="flex items-center gap-3" aria-label="Royal College Union home"><span className="brand-seal" aria-hidden="true">RC</span><span className="leading-tight"><strong className="block text-[13px] tracking-[.16em] uppercase text-[#062e67]">Royal College</strong><span className="text-[10px] font-bold tracking-[.16em] uppercase text-[#b58b18]">Union</span></span></Link>
+    <header className={`site-header ${hasScrolled ? 'site-header--scrolled' : ''}`}>
+      <div className="site-header-inner max-w-7xl mx-auto px-5 h-20 flex items-center justify-between gap-4">
+        <Link href="/" className="site-brand" aria-label="Royal College Union home"><img className="brand-mark brand-mark--header" src="https://i0.wp.com/rcu.lk/wp-content/uploads/2023/03/Royal-College-Union-final.png?w=350&ssl=1" alt="" width={350} height={350} /></Link>
         <nav className="hidden lg:flex items-center gap-7" aria-label="Primary navigation">
           <Link href="/" className={navClass('/')}>Home</Link>
-          <div className="about-menu-wrap">
+          <div className={`about-menu-wrap ${aboutHoverEnabled ? 'is-hover-enabled' : ''}`} onMouseEnter={() => setAboutHoverEnabled(true)} onMouseLeave={() => { setAboutOpen(false); setAboutHoverEnabled(true); }} onClickCapture={(event) => { if (event.target instanceof Element && event.target.closest('a')) { setAboutHoverEnabled(false); closeMenus(); } }}>
             <span className="flex items-center gap-1">
-              <Link href="/about" className={`nav-link ${aboutActive ? 'is-active' : ''}`}>About</Link>
+              <Link href="/about" onClick={closeMenus} className={`nav-link ${aboutActive ? 'is-active' : ''}`}>About</Link>
               <button type="button" className="about-menu-toggle" aria-expanded={aboutOpen} aria-controls="about-navigation" onClick={() => setAboutOpen((open) => !open)} aria-label="Show About navigation">⌄</button>
             </span>
             <div id="about-navigation" className={`about-menu ${aboutOpen ? 'is-open' : ''}`}>
@@ -92,9 +101,9 @@ export function SiteHeader({ navigationItems = [] }: { navigationItems?: CmsNavi
               {aboutLinks()}
             </div>
           </div>
-          <div className="organisation-menu-wrap">
+          <div className={`organisation-menu-wrap ${organisationsHoverEnabled ? 'is-hover-enabled' : ''}`} onMouseEnter={() => setOrganisationsHoverEnabled(true)} onMouseLeave={() => { setOrganisationsOpen(false); setOrganisationsHoverEnabled(true); }} onClickCapture={(event) => { if (event.target instanceof Element && event.target.closest('a')) { setOrganisationsHoverEnabled(false); closeMenus(); } }}>
             <span className="flex items-center gap-1">
-              <Link href="/organisations" className={`nav-link ${organisationsActive ? 'is-active' : ''}`}>Organisations</Link>
+              <Link href="/organisations" onClick={closeMenus} className={`nav-link ${organisationsActive ? 'is-active' : ''}`}>Organisations</Link>
               <button type="button" className="about-menu-toggle" aria-expanded={organisationsOpen} aria-controls="organisations-navigation" onClick={() => setOrganisationsOpen((open) => !open)} aria-label="Show Organisations navigation">⌄</button>
             </span>
             <div id="organisations-navigation" className={`about-menu organisation-menu ${organisationsOpen ? 'is-open' : ''}`}>
@@ -136,8 +145,8 @@ export function SiteFooter() {
   return (
     <footer className="footer text-white pt-14 pb-7">
       <div className="max-w-7xl mx-auto px-5 grid md:grid-cols-4 gap-10">
-        <div className="md:col-span-2"><div className="flex items-center gap-3"><span className="brand-seal brand-seal--footer" aria-hidden="true">RC</span><p className="font-serif text-xl">Royal College Union</p></div><p className="text-sm leading-7 text-[#bfcee2] max-w-md mt-5">The Official Alumni Association of the past pupils of Royal College, established in 1891.</p></div>
-        <div><p className="text-xs uppercase tracking-widest font-bold text-[#e5b634]">Quick links</p><div className="mt-4 space-y-3 text-sm"><Link className="footer-link block" href="/">Home</Link><Link className="footer-link block" href="/about/history">History</Link><Link className="footer-link block" href="/news">News</Link><Link className="footer-link block" href="/services">Royalty Plus Offers</Link><Link className="footer-link block" href="/contact">Contact</Link></div></div>
+        <div className="md:col-span-2"><img className="brand-mark brand-mark--footer" src="https://i0.wp.com/rcu.lk/wp-content/uploads/2023/03/Royal-College-Union-final.png?w=350&ssl=1" alt="Royal College Union" width={350} height={350} /><p className="text-sm leading-7 text-[#bfcee2] max-w-md mt-5">The Official Alumni Association of the past pupils of Royal College, established in 1891.</p></div>
+        <div><p className="text-xs uppercase tracking-widest font-bold text-[#e5b634]">Quick links</p><div className="mt-4 space-y-3 text-sm"><Link className="footer-link block" href="/">Home</Link><Link className="footer-link block" href="/about/history">History</Link><Link className="footer-link block" href="/news">News</Link><Link className="footer-link block" href="/event">Events</Link><Link className="footer-link block" href="/services">Royalty Plus Offers</Link><Link className="footer-link block" href="/contact">Contact</Link></div></div>
         <div><p className="text-xs uppercase tracking-widest font-bold text-[#e5b634]">Join the RCU as a member today!</p><form className="mt-4" onSubmit={(event) => { event.preventDefault(); setResponse('Thank you — your membership request has been received.'); event.currentTarget.reset(); }}><label className="sr-only" htmlFor="footer-email">Email address</label><input id="footer-email" required type="email" placeholder="Your email address" className="w-full p-3 text-sm text-slate-800" /><button className="btn-primary mt-2" type="submit">Join Now</button><p className="text-xs text-[#e5c24a] mt-3" aria-live="polite">{response}</p></form></div>
       </div>
       <div className="max-w-7xl mx-auto px-5 pt-10 mt-10 border-t border-white/15 text-xs text-[#91a7c5] flex justify-between gap-4 flex-wrap"><span>© 2026 Royal College Union</span><span>Rajakeeya Mawatha, Colombo – 00700</span></div>

@@ -7,11 +7,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
-    "migrate:admin-roles": "node --env-file=.env.local scripts/migrate-admin-roles.mjs",
-    "payload": "node --env-file=.env.local ./node_modules/payload/bin.js",
-    "generate:importmap": "payload generate:importmap",
-    "generate:types": "node --env-file=.env.local ./node_modules/payload/bin.js generate:types"
+    "lint": "next lint"
   },
   "dependencies": {
     "@payloadcms/db-mongodb": "^3.90.2",

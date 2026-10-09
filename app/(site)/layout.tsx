@@ -1,12 +1,11 @@
 import type { Metadata } from 'next';
-import { DM_Sans, Playfair_Display } from 'next/font/google';
+import { Manrope } from 'next/font/google';
 import { headers } from 'next/headers';
 import { SiteFooter, SiteHeader } from '../../components/SiteChrome';
 import { getNavigationItems } from '../../lib/content';
 import '../globals.css';
 
-const dmSans = DM_Sans({ subsets: ['latin'], variable: '--font-dm-sans', display: 'swap' });
-const playfairDisplay = Playfair_Display({ subsets: ['latin'], variable: '--font-playfair', display: 'swap' });
+const manrope = Manrope({ subsets: ['latin'], variable: '--font-manrope', display: 'swap' });
 
 export const metadata: Metadata = {
   title: 'Royal College Union | Colombo',
@@ -23,7 +22,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html lang="en" suppressHydrationWarning>
       <head><script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeBootstrap }} /></head>
-      <body className={`${dmSans.variable} ${playfairDisplay.variable}`}>
+      <body className={manrope.variable}>
         <SiteHeader navigationItems={navigationItems} />
         {children}
         <SiteFooter />

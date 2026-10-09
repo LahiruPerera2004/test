@@ -42,18 +42,7 @@ function isSafePublicLink(value: unknown): value is string {
   }
 }
 
-function isApprovedImageURL(value: unknown): value is string {
-  if (typeof value !== 'string') return false;
-  try {
-    const url = new URL(value);
-    return url.protocol === 'https:' && url.hostname === 'i0.wp.com';
-  } catch {
-    return false;
-  }
-}
-
 const safeLinkValidation = (value: unknown) => isSafePublicLink(value) || 'Enter a site-relative path or HTTPS URL.';
-const approvedImageValidation = (value: unknown) => isApprovedImageURL(value) || 'Enter an HTTPS image URL hosted on i0.wp.com.';
 
 export default buildConfig({
   admin: {
@@ -100,19 +89,20 @@ export default buildConfig({
         { name: 'heroLabel', type: 'text', label: 'Hero label' },
         { name: 'heroTitle', type: 'text', label: 'Hero title', required: true },
         { name: 'heroText', type: 'textarea', label: 'Hero text' },
-        { name: 'heroImage', type: 'text', label: 'Hero image URL', validate: approvedImageValidation, admin: { description: 'Use an HTTPS image URL hosted on i0.wp.com.' } },
+        { name: 'heroImage', type: 'text', label: 'Hero image URL', admin: { description: 'Enter an image URL.' } },
       ],
     },
     {
       slug: 'posts',
-      admin: { useAsTitle: 'title', group: 'Website content', defaultColumns: ['title', 'publishedAt', 'updatedAt'] },
+      admin: { useAsTitle: 'title', group: 'Website content', defaultColumns: ['title', 'displayOrder', 'publishedAt', 'updatedAt'] },
       access: adminOnlyAccess,
       fields: [
         { name: 'title', type: 'text', required: true },
-        { name: 'slug', type: 'text', required: true, unique: true },
         { name: 'excerpt', type: 'textarea', label: 'Summary' },
+        { name: 'content', type: 'textarea', label: 'Full article content' },
+        { name: 'displayOrder', type: 'number', label: 'Display order', defaultValue: 0, admin: { description: 'Lower numbers appear first.' } },
         { name: 'publishedAt', type: 'date', label: 'Published date' },
-        { name: 'image', type: 'text', label: 'Image URL', validate: approvedImageValidation },
+        { name: 'image', type: 'text', label: 'Image URL' },
       ],
     },
     {
@@ -123,8 +113,7 @@ export default buildConfig({
         { name: 'title', type: 'text', required: true },
         { name: 'partner', type: 'text' },
         { name: 'summary', type: 'textarea' },
-        { name: 'url', type: 'text', label: 'Offer URL', validate: safeLinkValidation },
-        { name: 'image', type: 'text', label: 'Image URL', validate: approvedImageValidation },
+        { name: 'image', type: 'text', label: 'Image URL' },
         { name: 'orderRank', type: 'number', label: 'Display order', defaultValue: 0 },
       ],
     },
@@ -135,7 +124,7 @@ export default buildConfig({
       fields: [
         { name: 'title', type: 'text', required: true },
         { name: 'category', type: 'select', options: ['RCU', 'ORGACO', 'Projects'] },
-        { name: 'image', type: 'text', label: 'Image URL', required: true, validate: approvedImageValidation },
+        { name: 'image', type: 'text', label: 'Image URL', required: true },
         { name: 'orderRank', type: 'number', label: 'Display order', defaultValue: 0 },
       ],
     },

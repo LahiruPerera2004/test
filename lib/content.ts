@@ -4,7 +4,7 @@ import config from '../payload.config';
 import { getPayload } from 'payload';
 
 export type Homepage = { _id: string; heroLabel?: string; heroTitle?: string; heroText?: string; heroImage?: string };
-export type CmsPost = { _id: string; title: string; slug?: string; excerpt?: string; publishedAt?: string; image?: string };
+export type CmsPost = { _id: string; title: string; excerpt?: string; content?: string; displayOrder?: number; publishedAt?: string; image?: string };
 export type CmsOffer = { _id: string; title: string; partner?: string; summary?: string; image?: string; url?: string; orderRank?: number };
 export type CmsGalleryItem = { _id: string; title: string; category?: string; image?: string; orderRank?: number };
 export type CmsNavigationItem = { _id: string; area?: 'about' | 'organisations'; group?: string; label: string; href: string; external?: boolean; orderRank?: number };
@@ -24,17 +24,6 @@ function number(value: unknown): number | undefined {
 function documentID(document: ContentDocument): string {
   const value = document.id ?? document._id;
   return typeof value === 'string' ? value : value?.toString?.() || '';
-}
-
-function approvedImageURL(value: unknown): string | undefined {
-  const candidate = text(value);
-  if (!candidate) return undefined;
-  try {
-    const url = new URL(candidate);
-    return url.protocol === 'https:' && url.hostname === 'i0.wp.com' ? url.toString() : undefined;
-  } catch {
-    return undefined;
-  }
 }
 
 function safePublicLink(value: unknown): string | undefined {
@@ -66,22 +55,22 @@ async function find(collection: ContentCollection, options: Record<string, unkno
 }
 
 function homepage(document: ContentDocument): Homepage {
-  return { _id: documentID(document), heroLabel: text(document.heroLabel), heroTitle: text(document.heroTitle), heroText: text(document.heroText), heroImage: approvedImageURL(document.heroImage) };
+  return { _id: documentID(document), heroLabel: text(document.heroLabel), heroTitle: text(document.heroTitle), heroText: text(document.heroText), heroImage: text(document.heroImage) };
 }
 
 function post(document: ContentDocument): CmsPost | null {
   const title = text(document.title);
-  return title ? { _id: documentID(document), title, slug: text(document.slug), excerpt: text(document.excerpt), publishedAt: date(document.publishedAt), image: approvedImageURL(document.image) } : null;
+  return title ? { _id: documentID(document), title, excerpt: text(document.excerpt), content: text(document.content), displayOrder: number(document.displayOrder), publishedAt: date(document.publishedAt), image: text(document.image) } : null;
 }
 
 function offer(document: ContentDocument): CmsOffer | null {
   const title = text(document.title);
-  return title ? { _id: documentID(document), title, partner: text(document.partner), summary: text(document.summary), image: approvedImageURL(document.image), url: safePublicLink(document.url), orderRank: number(document.orderRank) } : null;
+  return title ? { _id: documentID(document), title, partner: text(document.partner), summary: text(document.summary), image: text(document.image), url: safePublicLink(document.url), orderRank: number(document.orderRank) } : null;
 }
 
 function galleryItem(document: ContentDocument): CmsGalleryItem | null {
   const title = text(document.title);
-  const image = approvedImageURL(document.image);
+  const image = text(document.image);
   return title && image ? { _id: documentID(document), title, category: text(document.category), image, orderRank: number(document.orderRank) } : null;
 }
 
@@ -110,7 +99,7 @@ export async function getHomepage(): Promise<Homepage | null> {
 }
 
 export async function getPosts(): Promise<CmsPost[]> {
-  return (await find('posts', { limit: 100, sort: '-publishedAt' })).map(post).filter((item): item is CmsPost => Boolean(item));
+  return (await find('posts', { limit: 100, sort: 'displayOrder' })).map(post).filter((item): item is CmsPost => Boolean(item));
 }
 
 export async function getOffers(): Promise<CmsOffer[]> {

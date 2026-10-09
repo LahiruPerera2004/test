@@ -1,11 +1,12 @@
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
-import { getHomepage } from '../../lib/content';
+import OffersCarousel from '../../components/OffersCarousel';
+import { getHomepage, getOffers } from '../../lib/content';
 
 export const dynamic = 'force-dynamic';
 
 export default async function HomeContent() {
-  const homepage = await getHomepage();
+  const [homepage, offers] = await Promise.all([getHomepage(), getOffers()]);
   const heroImage = homepage?.heroImage;
   return (
     <main>
@@ -34,11 +35,7 @@ export default async function HomeContent() {
 <Link href="/services" className="mt-7 inline-flex text-sm font-bold text-[#062e67] border-b-2 border-[#e5b634] pb-1">Explore more offers →</Link>
 </div>
 <div className="relative">
-<img data-rcu-source-image className="w-full h-[410px] object-cover" src="https://i0.wp.com/rcu.lk/wp-content/uploads/2025/04/Royalty-Plus-Offer-5.png?fit=300%2C300&ssl=1" alt="Royalty Plus Offer 5" />
-<div className="absolute -bottom-7 -left-4 md:-left-8 bg-[#062e67] text-white p-7 max-w-[260px]">
-<p className="text-4xl font-serif text-[#e5b634]">7</p>
-<p className="mt-1 text-sm font-semibold">Royalty Plus offers</p>
-</div>
+<OffersCarousel offers={offers} />
 </div>
 </div>
 </section>
@@ -85,26 +82,7 @@ export default async function HomeContent() {
 </div>
 </div>
 </section>
-<section className="stat-band text-white">
-<div className="max-w-7xl mx-auto px-5 grid grid-cols-2 md:grid-cols-4">
-<div className="text-center py-12">
-<p className="font-serif text-4xl text-[#e5b634]">1891</p>
-<p className="text-xs uppercase tracking-widest mt-2">Established</p>
-</div>
-<div className="text-center py-12">
-<p className="font-serif text-4xl text-[#e5b634]">RCU</p>
-<p className="text-xs uppercase tracking-widest mt-2">Official alumni association</p>
-</div>
-<div className="text-center py-12">
-<p className="font-serif text-4xl text-[#e5b634]">SERVE</p>
-<p className="text-xs uppercase tracking-widest mt-2">eMagazine</p>
-</div>
-<div className="text-center py-12">
-<p className="font-serif text-4xl text-[#e5b634]">ORGACO</p>
-<p className="text-xs uppercase tracking-widest mt-2">For the RCU</p>
-</div>
-</div>
-</section>
+
 <section className="py-20">
 <div className="max-w-7xl mx-auto px-5">
 <div className="max-w-2xl">

@@ -8,6 +8,7 @@ export function proxy(request: NextRequest) {
 
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
   const development = process.env.NODE_ENV === 'development';
+  const styleSource = development ? "'unsafe-inline'" : `'nonce-${nonce}'`;
   const contentSecurityPolicy = `
     default-src 'self';
     base-uri 'self';
@@ -15,10 +16,10 @@ export function proxy(request: NextRequest) {
     font-src 'self';
     form-action 'self';
     frame-ancestors 'none';
-    img-src 'self' data: https://i0.wp.com;
+    img-src 'self' data: https:;
     object-src 'none';
     script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${development ? " 'unsafe-eval'" : ''};
-    style-src 'self' 'nonce-${nonce}' 'unsafe-inline';
+    style-src 'self' ${styleSource};
     ${development ? '' : 'upgrade-insecure-requests;'}
   `.replace(/\s{2,}/g, ' ').trim();
 
