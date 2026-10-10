@@ -1,54 +1,27 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-
-type EventItem = {
-  title: string;
-  startDate: string;
-  endDate?: string;
-  location: string;
-  description: string;
-};
-
-const events: EventItem[] = [
-  {
-    title: 'Edex Mid Year Expo 2026',
-    startDate: '2026-09-05',
-    endDate: '2026-09-06',
-    location: 'BMICH, Colombo',
-    description: 'The RCU’s EDEX Mid Year Expo bringing students, parents and education partners together.',
-  },
-  {
-    title: '80th Bradby Shield',
-    startDate: '2026-07-25',
-    location: 'Kandy',
-    description: 'The second leg of the annual Royal–Trinity rugby encounter.',
-  },
-  {
-    title: '80th Bradby Shield',
-    startDate: '2026-07-11',
-    location: 'Colombo',
-    description: 'The first leg of the annual Royal–Trinity rugby encounter.',
-  },
-];
+import type { CmsEvent } from '../lib/content';
 
 const dateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
-function eventDate(event: EventItem) {
-  const start = new Date(`${event.startDate}T00:00:00`);
+function eventDate(event: CmsEvent) {
+  const start = new Date(event.startDate);
   if (!event.endDate) return dateFormat.format(start);
 
-  const end = new Date(`${event.endDate}T00:00:00`);
+  const end = new Date(event.endDate);
   return start.getMonth() === end.getMonth()
     ? `${start.toLocaleDateString('en-GB', { day: 'numeric' })}–${dateFormat.format(end)}`
     : `${dateFormat.format(start)} – ${dateFormat.format(end)}`;
 }
 
-function isUpcoming(event: EventItem) {
-  return new Date(`${event.endDate || event.startDate}T23:59:59`) >= new Date();
+function isUpcoming(event: CmsEvent) {
+  const end = new Date(event.endDate || event.startDate);
+  end.setHours(23, 59, 59, 999);
+  return end >= new Date();
 }
 
-export function EventsScreen() {
+export function EventsScreen({ events }: { events: CmsEvent[] }) {
   const [view, setView] = useState<'upcoming' | 'past'>('upcoming');
   const [query, setQuery] = useState('');
   const matchingEvents = useMemo(() => {
@@ -56,6 +29,10 @@ export function EventsScreen() {
     return events.filter((event) => {
       const matchesView = view === 'upcoming' ? isUpcoming(event) : !isUpcoming(event);
       return matchesView && (!term || `${event.title} ${event.location} ${event.description}`.toLocaleLowerCase().includes(term));
+    }).sort((first, second) => {
+      const firstDate = new Date(first.endDate || first.startDate).getTime();
+      const secondDate = new Date(second.endDate || second.startDate).getTime();
+      return view === 'upcoming' ? firstDate - secondDate : secondDate - firstDate;
     });
   }, [query, view]);
 
@@ -92,7 +69,7 @@ export function EventsScreen() {
         <div className="mt-10">
           <p className="section-label">{view === 'upcoming' ? 'Coming up' : 'Our recent gatherings'}</p>
           <h2 className="events-heading mt-2 text-4xl">{view === 'upcoming' ? 'Upcoming events' : 'Latest past events'}</h2>
-          {matchingEvents.length ? <div className="mt-8 grid gap-5 md:grid-cols-3">{matchingEvents.map((event) => <article key={`${event.title}-${event.startDate}`} className="events-card border p-6 transition hover:-translate-y-1 hover:border-[#e5b634] hover:shadow-xl"><p className="text-sm font-extrabold uppercase tracking-[.12em] text-[#b58b18]">{eventDate(event)}</p><h3 className="events-heading mt-4 text-2xl leading-tight">{event.title}</h3><p className="mt-3 text-sm font-bold text-slate-500">{event.location}</p><p className="mt-4 leading-7 text-slate-600">{event.description}</p></article>)}</div> : <div className="events-empty mt-8 border border-dashed px-6 py-14 text-center"><p className="events-heading text-xl font-bold">{view === 'upcoming' ? 'There are no upcoming events.' : 'No past events match your search.'}</p><p className="mt-2 text-slate-600">Please check back soon for the next RCU gathering.</p></div>}
+          {matchingEvents.length ? <div className="mt-8 grid gap-5 md:grid-cols-3">{matchingEvents.map((event) => <article key={event._id} className="events-card overflow-hidden border transition hover:-translate-y-1 hover:border-[#e5b634] hover:shadow-xl">{event.image && <img className="h-48 w-full object-cover" src={event.image} alt={event.title} />}<div className="p-6"><p className="text-sm font-extrabold uppercase tracking-[.12em] text-[#b58b18]">{eventDate(event)}</p><h3 className="events-heading mt-4 text-2xl leading-tight">{event.title}</h3><p className="mt-3 text-sm font-bold text-slate-500">{event.location}</p><p className="mt-4 leading-7 text-slate-600">{event.description}</p>{event.eventUrl && <a className="mt-5 inline-flex text-sm font-bold text-[#062e67]" href={event.eventUrl} target="_blank" rel="noreferrer">Event details <span className="ml-2">↗</span></a>}</div></article>)}</div> : <div className="events-empty mt-8 border border-dashed px-6 py-14 text-center"><p className="events-heading text-xl font-bold">{view === 'upcoming' ? 'There are no upcoming events.' : 'No past events match your search.'}</p><p className="mt-2 text-slate-600">Please check back soon for the next RCU gathering.</p></div>}
         </div>
       </div>
     </section>

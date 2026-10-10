@@ -1,17 +1,21 @@
 import Link from 'next/link';
-import type { CSSProperties } from 'react';
+import HomeScrollStory from '../../components/HomeScrollStory';
+import OfferScrollScene from '../../components/OfferScrollScene';
 import OffersCarousel from '../../components/OffersCarousel';
-import { getHomepage, getOffers } from '../../lib/content';
+import ParallaxHero from '../../components/ParallaxHero';
+import Reveal from '../../components/Reveal';
+import { getEmagazines, getHomepage, getOffers, getPosts } from '../../lib/content';
 
 export const dynamic = 'force-dynamic';
 
 export default async function HomeContent() {
-  const [homepage, offers] = await Promise.all([getHomepage(), getOffers()]);
+  const [homepage, offers, posts, emagazines] = await Promise.all([getHomepage(), getOffers(), getPosts(), getEmagazines()]);
   const heroImage = homepage?.heroImage;
+  const latestEmagazine = emagazines[0];
   return (
     <main>
-<section className="hero flex items-center" style={{ '--hero': `url("${heroImage}")` } as CSSProperties}>
-<div className="max-w-7xl mx-auto px-5 w-full">
+<HomeScrollStory>
+<ParallaxHero image={heroImage}>
 <div className="max-w-2xl text-white">
 <span className="gold-rule">
 </span>
@@ -24,90 +28,67 @@ export default async function HomeContent() {
 <Link className="btn-outline" href="/services">Explore more offers</Link>
 </div>
 </div>
-</div>
-</section>
-<section className="py-20">
-<div className="max-w-7xl mx-auto px-5 grid lg:grid-cols-2 gap-14 items-center">
-<div>
+</ParallaxHero>
+<OfferScrollScene
+  copy={<>
 <p className="section-label">Member benefits</p>
 <h2 className="text-4xl md:text-5xl leading-tight mt-3">RCU Royalty Plus Offers</h2>
 <p className="text-slate-600 leading-8 mt-6">Explore the current Royalty Plus offers available through the Royal College Union.</p>
 <Link href="/services" className="mt-7 inline-flex text-sm font-bold text-[#062e67] border-b-2 border-[#e5b634] pb-1">Explore more offers →</Link>
-</div>
-<div className="relative">
-<OffersCarousel offers={offers} />
-</div>
-</div>
-</section>
-<section className="bg-[#f5f7fa] py-20">
+  </>}
+  visual={<OffersCarousel offers={offers} />}
+/>
+{posts.length > 0 && <section data-scroll-section="stories" className="home-stories bg-[#f5f7fa] py-20">
+<div aria-hidden="true" data-scroll-stories-orb className="scroll-ornament scroll-ornament--stories-orb" />
 <div className="max-w-7xl mx-auto px-5">
-<div className="flex flex-wrap justify-between gap-5 items-end mb-10">
+<Reveal className="flex flex-wrap justify-between gap-5 items-end mb-10">
 <div>
 <p className="section-label">Stories</p>
 <h2 className="text-4xl mt-2">Insights, Updates, and Perspectives from the Royal College Community.</h2>
 </div>
 <Link href="/news" className="font-bold text-sm text-[#062e67]">View all news →</Link>
-</div>
+</Reveal>
 <div className="grid md:grid-cols-3 gap-7">
-<article className="news-card bg-white">
-<div className="image-zoom h-52">
-<img className="w-full h-full object-cover" src="https://i0.wp.com/rcu.lk/wp-content/uploads/2026/09/Hayman.jpg?fit=1350%2C1687&ssl=1" alt="Dr. R. L. Hayman Trophy" />
+{posts.slice(0, 3).map((post, index) => <Reveal key={post._id} delay={0.05 + index * 0.07}><article className="news-card bg-white">
+<div className="image-zoom h-52 bg-[#062e67]">
+{post.image && <img data-scroll-story-image className="w-full h-full object-cover" src={post.image} alt={post.title} />}
 </div>
 <div className="p-6">
-<p className="section-label">September 9, 2026 · No Comments</p>
-<h3 className="text-2xl mt-3 leading-snug">Royal Takes to the Water for the 33rd Dr. R. L. Hayman Trophy</h3>
+<p className="section-label">{post.publishedAt ? new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(post.publishedAt)) : 'RCU News'}</p>
+<h3 className="text-2xl mt-3 leading-snug">{post.title}</h3>
 <Link href="/news" className="inline-block mt-5 text-sm font-bold text-[#062e67]">Read story →</Link>
 </div>
-</article>
-<article className="news-card bg-white">
-<div className="image-zoom h-52">
-<img className="w-full h-full object-cover" src="https://i0.wp.com/rcu.lk/wp-content/uploads/2026/09/WhatsApp-Image-2026-09-02-at-7.05.02-PM.jpeg?fit=1448%2C2048&ssl=1" alt="Royal College U15 Cricket" />
-</div>
-<div className="p-6">
-<p className="section-label">August 13, 2026 · No Comments</p>
-<h3 className="text-2xl mt-3 leading-snug">Edex Mid Year Expo 2026</h3>
-<Link href="/news" className="inline-block mt-5 text-sm font-bold text-[#062e67]">Read story →</Link>
-</div>
-</article>
-<article className="news-card bg-white">
-<div className="image-zoom h-52">
-<img className="w-full h-full object-cover" src="https://i0.wp.com/rcu.lk/wp-content/uploads/2026/08/e9333d72-58c8-489e-9675-8bde7c8a90e6-1.jpeg?fit=1079%2C1084&ssl=1" alt="Royal DS Waterpolo Challenge" />
-</div>
-<div className="p-6">
-<p className="section-label">May 19, 2026 · No Comments</p>
-<h3 className="text-2xl mt-3 leading-snug">The Echoes of Reid Avenue | RCU Members’ Night 2026</h3>
-<Link href="/news" className="inline-block mt-5 text-sm font-bold text-[#062e67]">Read story →</Link>
-</div>
-</article>
+</article></Reveal>)}
 </div>
 </div>
-</section>
+</section>}
 
-<section className="py-20">
+{latestEmagazine && <section data-scroll-section="magazine" className="home-magazine py-20">
+<div aria-hidden="true" data-scroll-magazine-orbit className="scroll-ornament scroll-ornament--magazine-orbit" />
+<div aria-hidden="true" data-scroll-magazine-rays className="scroll-ornament scroll-ornament--magazine-rays" />
 <div className="max-w-7xl mx-auto px-5">
-<div className="max-w-2xl">
-<p className="section-label">RCU</p>
+<Reveal className="max-w-2xl">
+<p className="section-label">RCU &amp; ORGACO</p>
 <h2 className="text-4xl mt-2">SERVE eMagazine</h2>
-</div>
-<div className="grid md:grid-cols-3 gap-6 mt-10">
-<Link className="explore-card p-7 flex flex-col justify-end text-white" href="/gallery" style={{ '--card': "url('https://i0.wp.com/rcu.lk/wp-content/uploads/2026/08/1-scaled.jpg?fit=1920%2C2560&ssl=1')" } as CSSProperties}>
-<p className="text-xs tracking-[.17em] uppercase text-[#e5c24a] font-bold">January 2026 edition</p>
-<h3 className="text-3xl mt-2">SERVE eMagazine</h3>
-<p className="mt-3 text-sm text-slate-200">The e-Bulletin compiled and published by ORGACO on behalf of the RCU.</p>
-</Link>
-<Link className="explore-card p-7 flex flex-col justify-end text-white" href="/news" style={{ '--card': "url('https://i0.wp.com/rcu.lk/wp-content/uploads/2026/06/6a3a03bd-4fb8-4cb5-9702-f9b115fc8c18.jpeg?fit=1280%2C853&ssl=1')" } as CSSProperties}>
-<p className="text-xs tracking-[.17em] uppercase text-[#e5c24a] font-bold">RCU</p>
-<h3 className="text-3xl mt-2">News &amp; Stories</h3>
-<p className="mt-3 text-sm text-slate-200">Read the latest news from the Royal College Union community.</p>
-</Link>
-<Link className="explore-card p-7 flex flex-col justify-end text-white" href="/services" style={{ '--card': "url('https://i0.wp.com/rcu.lk/wp-content/uploads/2026/08/IMG_5728.jpeg?fit=2048%2C1536&ssl=1')" } as CSSProperties}>
-<p className="text-xs tracking-[.17em] uppercase text-[#e5c24a] font-bold">Royalty Plus</p>
-<h3 className="text-3xl mt-2">Explore More Offers</h3>
-<p className="mt-3 text-sm text-slate-200">Discover RCU Royalty Plus offers.</p>
-</Link>
+</Reveal>
+<Reveal delay={0.08} className="emagazine-feature mt-10">
+<a className="emagazine-cover" href={latestEmagazine.readingUrl} target="_blank" rel="noreferrer" aria-label={`Read ${latestEmagazine.title}`}>
+<img data-scroll-magazine-cover src={latestEmagazine.coverImage} alt={`${latestEmagazine.title} cover`} />
+<span aria-hidden="true" data-scroll-magazine-shine className="magazine-cover-shine" />
+</a>
+<div className="emagazine-copy">
+<p className="section-label">Latest edition · {new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' }).format(new Date(latestEmagazine.issueDate))}</p>
+<h3 className="text-4xl md:text-5xl leading-tight mt-3">{latestEmagazine.title}</h3>
+{latestEmagazine.summary && <p className="mt-6 max-w-xl leading-8 text-slate-600">{latestEmagazine.summary}</p>}
+<div className="mt-8 flex flex-wrap items-center gap-5">
+<a className="btn-primary" href={latestEmagazine.readingUrl} target="_blank" rel="noreferrer">View latest magazine <span>↗</span></a>
+<Link href="/gallery" className="emagazine-archive-link">View all editions <span>→</span></Link>
 </div>
 </div>
-</section>
+</Reveal>
+</div>
+</section>}
+</HomeScrollStory>
 </main>
   );
 }

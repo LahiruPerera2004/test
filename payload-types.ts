@@ -72,8 +72,8 @@ export interface Config {
     posts: Post;
     offers: Offer;
     galleryItems: GalleryItem;
-    navigationItems: NavigationItem;
-    informationPages: InformationPage;
+    emagazines: Emagazine;
+    events: Event;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -86,8 +86,8 @@ export interface Config {
     posts: PostsSelect<false> | PostsSelect<true>;
     offers: OffersSelect<false> | OffersSelect<true>;
     galleryItems: GalleryItemsSelect<false> | GalleryItemsSelect<true>;
-    navigationItems: NavigationItemsSelect<false> | NavigationItemsSelect<true>;
-    informationPages: InformationPagesSelect<false> | InformationPagesSelect<true>;
+    emagazines: EmagazinesSelect<false> | EmagazinesSelect<true>;
+    events: EventsSelect<false> | EventsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -155,40 +155,55 @@ export interface User {
   collection: 'users';
 }
 /**
+ * Edit the content shown in the main homepage hero.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "homepage".
  */
 export interface Homepage {
   id: string;
+  /**
+   * Short text above the main heading.
+   */
   heroLabel?: string | null;
   heroTitle: string;
   heroText?: string | null;
   /**
-   * Enter an image URL.
+   * Paste a full HTTPS image URL.
    */
   heroImage?: string | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
+ * Stories displayed on the News page and homepage.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "posts".
  */
 export interface Post {
   id: string;
   title: string;
+  /**
+   * Used on news cards.
+   */
   excerpt?: string | null;
   content?: string | null;
   /**
-   * Lower numbers appear first.
+   * Lower numbers appear first on the homepage.
    */
   displayOrder?: number | null;
   publishedAt?: string | null;
+  /**
+   * Paste a full HTTPS image URL.
+   */
   image?: string | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
+ * Member offers displayed in the Royalty Plus section.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "offers".
  */
@@ -197,7 +212,13 @@ export interface Offer {
   title: string;
   partner?: string | null;
   summary?: string | null;
+  /**
+   * Paste a full HTTPS image URL.
+   */
   image?: string | null;
+  /**
+   * Lower numbers appear first.
+   */
   orderRank?: number | null;
   updatedAt: string;
   createdAt: string;
@@ -216,56 +237,60 @@ export interface GalleryItem {
   createdAt: string;
 }
 /**
+ * Magazine editions for the homepage feature and SERVE archive.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "navigationItems".
+ * via the `definition` "emagazines".
  */
-export interface NavigationItem {
+export interface Emagazine {
   id: string;
-  area: 'about' | 'organisations';
   /**
-   * Menu heading, for example “Royal College Union” or “Projects”.
+   * For example, “SERVE June 2026 Edition”.
    */
-  group: string;
-  label: string;
-  href: string;
-  external?: boolean | null;
-  orderRank?: number | null;
+  title: string;
+  /**
+   * The archive uses this to show the newest edition first.
+   */
+  issueDate: string;
+  /**
+   * Shown beside the latest edition on the homepage.
+   */
+  summary?: string | null;
+  /**
+   * Paste a full HTTPS image URL.
+   */
+  coverImage: string;
+  /**
+   * Paste the PDF or FlipHTML5 HTTPS URL.
+   */
+  readingUrl: string;
   updatedAt: string;
   createdAt: string;
 }
 /**
+ * Events are automatically separated into upcoming and past on the public Events page.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "informationPages".
+ * via the `definition` "events".
  */
-export interface InformationPage {
+export interface Event {
   id: string;
-  area: 'about' | 'organisations';
-  /**
-   * Route without the leading slash, e.g. about/history.
-   */
-  slug: string;
-  eyebrow?: string | null;
   title: string;
-  intro?: string | null;
-  paragraphs?:
-    | {
-        content: string;
-        id?: string | null;
-      }[]
-    | null;
-  detailSections?:
-    | {
-        heading: string;
-        description?: string | null;
-        entries?:
-          | {
-              content: string;
-              id?: string | null;
-            }[]
-          | null;
-        id?: string | null;
-      }[]
-    | null;
+  startDate: string;
+  /**
+   * Leave empty for a one-day event.
+   */
+  endDate?: string | null;
+  location: string;
+  description: string;
+  /**
+   * Paste a full HTTPS image URL.
+   */
+  image?: string | null;
+  /**
+   * Optional HTTPS URL for registration or event details.
+   */
+  eventUrl?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -314,12 +339,12 @@ export interface PayloadLockedDocument {
         value: string | GalleryItem;
       } | null)
     | ({
-        relationTo: 'navigationItems';
-        value: string | NavigationItem;
+        relationTo: 'emagazines';
+        value: string | Emagazine;
       } | null)
     | ({
-        relationTo: 'informationPages';
-        value: string | InformationPage;
+        relationTo: 'events';
+        value: string | Event;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -440,47 +465,29 @@ export interface GalleryItemsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "navigationItems_select".
+ * via the `definition` "emagazines_select".
  */
-export interface NavigationItemsSelect<T extends boolean = true> {
-  area?: T;
-  group?: T;
-  label?: T;
-  href?: T;
-  external?: T;
-  orderRank?: T;
+export interface EmagazinesSelect<T extends boolean = true> {
+  title?: T;
+  issueDate?: T;
+  summary?: T;
+  coverImage?: T;
+  readingUrl?: T;
   updatedAt?: T;
   createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "informationPages_select".
+ * via the `definition` "events_select".
  */
-export interface InformationPagesSelect<T extends boolean = true> {
-  area?: T;
-  slug?: T;
-  eyebrow?: T;
+export interface EventsSelect<T extends boolean = true> {
   title?: T;
-  intro?: T;
-  paragraphs?:
-    | T
-    | {
-        content?: T;
-        id?: T;
-      };
-  detailSections?:
-    | T
-    | {
-        heading?: T;
-        description?: T;
-        entries?:
-          | T
-          | {
-              content?: T;
-              id?: T;
-            };
-        id?: T;
-      };
+  startDate?: T;
+  endDate?: T;
+  location?: T;
+  description?: T;
+  image?: T;
+  eventUrl?: T;
   updatedAt?: T;
   createdAt?: T;
 }

@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { getInformationPage } from '../lib/content';
 import { organisationLinks, orgacoSections } from '../lib/organisation-navigation';
 
 type InformationSection = {
@@ -37,20 +36,12 @@ function OrganisationLinks() {
   </aside>;
 }
 
-export async function OrganisationInformationPage({ slug, eyebrow, title, intro, paragraphs = [], sections = [] }: OrganisationInformationPageProps) {
-  const managed = await getInformationPage(slug);
-  const cmsParagraphs = managed?.paragraphs?.map((paragraph) => paragraph.content || '').filter(Boolean) || [];
-  const cmsSections = managed?.detailSections?.map((section) => ({ heading: section.heading || '', description: section.description, entries: section.entries?.map((entry) => entry.content || '').filter(Boolean) || [] })).filter((section) => section.heading) || [];
-  const pageEyebrow = managed?.eyebrow || eyebrow;
-  const pageTitle = managed?.title || title;
-  const pageIntro = managed?.intro || intro;
-  const pageParagraphs = cmsParagraphs.length ? cmsParagraphs : paragraphs;
-  const pageSections = cmsSections.length ? cmsSections : sections;
+export function OrganisationInformationPage({ eyebrow, title, intro, paragraphs = [], sections = [] }: OrganisationInformationPageProps) {
   return <main>
-    <section className="bg-[#062e67] py-20 text-white"><div className="max-w-7xl mx-auto px-5"><p className="section-label text-[#efd77f]">{pageEyebrow}</p><h1 className="text-4xl md:text-6xl mt-3 max-w-4xl">{pageTitle}</h1><p className="max-w-3xl mt-5 text-lg leading-8 text-slate-200">{pageIntro}</p></div></section>
+    <section className="bg-[#062e67] py-20 text-white"><div className="max-w-7xl mx-auto px-5"><p className="section-label text-[#efd77f]">{eyebrow}</p><h1 className="text-4xl md:text-6xl mt-3 max-w-4xl">{title}</h1><p className="max-w-3xl mt-5 text-lg leading-8 text-slate-200">{intro}</p></div></section>
     <section className="py-16 md:py-20"><div className="max-w-7xl mx-auto px-5 grid lg:grid-cols-[minmax(0,1fr)_280px] gap-12"><div>
-      {pageParagraphs.length > 0 && <div className="space-y-5 text-slate-600 leading-8 text-[1.02rem]">{pageParagraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div>}
-      {pageSections.length > 0 && <div className="mt-10 grid md:grid-cols-2 gap-5">{pageSections.map((section) => <section key={section.heading} className="border border-slate-200 bg-white p-6"><h2 className="text-2xl text-[#062e67]">{section.heading}</h2>{section.description && <p className="mt-3 text-sm leading-6 text-slate-600">{section.description}</p>}<ul className="mt-5 space-y-2 text-sm leading-6 text-slate-600">{section.entries.map((entry) => <li key={entry} className="border-t border-slate-100 pt-2 first:border-0 first:pt-0">{entry}</li>)}</ul></section>)}</div>}
+      {paragraphs.length > 0 && <div className="space-y-5 text-slate-600 leading-8 text-[1.02rem]">{paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div>}
+      {sections.length > 0 && <div className="mt-10 grid md:grid-cols-2 gap-5">{sections.map((section) => <section key={section.heading} className="border border-slate-200 bg-white p-6"><h2 className="text-2xl text-[#062e67]">{section.heading}</h2>{section.description && <p className="mt-3 text-sm leading-6 text-slate-600">{section.description}</p>}<ul className="mt-5 space-y-2 text-sm leading-6 text-slate-600">{section.entries.map((entry) => <li key={entry} className="border-t border-slate-100 pt-2 first:border-0 first:pt-0">{entry}</li>)}</ul></section>)}</div>}
     </div><OrganisationLinks /></div></section>
   </main>;
 }

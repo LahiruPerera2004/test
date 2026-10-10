@@ -7,11 +7,11 @@ export type Homepage = { _id: string; heroLabel?: string; heroTitle?: string; he
 export type CmsPost = { _id: string; title: string; excerpt?: string; content?: string; displayOrder?: number; publishedAt?: string; image?: string };
 export type CmsOffer = { _id: string; title: string; partner?: string; summary?: string; image?: string; url?: string; orderRank?: number };
 export type CmsGalleryItem = { _id: string; title: string; category?: string; image?: string; orderRank?: number };
-export type CmsNavigationItem = { _id: string; area?: 'about' | 'organisations'; group?: string; label: string; href: string; external?: boolean; orderRank?: number };
-export type CmsInformationPage = { _id: string; area?: 'about' | 'organisations'; slug?: string; eyebrow?: string; title?: string; intro?: string; paragraphs?: { content?: string }[]; detailSections?: { heading?: string; description?: string; entries?: { content?: string }[] }[] };
+export type CmsEmagazine = { _id: string; title: string; issueDate: string; summary?: string; coverImage: string; readingUrl: string };
+export type CmsEvent = { _id: string; title: string; startDate: string; endDate?: string; location: string; description: string; image?: string; eventUrl?: string };
 
 type ContentDocument = Record<string, unknown> & { id?: unknown; _id?: unknown };
-type ContentCollection = 'homepage' | 'posts' | 'offers' | 'galleryItems' | 'navigationItems' | 'informationPages';
+type ContentCollection = 'homepage' | 'posts' | 'offers' | 'galleryItems' | 'emagazines' | 'events';
 
 function text(value: unknown): string | undefined {
   return typeof value === 'string' ? value : undefined;
@@ -74,23 +74,20 @@ function galleryItem(document: ContentDocument): CmsGalleryItem | null {
   return title && image ? { _id: documentID(document), title, category: text(document.category), image, orderRank: number(document.orderRank) } : null;
 }
 
-function navigationItem(document: ContentDocument): CmsNavigationItem | null {
-  const label = text(document.label);
-  const href = safePublicLink(document.href);
-  const area = text(document.area);
-  if (!label || !href || (area !== 'about' && area !== 'organisations')) return null;
-  return { _id: documentID(document), area, group: text(document.group), label, href, external: document.external === true, orderRank: number(document.orderRank) };
+function emagazine(document: ContentDocument): CmsEmagazine | null {
+  const title = text(document.title);
+  const issueDate = date(document.issueDate);
+  const coverImage = text(document.coverImage);
+  const readingUrl = safePublicLink(document.readingUrl);
+  return title && issueDate && coverImage && readingUrl ? { _id: documentID(document), title, issueDate, summary: text(document.summary), coverImage, readingUrl } : null;
 }
 
-function informationPage(document: ContentDocument): CmsInformationPage {
-  const paragraphs = Array.isArray(document.paragraphs) ? document.paragraphs.map((item) => ({ content: text((item as Record<string, unknown>).content) })).filter((item) => item.content) : undefined;
-  const detailSections = Array.isArray(document.detailSections) ? document.detailSections.map((item) => {
-    const section = item as Record<string, unknown>;
-    const entries = Array.isArray(section.entries) ? section.entries.map((entry) => ({ content: text((entry as Record<string, unknown>).content) })).filter((entry) => entry.content) : undefined;
-    return { heading: text(section.heading), description: text(section.description), entries };
-  }).filter((section) => section.heading) : undefined;
-  const area = text(document.area);
-  return { _id: documentID(document), area: area === 'about' || area === 'organisations' ? area : undefined, slug: text(document.slug), eyebrow: text(document.eyebrow), title: text(document.title), intro: text(document.intro), paragraphs, detailSections };
+function event(document: ContentDocument): CmsEvent | null {
+  const title = text(document.title);
+  const startDate = date(document.startDate);
+  const location = text(document.location);
+  const description = text(document.description);
+  return title && startDate && location && description ? { _id: documentID(document), title, startDate, endDate: date(document.endDate), location, description, image: text(document.image), eventUrl: safePublicLink(document.eventUrl) } : null;
 }
 
 export async function getHomepage(): Promise<Homepage | null> {
@@ -110,11 +107,10 @@ export async function getGalleryItems(): Promise<CmsGalleryItem[]> {
   return (await find('galleryItems', { limit: 100, sort: 'orderRank' })).map(galleryItem).filter((item): item is CmsGalleryItem => Boolean(item));
 }
 
-export async function getNavigationItems(): Promise<CmsNavigationItem[]> {
-  return (await find('navigationItems', { limit: 100, sort: 'orderRank' })).map(navigationItem).filter((item): item is CmsNavigationItem => Boolean(item));
+export async function getEmagazines(): Promise<CmsEmagazine[]> {
+  return (await find('emagazines', { limit: 100, sort: '-issueDate' })).map(emagazine).filter((item): item is CmsEmagazine => Boolean(item));
 }
 
-export async function getInformationPage(slug: string): Promise<CmsInformationPage | null> {
-  const [document] = await find('informationPages', { limit: 1, where: { slug: { equals: slug } } });
-  return document ? informationPage(document) : null;
+export async function getEvents(): Promise<CmsEvent[]> {
+  return (await find('events', { limit: 100, sort: '-startDate' })).map(event).filter((item): item is CmsEvent => Boolean(item));
 }

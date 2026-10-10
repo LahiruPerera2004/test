@@ -2,9 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { aboutSections } from '../lib/about-navigation';
-import type { CmsNavigationItem } from '../lib/content';
 import { organisationLinks, orgacoSections } from '../lib/organisation-navigation';
 
 const navigation = [
@@ -23,13 +22,12 @@ function ThemeToggle() {
   return <button className="theme-toggle" type="button" onClick={toggleTheme} aria-pressed={dark} aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}><span className="theme-toggle-track" aria-hidden="true"><span className="theme-icon theme-icon-sun">☼</span><span className="theme-icon theme-icon-moon">◐</span><span className="theme-toggle-thumb" /></span></button>;
 }
 
-export function SiteHeader({ navigationItems = [] }: { navigationItems?: CmsNavigationItem[] }) {
+export function SiteHeader() {
   const pathname = usePathname();
+  const desktopNavRef = useRef<HTMLElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [organisationsOpen, setOrganisationsOpen] = useState(false);
-  const [aboutHoverEnabled, setAboutHoverEnabled] = useState(true);
-  const [organisationsHoverEnabled, setOrganisationsHoverEnabled] = useState(true);
   const [hasScrolled, setHasScrolled] = useState(false);
   useEffect(() => {
     const updateScrolledState = () => setHasScrolled(window.scrollY > 24);
@@ -37,25 +35,40 @@ export function SiteHeader({ navigationItems = [] }: { navigationItems?: CmsNavi
     window.addEventListener('scroll', updateScrolledState, { passive: true });
     return () => window.removeEventListener('scroll', updateScrolledState);
   }, []);
+  useEffect(() => {
+    const closeOnOutsidePress = (event: PointerEvent) => {
+      if (desktopNavRef.current && !desktopNavRef.current.contains(event.target as Node)) {
+        setAboutOpen(false);
+        setOrganisationsOpen(false);
+      }
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setAboutOpen(false);
+        setOrganisationsOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', closeOnOutsidePress);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutsidePress);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, []);
+  useEffect(() => {
+    setMenuOpen(false);
+    setAboutOpen(false);
+    setOrganisationsOpen(false);
+  }, [pathname]);
   const navClass = (href: string, mobile = false) => `${mobile ? 'block ' : ''}nav-link ${pathname === href ? 'is-active' : ''}`;
   const aboutActive = pathname === '/about' || pathname.startsWith('/about/');
   const organisationsActive = pathname === '/organisations' || pathname.startsWith('/organisations/');
-  const sectionedItems = (area: 'about' | 'organisations') => {
-    const items = navigationItems.filter((item) => item.area === area && item.group && item.label && item.href);
-    return [...new Set(items.map((item) => item.group!))].map((label) => ({
-      label,
-      links: items.filter((item) => item.group === label).map((item) => ({ label: item.label, href: item.href, external: item.external })),
-    }));
-  };
-  const managedAboutSections = sectionedItems('about');
-  const managedOrganisationSections = sectionedItems('organisations');
-  const activeAboutSections = managedAboutSections.length ? managedAboutSections : aboutSections;
   const closeMenus = () => {
     setMenuOpen(false);
     setAboutOpen(false);
     setOrganisationsOpen(false);
   };
-  const aboutLinks = (mobile = false) => activeAboutSections.map((section) => (
+  const aboutLinks = (mobile = false) => aboutSections.map((section) => (
     <div className={mobile ? 'pt-3 first:pt-2' : 'about-menu-section'} key={section.label}>
       <p className={mobile ? 'text-[11px] font-extrabold uppercase tracking-[.12em] text-[#b58b18]' : 'about-menu-heading'}>{section.label}</p>
       <div className={mobile ? 'mt-2 space-y-2' : 'mt-2'}>
@@ -67,10 +80,7 @@ export function SiteHeader({ navigationItems = [] }: { navigationItems?: CmsNavi
       </div>
     </div>
   ));
-  const organisationMenu = (mobile = false) => managedOrganisationSections.length ? managedOrganisationSections.map((section) => <div className={mobile ? 'pt-3 first:pt-2' : 'about-menu-section'} key={section.label}>
-    <p className={mobile ? 'text-[11px] font-extrabold uppercase tracking-[.12em] text-[#b58b18]' : 'about-menu-heading'}>{section.label}</p>
-    <div className={mobile ? 'mt-2 space-y-2' : 'mt-2'}>{section.links.map((link) => <Link key={link.href} href={link.href} onClick={closeMenus} target={link.external ? '_blank' : undefined} rel={link.external ? 'noreferrer' : undefined} className={mobile ? 'block pl-4 text-sm font-semibold text-slate-600' : 'about-menu-link'}>{link.label}{link.external ? ' ↗' : ''}</Link>)}</div>
-  </div>) : <>
+  const organisationMenu = (mobile = false) => <>
     <div className={mobile ? 'pt-3 first:pt-2' : 'about-menu-section'}>
       <p className={mobile ? 'text-[11px] font-extrabold uppercase tracking-[.12em] text-[#b58b18]' : 'about-menu-heading'}>ORGACO</p>
       <Link href="/organisations/orgaco" onClick={closeMenus} className={mobile ? 'block mt-2 pl-4 text-sm font-bold text-[#062e67]' : 'about-menu-link font-bold'}>ORGACO Overview</Link>
@@ -89,44 +99,47 @@ export function SiteHeader({ navigationItems = [] }: { navigationItems?: CmsNavi
     <header className={`site-header ${hasScrolled ? 'site-header--scrolled' : ''}`}>
       <div className="site-header-inner max-w-7xl mx-auto px-5 h-20 flex items-center justify-between gap-4">
         <Link href="/" className="site-brand" aria-label="Royal College Union home"><img className="brand-mark brand-mark--header" src="https://i0.wp.com/rcu.lk/wp-content/uploads/2023/03/Royal-College-Union-final.png?w=350&ssl=1" alt="" width={350} height={350} /></Link>
-        <nav className="hidden lg:flex items-center gap-7" aria-label="Primary navigation">
-          <Link href="/" className={navClass('/')}>Home</Link>
-          <div className={`about-menu-wrap ${aboutHoverEnabled ? 'is-hover-enabled' : ''}`} onMouseEnter={() => setAboutHoverEnabled(true)} onMouseLeave={() => { setAboutOpen(false); setAboutHoverEnabled(true); }} onClickCapture={(event) => { if (event.target instanceof Element && event.target.closest('a')) { setAboutHoverEnabled(false); closeMenus(); } }}>
+        <nav ref={desktopNavRef} className="hidden lg:flex items-center gap-7" aria-label="Primary navigation">
+          <Link href="/" onClick={closeMenus} className={navClass('/')}>Home</Link>
+          <div className="about-menu-wrap">
             <span className="flex items-center gap-1">
               <Link href="/about" onClick={closeMenus} className={`nav-link ${aboutActive ? 'is-active' : ''}`}>About</Link>
-              <button type="button" className="about-menu-toggle" aria-expanded={aboutOpen} aria-controls="about-navigation" onClick={() => setAboutOpen((open) => !open)} aria-label="Show About navigation">⌄</button>
+              <button type="button" className={`about-menu-toggle ${aboutOpen ? 'is-open' : ''}`} aria-expanded={aboutOpen} aria-controls="about-navigation" onClick={() => { setAboutOpen((open) => !open); setOrganisationsOpen(false); }} aria-label={aboutOpen ? 'Hide About navigation' : 'Show About navigation'}>
+                <svg className="about-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+              </button>
             </span>
             <div id="about-navigation" className={`about-menu ${aboutOpen ? 'is-open' : ''}`}>
-              <Link href="/about" onClick={closeMenus} className="about-menu-overview">About the RCU</Link>
               {aboutLinks()}
             </div>
           </div>
-          <div className={`organisation-menu-wrap ${organisationsHoverEnabled ? 'is-hover-enabled' : ''}`} onMouseEnter={() => setOrganisationsHoverEnabled(true)} onMouseLeave={() => { setOrganisationsOpen(false); setOrganisationsHoverEnabled(true); }} onClickCapture={(event) => { if (event.target instanceof Element && event.target.closest('a')) { setOrganisationsHoverEnabled(false); closeMenus(); } }}>
+          <div className="organisation-menu-wrap">
             <span className="flex items-center gap-1">
               <Link href="/organisations" onClick={closeMenus} className={`nav-link ${organisationsActive ? 'is-active' : ''}`}>Organisations</Link>
-              <button type="button" className="about-menu-toggle" aria-expanded={organisationsOpen} aria-controls="organisations-navigation" onClick={() => setOrganisationsOpen((open) => !open)} aria-label="Show Organisations navigation">⌄</button>
+              <button type="button" className={`about-menu-toggle ${organisationsOpen ? 'is-open' : ''}`} aria-expanded={organisationsOpen} aria-controls="organisations-navigation" onClick={() => { setOrganisationsOpen((open) => !open); setAboutOpen(false); }} aria-label={organisationsOpen ? 'Hide Organisations navigation' : 'Show Organisations navigation'}>
+                <svg className="about-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+              </button>
             </span>
             <div id="organisations-navigation" className={`about-menu organisation-menu ${organisationsOpen ? 'is-open' : ''}`}>
-              <Link href="/organisations" onClick={closeMenus} className="about-menu-overview">All organisations</Link>
               {organisationMenu()}
             </div>
           </div>
-          {navigation.map(([label, href]) => <Link key={href} href={href} className={navClass(href)}>{label}</Link>)}
+          {navigation.map(([label, href]) => <Link key={href} href={href} onClick={closeMenus} className={navClass(href)}>{label}</Link>)}
           <Link className="btn-primary" href="/member">Join the RCU <span>→</span></Link>
           <ThemeToggle />
         </nav>
-        <div className="flex items-center gap-3 lg:hidden"><ThemeToggle /><button aria-expanded={menuOpen} aria-controls="mobile-navigation" className="text-2xl text-[#062e67]" type="button" onClick={() => setMenuOpen((open) => !open)} aria-label="Open navigation">☰</button></div>
+        <div className="flex items-center gap-3 lg:hidden"><ThemeToggle /><button aria-expanded={menuOpen} aria-controls="mobile-navigation" className="mobile-menu-toggle" type="button" onClick={() => setMenuOpen((open) => !open)} aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}>{menuOpen ? '×' : '☰'}</button></div>
       </div>
-      <nav id="mobile-navigation" className={`${menuOpen ? 'block' : 'hidden'} lg:hidden px-5 pb-5 space-y-4`} aria-label="Mobile navigation">
+      <nav id="mobile-navigation" className={`mobile-navigation ${menuOpen ? 'is-open' : ''} lg:hidden`} aria-label="Mobile navigation" data-lenis-prevent>
+        <div className="mobile-navigation-inner">
         <Link href="/" onClick={closeMenus} className={navClass('/', true)}>Home</Link>
-        <details className="about-mobile-menu" open={aboutOpen} onToggle={(event) => setAboutOpen(event.currentTarget.open)}>
+        <details className="about-mobile-menu" open={aboutOpen} onToggle={(event) => { setAboutOpen(event.currentTarget.open); if (event.currentTarget.open) setOrganisationsOpen(false); }}>
           <summary className={`nav-link ${aboutActive ? 'is-active' : ''}`}>About</summary>
           <div className="pl-2 pt-3">
             <Link href="/about" onClick={closeMenus} className="block text-sm font-bold text-[#062e67]">About the RCU</Link>
             {aboutLinks(true)}
           </div>
         </details>
-        <details className="about-mobile-menu" open={organisationsOpen} onToggle={(event) => setOrganisationsOpen(event.currentTarget.open)}>
+        <details className="about-mobile-menu" open={organisationsOpen} onToggle={(event) => { setOrganisationsOpen(event.currentTarget.open); if (event.currentTarget.open) setAboutOpen(false); }}>
           <summary className={`nav-link ${organisationsActive ? 'is-active' : ''}`}>Organisations</summary>
           <div className="pl-2 pt-3">
             <Link href="/organisations" onClick={closeMenus} className="block text-sm font-bold text-[#062e67]">All organisations</Link>
@@ -134,7 +147,8 @@ export function SiteHeader({ navigationItems = [] }: { navigationItems?: CmsNavi
           </div>
         </details>
         {navigation.map(([label, href]) => <Link key={href} href={href} onClick={closeMenus} className={navClass(href, true)}>{label}</Link>)}
-        <Link href="/member" onClick={closeMenus} className="block nav-link">Join the RCU</Link>
+        <Link href="/member" onClick={closeMenus} className="btn-primary mobile-join-link">Join the RCU <span>→</span></Link>
+        </div>
       </nav>
     </header>
   );
