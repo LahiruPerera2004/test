@@ -29,9 +29,10 @@ export default function SmoothScroll({ children }: SmoothScrollProps) {
       lenis = new Lenis({
         autoRaf: false,
         anchors: true,
-        lerp: 0.09,
+        lerp: 0.075,
         smoothWheel: true,
         syncTouch: false,
+        wheelMultiplier: 0.9,
       });
 
       const updateScrollTrigger = () => ScrollTrigger.update();

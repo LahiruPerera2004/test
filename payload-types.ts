@@ -231,6 +231,9 @@ export interface GalleryItem {
   id: string;
   title: string;
   category?: ('RCU' | 'ORGACO' | 'Projects') | null;
+  /**
+   * Paste a full HTTPS image URL.
+   */
   image: string;
   orderRank?: number | null;
   updatedAt: string;

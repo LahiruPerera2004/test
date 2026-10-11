@@ -16,7 +16,8 @@ export default async function HomeContent() {
     <main>
 <HomeScrollStory>
 <ParallaxHero image={heroImage}>
-<div className="max-w-2xl text-white">
+<div className="hero-layout text-white">
+<div className="max-w-2xl">
 <span className="gold-rule">
 </span>
 <p className="mt-5 text-xs uppercase tracking-[.25em] text-[#efd77f] font-bold">{homepage?.heroLabel || 'Welcome · To the official website of the'}</p>
@@ -27,6 +28,18 @@ export default async function HomeContent() {
 </Link>
 <Link className="btn-outline" href="/services">Explore more offers</Link>
 </div>
+</div>
+<aside className="hero-membership" aria-label="Royal College Union membership benefits">
+<p className="hero-membership-eyebrow">Membership</p>
+<h2>Join the RCU</h2>
+<p className="hero-membership-intro">Stay connected to a lifelong Royalist community and the causes that shape Royal College.</p>
+<ul className="hero-membership-benefits">
+<li><span aria-hidden="true">✦</span> Royalty Plus member offers</li>
+<li><span aria-hidden="true">✦</span> Events, news and community connections</li>
+<li><span aria-hidden="true">✦</span> Support for College initiatives</li>
+</ul>
+<Link href="/member" className="hero-membership-link">Explore membership <span>→</span></Link>
+</aside>
 </div>
 </ParallaxHero>
 <OfferScrollScene
@@ -40,7 +53,7 @@ export default async function HomeContent() {
 />
 {posts.length > 0 && <section data-scroll-section="stories" className="home-stories bg-[#f5f7fa] py-20">
 <div aria-hidden="true" data-scroll-stories-orb className="scroll-ornament scroll-ornament--stories-orb" />
-<div className="max-w-7xl mx-auto px-5">
+<div data-scroll-stories-content className="max-w-7xl mx-auto px-5">
 <Reveal className="flex flex-wrap justify-between gap-5 items-end mb-10">
 <div>
 <p className="section-label">Stories</p>
@@ -49,7 +62,7 @@ export default async function HomeContent() {
 <Link href="/news" className="font-bold text-sm text-[#062e67]">View all news →</Link>
 </Reveal>
 <div className="grid md:grid-cols-3 gap-7">
-{posts.slice(0, 3).map((post, index) => <Reveal key={post._id} delay={0.05 + index * 0.07}><article className="news-card bg-white">
+{posts.slice(0, 3).map((post, index) => <Reveal key={post._id} delay={0.05 + index * 0.07}><article data-scroll-story-card className="news-card bg-white">
 <div className="image-zoom h-52 bg-[#062e67]">
 {post.image && <img data-scroll-story-image className="w-full h-full object-cover" src={post.image} alt={post.title} />}
 </div>

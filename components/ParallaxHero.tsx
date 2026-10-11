@@ -16,7 +16,7 @@ export default function ParallaxHero({ image, children }: ParallaxHeroProps) {
     offset: ['start start', 'end start'],
   });
   const parallaxOffset = useTransform(scrollYProgress, [0, 1], ['0%', '14%']);
-  const y = useSpring(parallaxOffset, { damping: 28, stiffness: 130, mass: 0.35 });
+  const y = useSpring(parallaxOffset, { damping: 32, stiffness: 105, mass: 0.42 });
 
   return (
     <section ref={sectionRef} className="hero hero--parallax flex items-center">

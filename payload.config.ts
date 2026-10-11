@@ -34,15 +34,25 @@ const adminOnlyAccess = {
 
 function isSafePublicLink(value: unknown): value is string {
   if (typeof value !== 'string' || !value.trim()) return false;
-  if (value.startsWith('/')) return !value.startsWith('//');
+  const link = value.trim();
+  if (link.startsWith('/')) return !link.startsWith('//');
   try {
-    return new URL(value).protocol === 'https:';
+    return new URL(link).protocol === 'https:';
   } catch {
     return false;
   }
 }
 
 const safeLinkValidation = (value: unknown) => isSafePublicLink(value) || 'Enter a site-relative path or HTTPS URL.';
+const optionalHttpsUrlValidation = (value: unknown) => {
+  if (value === undefined || value === null || value === '') return true;
+  if (typeof value !== 'string' || !/^https:\/\//i.test(value.trim()) || !isSafePublicLink(value)) return 'Enter a valid HTTPS URL.';
+  return true;
+};
+const requiredHttpsUrlValidation = (value: unknown) => {
+  if (typeof value !== 'string' || !value.trim()) return 'Enter a valid HTTPS URL.';
+  return optionalHttpsUrlValidation(value);
+};
 
 export default buildConfig({
   admin: {
@@ -90,7 +100,7 @@ export default buildConfig({
         { name: 'heroLabel', type: 'text', label: 'Hero eyebrow', admin: { description: 'Short text above the main heading.' } },
         { name: 'heroTitle', type: 'text', label: 'Hero heading', required: true },
         { name: 'heroText', type: 'textarea', label: 'Hero introduction' },
-        { name: 'heroImage', type: 'text', label: 'Hero background image URL', admin: { description: 'Paste a full HTTPS image URL.' } },
+        { name: 'heroImage', type: 'text', label: 'Hero background image URL', validate: optionalHttpsUrlValidation, admin: { description: 'Paste a full HTTPS image URL.' } },
       ],
     },
     {
@@ -104,7 +114,7 @@ export default buildConfig({
         { name: 'content', type: 'textarea', label: 'Full story' },
         { name: 'displayOrder', type: 'number', label: 'Homepage priority', defaultValue: 0, admin: { description: 'Lower numbers appear first on the homepage.' } },
         { name: 'publishedAt', type: 'date', label: 'Publication date' },
-        { name: 'image', type: 'text', label: 'Featured image URL', admin: { description: 'Paste a full HTTPS image URL.' } },
+        { name: 'image', type: 'text', label: 'Featured image URL', validate: optionalHttpsUrlValidation, admin: { description: 'Paste a full HTTPS image URL.' } },
       ],
     },
     {
@@ -116,7 +126,7 @@ export default buildConfig({
         { name: 'title', type: 'text', label: 'Offer title', required: true },
         { name: 'partner', type: 'text', label: 'Partner name' },
         { name: 'summary', type: 'textarea', label: 'Offer summary' },
-        { name: 'image', type: 'text', label: 'Offer image URL', admin: { description: 'Paste a full HTTPS image URL.' } },
+        { name: 'image', type: 'text', label: 'Offer image URL', validate: optionalHttpsUrlValidation, admin: { description: 'Paste a full HTTPS image URL.' } },
         { name: 'orderRank', type: 'number', label: 'Display order', defaultValue: 0, admin: { description: 'Lower numbers appear first.' } },
       ],
     },
@@ -127,7 +137,7 @@ export default buildConfig({
       fields: [
         { name: 'title', type: 'text', required: true },
         { name: 'category', type: 'select', options: ['RCU', 'ORGACO', 'Projects'] },
-        { name: 'image', type: 'text', label: 'Image URL', required: true },
+        { name: 'image', type: 'text', label: 'Image URL', required: true, validate: requiredHttpsUrlValidation, admin: { description: 'Paste a full HTTPS image URL.' } },
         { name: 'orderRank', type: 'number', label: 'Display order', defaultValue: 0 },
       ],
     },
@@ -140,7 +150,7 @@ export default buildConfig({
         { name: 'title', type: 'text', label: 'Edition title', required: true, admin: { description: 'For example, “SERVE June 2026 Edition”.' } },
         { name: 'issueDate', type: 'date', required: true, label: 'Edition date', admin: { description: 'The archive uses this to show the newest edition first.' } },
         { name: 'summary', type: 'textarea', label: 'Edition summary', admin: { description: 'Shown beside the latest edition on the homepage.' } },
-        { name: 'coverImage', type: 'text', required: true, label: 'Magazine cover image URL', admin: { description: 'Paste a full HTTPS image URL.' } },
+        { name: 'coverImage', type: 'text', required: true, label: 'Magazine cover image URL', validate: requiredHttpsUrlValidation, admin: { description: 'Paste a full HTTPS image URL.' } },
         { name: 'readingUrl', type: 'text', required: true, label: 'Read magazine URL', validate: safeLinkValidation, admin: { description: 'Paste the PDF or FlipHTML5 HTTPS URL.' } },
       ],
     },
@@ -155,7 +165,7 @@ export default buildConfig({
         { name: 'endDate', type: 'date', label: 'Event end date', admin: { description: 'Leave empty for a one-day event.' } },
         { name: 'location', type: 'text', label: 'Venue or location', required: true },
         { name: 'description', type: 'textarea', label: 'Event description', required: true },
-        { name: 'image', type: 'text', label: 'Event image URL', admin: { description: 'Paste a full HTTPS image URL.' } },
+        { name: 'image', type: 'text', label: 'Event image URL', validate: optionalHttpsUrlValidation, admin: { description: 'Paste a full HTTPS image URL.' } },
         { name: 'eventUrl', type: 'text', label: 'Registration or details URL', validate: (value: unknown) => !value || safeLinkValidation(value), admin: { description: 'Optional HTTPS URL for registration or event details.' } },
       ],
     },

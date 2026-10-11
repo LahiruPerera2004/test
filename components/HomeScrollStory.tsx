@@ -41,7 +41,7 @@ export default function HomeScrollStory({ children }: HomeScrollStoryProps) {
                 trigger: section,
                 start: 'top bottom',
                 end: 'bottom top',
-                scrub: 0.8,
+                scrub: 1.1,
               },
             });
           });
@@ -67,6 +67,40 @@ export default function HomeScrollStory({ children }: HomeScrollStoryProps) {
           from: { yPercent: 8, scale: 1.12 },
           to: { yPercent: -8, scale: 1.03 },
         });
+
+        const storiesSection = rootRef.current?.querySelector<HTMLElement>('[data-scroll-section="stories"]');
+        const storyCards = storiesSection?.querySelectorAll<HTMLElement>('[data-scroll-story-card]') ?? [];
+
+        if (storiesSection && storyCards.length) {
+          const storiesTimeline = gsap.timeline({
+            defaults: { ease: 'sine.inOut' },
+            scrollTrigger: {
+              trigger: storiesSection,
+              // Keep the pinned headline clear of the floating fixed header.
+              start: 'top top+=104',
+              end: () => `+=${storyCards.length * window.innerHeight * 0.85}`,
+              pin: true,
+              pinSpacing: true,
+              anticipatePin: 2,
+              invalidateOnRefresh: true,
+              scrub: 1.2,
+            },
+          });
+
+          storiesTimeline.fromTo(storyCards, {
+            autoAlpha: 0,
+            y: 116,
+            rotateX: 6,
+            transformOrigin: '50% 100%',
+          }, {
+            autoAlpha: 1,
+            y: 0,
+            rotateX: 0,
+            duration: 1,
+            stagger: 1.05,
+          }, 0.18);
+        }
+
         scene('[data-scroll-magazine-orbit]', {
           from: { x: 76, y: 92, rotate: -13, scale: 0.9 },
           to: { x: -68, y: -116, rotate: 14, scale: 1.08 },
