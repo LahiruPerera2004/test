@@ -2,7 +2,6 @@ import { AboutInformationPage } from '../../../../components/AboutInformationPag
 
 export default function StructurePage() {
   return <AboutInformationPage
-    slug="about/structure"
     eyebrow="Royal College Union"
     title="Structure"
     intro="A modern alumni association, built to support Royal College with clear stewardship and sustained service."

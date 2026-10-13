@@ -2,7 +2,6 @@ import { AboutInformationPage } from '../../../../components/AboutInformationPag
 
 export default function AgeGroupAndAppointedMembersPage() {
   return <AboutInformationPage
-    slug="about/age-group-and-appointed-members"
     eyebrow="Royal College Union Council"
     title="Age Group & Appointed Members"
     intro="Council representation across generations, with members appointed under the RCU Constitution."

@@ -2,7 +2,6 @@ import { AboutInformationPage } from '../../../../components/AboutInformationPag
 
 export default function StatutoryCommitteesPage() {
   return <AboutInformationPage
-    slug="about/statutory-committees"
     eyebrow="Royal College Union Council"
     title="Statutory Committees"
     intro="The statutory boards and committees that manage RCU facilities, services and affiliated activities."

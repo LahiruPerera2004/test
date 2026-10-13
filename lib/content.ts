@@ -3,15 +3,18 @@ import 'server-only';
 import config from '../payload.config';
 import { getPayload } from 'payload';
 
-export type Homepage = { _id: string; heroLabel?: string; heroTitle?: string; heroText?: string; heroImage?: string };
+export type HeroMediaType = 'image' | 'slideshow' | 'video';
+export type Homepage = { _id: string; heroLabel?: string; heroTitle?: string; heroText?: string; heroMediaType?: HeroMediaType; heroImage?: string; heroImages?: string[]; heroVideo?: string };
 export type CmsPost = { _id: string; title: string; excerpt?: string; content?: string; displayOrder?: number; publishedAt?: string; image?: string };
 export type CmsOffer = { _id: string; title: string; partner?: string; summary?: string; image?: string; url?: string; orderRank?: number };
 export type CmsGalleryItem = { _id: string; title: string; category?: string; image?: string; orderRank?: number };
 export type CmsEmagazine = { _id: string; title: string; issueDate: string; summary?: string; coverImage: string; readingUrl: string };
 export type CmsEvent = { _id: string; title: string; startDate: string; endDate?: string; location: string; description: string; image?: string; eventUrl?: string };
+export type CmsInformationSection = { heading: string; description?: string; entries: string[] };
+export type SchoolDevelopmentSociety = { _id: string; paragraphs: string[]; sections: CmsInformationSection[] };
 
 type ContentDocument = Record<string, unknown> & { id?: unknown; _id?: unknown };
-type ContentCollection = 'homepage' | 'posts' | 'offers' | 'galleryItems' | 'emagazines' | 'events';
+type ContentCollection = 'homepage' | 'posts' | 'offers' | 'galleryItems' | 'emagazines' | 'events' | 'schoolDevelopmentSociety';
 
 function text(value: unknown): string | undefined {
   return typeof value === 'string' ? value : undefined;
@@ -38,6 +41,34 @@ function safePublicLink(value: unknown): string | undefined {
   }
 }
 
+function heroImages(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((item) => safePublicLink((item as ContentDocument).image))
+    .filter((image): image is string => Boolean(image));
+}
+
+function heroMediaType(value: unknown): HeroMediaType {
+  return value === 'slideshow' || value === 'video' ? value : 'image';
+}
+
+function textEntries(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.map((item) => text((item as ContentDocument).text)).filter((item): item is string => Boolean(item));
+}
+
+function informationSections(value: unknown): CmsInformationSection[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((item): CmsInformationSection | null => {
+      const section = item as ContentDocument;
+      const heading = text(section.heading);
+      const description = text(section.description);
+      return heading ? { heading, ...(description ? { description } : {}), entries: textEntries(section.entries) } : null;
+    })
+    .filter((section): section is CmsInformationSection => section !== null);
+}
+
 function date(value: unknown): string | undefined {
   if (typeof value === 'string') return value;
   return value instanceof Date ? value.toISOString() : undefined;
@@ -55,7 +86,16 @@ async function find(collection: ContentCollection, options: Record<string, unkno
 }
 
 function homepage(document: ContentDocument): Homepage {
-  return { _id: documentID(document), heroLabel: text(document.heroLabel), heroTitle: text(document.heroTitle), heroText: text(document.heroText), heroImage: text(document.heroImage) };
+  return {
+    _id: documentID(document),
+    heroLabel: text(document.heroLabel),
+    heroTitle: text(document.heroTitle),
+    heroText: text(document.heroText),
+    heroMediaType: heroMediaType(document.heroMediaType),
+    heroImage: safePublicLink(document.heroImage),
+    heroImages: heroImages(document.heroImages),
+    heroVideo: safePublicLink(document.heroVideo),
+  };
 }
 
 function post(document: ContentDocument): CmsPost | null {
@@ -90,6 +130,11 @@ function event(document: ContentDocument): CmsEvent | null {
   return title && startDate && location && description ? { _id: documentID(document), title, startDate, endDate: date(document.endDate), location, description, image: text(document.image), eventUrl: safePublicLink(document.eventUrl) } : null;
 }
 
+function schoolDevelopmentSociety(document: ContentDocument): SchoolDevelopmentSociety | null {
+  const id = documentID(document);
+  return id ? { _id: id, paragraphs: textEntries(document.paragraphs), sections: informationSections(document.sections) } : null;
+}
+
 export async function getHomepage(): Promise<Homepage | null> {
   const [document] = await find('homepage', { limit: 1, sort: '-updatedAt' });
   return document ? homepage(document) : null;
@@ -113,4 +158,9 @@ export async function getEmagazines(): Promise<CmsEmagazine[]> {
 
 export async function getEvents(): Promise<CmsEvent[]> {
   return (await find('events', { limit: 100, sort: '-startDate' })).map(event).filter((item): item is CmsEvent => Boolean(item));
+}
+
+export async function getSchoolDevelopmentSociety(): Promise<SchoolDevelopmentSociety | null> {
+  const [document] = await find('schoolDevelopmentSociety', { limit: 1, sort: '-updatedAt' });
+  return document ? schoolDevelopmentSociety(document) : null;
 }

@@ -2,7 +2,6 @@ import { AboutInformationPage } from '../../../../components/AboutInformationPag
 
 export default function HistoryPage() {
   return <AboutInformationPage
-    slug="about/history"
     eyebrow="Royal College Union"
     title="History"
     intro="The Royal College Union is the official alumni association of the past pupils of Royal College, established in 1891."

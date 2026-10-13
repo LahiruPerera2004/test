@@ -8,7 +8,6 @@ type InformationSection = {
 };
 
 type OrganisationInformationPageProps = {
-  slug: string;
   eyebrow: string;
   title: string;
   intro: string;

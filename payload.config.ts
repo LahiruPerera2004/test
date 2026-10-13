@@ -49,6 +49,18 @@ const optionalHttpsUrlValidation = (value: unknown) => {
   if (typeof value !== 'string' || !/^https:\/\//i.test(value.trim()) || !isSafePublicLink(value)) return 'Enter a valid HTTPS URL.';
   return true;
 };
+const optionalVideoUrlValidation = (value: unknown) => {
+  if (value === undefined || value === null || value === '') return true;
+  return isSafePublicLink(value) || 'Enter a site-relative MP4 path or HTTPS URL.';
+};
+const optionalHeroMediaValidation = (value: unknown) => {
+  if (value === undefined || value === null || value === '') return true;
+  return isSafePublicLink(value) || 'Enter a site-relative path (starting with /) or HTTPS URL.';
+};
+const requiredHeroMediaValidation = (value: unknown) => {
+  if (typeof value !== 'string' || !value.trim()) return 'Enter a site-relative path (starting with /) or HTTPS URL.';
+  return optionalHeroMediaValidation(value);
+};
 const requiredHttpsUrlValidation = (value: unknown) => {
   if (typeof value !== 'string' || !value.trim()) return 'Enter a valid HTTPS URL.';
   return optionalHttpsUrlValidation(value);
@@ -100,7 +112,50 @@ export default buildConfig({
         { name: 'heroLabel', type: 'text', label: 'Hero eyebrow', admin: { description: 'Short text above the main heading.' } },
         { name: 'heroTitle', type: 'text', label: 'Hero heading', required: true },
         { name: 'heroText', type: 'textarea', label: 'Hero introduction' },
-        { name: 'heroImage', type: 'text', label: 'Hero background image URL', validate: optionalHttpsUrlValidation, admin: { description: 'Paste a full HTTPS image URL.' } },
+        {
+          name: 'heroMediaType',
+          type: 'select',
+          label: 'Hero media type',
+          required: true,
+          defaultValue: 'image',
+          options: [
+            { label: 'Image', value: 'image' },
+            { label: 'Image slideshow', value: 'slideshow' },
+            { label: 'Video', value: 'video' },
+          ],
+          admin: { description: 'Choose the media that appears behind the homepage hero content.' },
+        },
+        {
+          name: 'heroImage',
+          type: 'text',
+          label: 'Hero image / video fallback URL or path',
+          validate: optionalHeroMediaValidation,
+          admin: { description: 'Enter an HTTPS URL or a site path such as /images/hero.jpg. Used for the static image choice and as the video fallback poster.' },
+        },
+        {
+          name: 'heroImages',
+          type: 'array',
+          label: 'Hero slideshow images',
+          minRows: 2,
+          labels: { singular: 'Hero image', plural: 'Hero images' },
+          admin: {
+            condition: (_data, siblingData) => siblingData?.heroMediaType === 'slideshow',
+            description: 'Add at least two HTTPS image URLs or site paths such as /images/hero-1.jpg. They crossfade automatically on the homepage.',
+          },
+          fields: [
+            { name: 'image', type: 'text', label: 'Image URL or site path', required: true, validate: requiredHeroMediaValidation },
+          ],
+        },
+        {
+          name: 'heroVideo',
+          type: 'text',
+          label: 'Hero background video URL or path',
+          validate: optionalVideoUrlValidation,
+          admin: {
+            condition: (_data, siblingData) => siblingData?.heroMediaType === 'video',
+            description: 'Enter an HTTPS MP4 URL or a site path such as /videos/hero.mp4. Desktop playback is disabled when reduced motion is preferred.',
+          },
+        },
       ],
     },
     {
@@ -167,6 +222,38 @@ export default buildConfig({
         { name: 'description', type: 'textarea', label: 'Event description', required: true },
         { name: 'image', type: 'text', label: 'Event image URL', validate: optionalHttpsUrlValidation, admin: { description: 'Paste a full HTTPS image URL.' } },
         { name: 'eventUrl', type: 'text', label: 'Registration or details URL', validate: (value: unknown) => !value || safeLinkValidation(value), admin: { description: 'Optional HTTPS URL for registration or event details.' } },
+      ],
+    },
+    {
+      slug: 'schoolDevelopmentSociety',
+      labels: { singular: 'School Development Society page', plural: 'School Development Society page' },
+      admin: { group: 'Website content', description: 'Edit the committee and member content shown on the School Development Society page.' },
+      access: adminOnlyAccess,
+      fields: [
+        {
+          name: 'paragraphs',
+          type: 'array',
+          label: 'Body paragraphs',
+          labels: { singular: 'Paragraph', plural: 'Paragraphs' },
+          fields: [{ name: 'text', type: 'textarea', label: 'Paragraph text', required: true }],
+        },
+        {
+          name: 'sections',
+          type: 'array',
+          label: 'Committee and member groups',
+          labels: { singular: 'Group', plural: 'Groups' },
+          fields: [
+            { name: 'heading', type: 'text', label: 'Group heading', required: true },
+            { name: 'description', type: 'textarea', label: 'Optional description' },
+            {
+              name: 'entries',
+              type: 'array',
+              label: 'Members',
+              labels: { singular: 'Member', plural: 'Members' },
+              fields: [{ name: 'text', type: 'text', label: 'Member name or role', required: true }],
+            },
+          ],
+        },
       ],
     },
   ],

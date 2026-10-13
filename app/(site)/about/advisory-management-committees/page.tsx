@@ -2,7 +2,6 @@ import { AboutInformationPage } from '../../../../components/AboutInformationPag
 
 export default function AdvisoryManagementCommitteesPage() {
   return <AboutInformationPage
-    slug="about/advisory-management-committees"
     eyebrow="Royal College Union Council"
     title="Advisory & Management Committees"
     intro="Specialist committees that provide guidance, oversight and hands-on support across College life."

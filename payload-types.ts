@@ -74,6 +74,7 @@ export interface Config {
     galleryItems: GalleryItem;
     emagazines: Emagazine;
     events: Event;
+    schoolDevelopmentSociety: SchoolDevelopmentSociety;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -88,6 +89,7 @@ export interface Config {
     galleryItems: GalleryItemsSelect<false> | GalleryItemsSelect<true>;
     emagazines: EmagazinesSelect<false> | EmagazinesSelect<true>;
     events: EventsSelect<false> | EventsSelect<true>;
+    schoolDevelopmentSociety: SchoolDevelopmentSocietySelect<false> | SchoolDevelopmentSocietySelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -169,9 +171,26 @@ export interface Homepage {
   heroTitle: string;
   heroText?: string | null;
   /**
-   * Paste a full HTTPS image URL.
+   * Choose the media that appears behind the homepage hero content.
+   */
+  heroMediaType: 'image' | 'slideshow' | 'video';
+  /**
+   * Enter an HTTPS URL or a site path such as /images/hero.jpg. Used for the static image choice and as the video fallback poster.
    */
   heroImage?: string | null;
+  /**
+   * Add at least two HTTPS image URLs or site paths such as /images/hero-1.jpg. They crossfade automatically on the homepage.
+   */
+  heroImages?:
+    | {
+        image: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Enter an HTTPS MP4 URL or a site path such as /videos/hero.mp4. Desktop playback is disabled when reduced motion is preferred.
+   */
+  heroVideo?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -298,6 +317,36 @@ export interface Event {
   createdAt: string;
 }
 /**
+ * Edit the committee and member content shown on the School Development Society page.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "schoolDevelopmentSociety".
+ */
+export interface SchoolDevelopmentSociety {
+  id: string;
+  paragraphs?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  sections?:
+    | {
+        heading: string;
+        description?: string | null;
+        entries?:
+          | {
+              text: string;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -348,6 +397,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'events';
         value: string | Event;
+      } | null)
+    | ({
+        relationTo: 'schoolDevelopmentSociety';
+        value: string | SchoolDevelopmentSociety;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -423,7 +476,15 @@ export interface HomepageSelect<T extends boolean = true> {
   heroLabel?: T;
   heroTitle?: T;
   heroText?: T;
+  heroMediaType?: T;
   heroImage?: T;
+  heroImages?:
+    | T
+    | {
+        image?: T;
+        id?: T;
+      };
+  heroVideo?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -491,6 +552,33 @@ export interface EventsSelect<T extends boolean = true> {
   description?: T;
   image?: T;
   eventUrl?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "schoolDevelopmentSociety_select".
+ */
+export interface SchoolDevelopmentSocietySelect<T extends boolean = true> {
+  paragraphs?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  sections?:
+    | T
+    | {
+        heading?: T;
+        description?: T;
+        entries?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }

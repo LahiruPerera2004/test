@@ -41,7 +41,7 @@ export const organisationLinks: readonly OrganisationLink[] = [
   { label: 'RCU Tennis Club', href: 'https://www.roco-tennis.com/', external: true },
 ];
 
-export const organisationSlugs = [
+export const organisationSections = [
   'orgaco', 'vision-mission', 'executive-committee', 'objectives', 'groups', 'associations', 'clubs',
   'infrastructure-development', 'service-based-projects', 'social-service', 'jrj-sports-complex',
 ] as const;

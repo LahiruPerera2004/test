@@ -9,7 +9,6 @@ type DirectorySection = {
 };
 
 type AboutInformationPageProps = {
-  slug: string;
   eyebrow: string;
   title: string;
   intro: string;

@@ -15,6 +15,7 @@ export default function SmoothScroll({ children }: SmoothScrollProps) {
     let cancelled = false;
     let lenis: Lenis | null = null;
     let cleanupTicker: (() => void) | undefined;
+    let navigationObserver: MutationObserver | undefined;
 
     const initialise = async () => {
       const [{ default: Lenis }, { gsap }, { ScrollTrigger }] = await Promise.all([
@@ -37,13 +38,24 @@ export default function SmoothScroll({ children }: SmoothScrollProps) {
 
       const updateScrollTrigger = () => ScrollTrigger.update();
       const tick = (time: number) => lenis?.raf(time * 1000);
+      const syncNavigationScroll = () => {
+        if (document.body.classList.contains('has-open-navigation')) {
+          lenis?.stop();
+        } else {
+          lenis?.start();
+        }
+      };
 
       lenis.on('scroll', updateScrollTrigger);
       gsap.ticker.add(tick);
       gsap.ticker.lagSmoothing(0);
+      navigationObserver = new MutationObserver(syncNavigationScroll);
+      navigationObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+      syncNavigationScroll();
       ScrollTrigger.refresh();
 
       cleanupTicker = () => {
+        navigationObserver?.disconnect();
         lenis?.off('scroll', updateScrollTrigger);
         gsap.ticker.remove(tick);
         lenis?.destroy();

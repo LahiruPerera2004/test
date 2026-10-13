@@ -2,7 +2,6 @@ import { AboutInformationPage } from '../../../../components/AboutInformationPag
 
 export default function OfficeBearersPage() {
   return <AboutInformationPage
-    slug="about/office-bearers"
     eyebrow="Royal College Union Council"
     title="Office Bearers"
     intro="The elected office bearers, senior leadership and trustees of the Royal College Union."

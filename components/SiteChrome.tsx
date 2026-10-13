@@ -10,6 +10,31 @@ const navigation = [
   ['News', '/news'], ['Events', '/event'], ['Contact', '/contact'],
 ] as const;
 
+const footerLinks = [
+  ['Home', '/'],
+  ['History', '/about/history'],
+  ['News', '/news'],
+  ['Events', '/event'],
+  ['Royalty Plus Offers', '/services'],
+  ['Contact', '/contact'],
+] as const;
+
+function SunIcon() {
+  return <svg className="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5" /><path d="M12 2v2.5M12 19.5V22M4.93 4.93 6.7 6.7M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07 6.7 17.3M17.3 6.7l1.77-1.77" /></svg>;
+}
+
+function MoonIcon() {
+  return <svg className="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.3 15.6A8.6 8.6 0 0 1 8.4 3.7 8.7 8.7 0 1 0 20.3 15.6Z" /></svg>;
+}
+
+function MenuIcon() {
+  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>;
+}
+
+function CloseIcon() {
+  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>;
+}
+
 function ThemeToggle() {
   const [dark, setDark] = useState(false);
   useEffect(() => setDark(document.documentElement.dataset.theme === 'dark'), []);
@@ -19,31 +44,44 @@ function ThemeToggle() {
     localStorage.setItem('royal-theme', nextDark ? 'dark' : 'light');
     setDark(nextDark);
   };
-  return <button className="theme-toggle" type="button" onClick={toggleTheme} aria-pressed={dark} aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}><span className="theme-toggle-track" aria-hidden="true"><span className="theme-icon theme-icon-sun">☼</span><span className="theme-icon theme-icon-moon">◐</span><span className="theme-toggle-thumb" /></span></button>;
+  return <button className="theme-toggle" type="button" onClick={toggleTheme} aria-pressed={dark} aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}><span className="theme-toggle-track" aria-hidden="true"><SunIcon /><MoonIcon /><span className="theme-toggle-thumb" /></span></button>;
 }
 
 export function SiteHeader() {
   const pathname = usePathname();
   const desktopNavRef = useRef<HTMLElement>(null);
+  const mobileMenuToggleRef = useRef<HTMLButtonElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [organisationsOpen, setOrganisationsOpen] = useState(false);
   const [hasScrolled, setHasScrolled] = useState(false);
   useEffect(() => {
-    const updateScrolledState = () => setHasScrolled(window.scrollY > 24);
+    let frame = 0;
+    const updateScrolledState = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        setHasScrolled(window.scrollY > 24);
+        frame = 0;
+      });
+    };
     updateScrolledState();
     window.addEventListener('scroll', updateScrolledState, { passive: true });
-    return () => window.removeEventListener('scroll', updateScrolledState);
+    return () => {
+      window.removeEventListener('scroll', updateScrolledState);
+      window.cancelAnimationFrame(frame);
+    };
   }, []);
   useEffect(() => {
     const closeOnOutsidePress = (event: PointerEvent) => {
-      if (desktopNavRef.current && !desktopNavRef.current.contains(event.target as Node)) {
+      if (window.matchMedia('(min-width: 1024px)').matches && desktopNavRef.current && !desktopNavRef.current.contains(event.target as Node)) {
         setAboutOpen(false);
         setOrganisationsOpen(false);
       }
     };
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        if (menuOpen) requestAnimationFrame(() => mobileMenuToggleRef.current?.focus());
+        setMenuOpen(false);
         setAboutOpen(false);
         setOrganisationsOpen(false);
       }
@@ -54,13 +92,18 @@ export function SiteHeader() {
       document.removeEventListener('pointerdown', closeOnOutsidePress);
       document.removeEventListener('keydown', closeOnEscape);
     };
-  }, []);
+  }, [menuOpen]);
+  useEffect(() => {
+    document.body.classList.toggle('has-open-navigation', menuOpen);
+    return () => document.body.classList.remove('has-open-navigation');
+  }, [menuOpen]);
   useEffect(() => {
     setMenuOpen(false);
     setAboutOpen(false);
     setOrganisationsOpen(false);
   }, [pathname]);
   const navClass = (href: string, mobile = false) => `${mobile ? 'block ' : ''}nav-link ${pathname === href ? 'is-active' : ''}`;
+  const mobileNavClass = (href: string) => `mobile-nav-link ${pathname === href ? 'is-active' : ''}`;
   const aboutActive = pathname === '/about' || pathname.startsWith('/about/');
   const organisationsActive = pathname === '/organisations' || pathname.startsWith('/organisations/');
   const closeMenus = () => {
@@ -69,11 +112,11 @@ export function SiteHeader() {
     setOrganisationsOpen(false);
   };
   const aboutLinks = (mobile = false) => aboutSections.map((section) => (
-    <div className={mobile ? 'pt-3 first:pt-2' : 'about-menu-section'} key={section.label}>
-      <p className={mobile ? 'text-[11px] font-extrabold uppercase tracking-[.12em] text-[#b58b18]' : 'about-menu-heading'}>{section.label}</p>
-      <div className={mobile ? 'mt-2 space-y-2' : 'mt-2'}>
+    <div className={mobile ? 'mobile-menu-section' : 'about-menu-section'} key={section.label}>
+      <p className={mobile ? 'mobile-menu-section-label' : 'about-menu-heading'}>{section.label}</p>
+      <div className={mobile ? 'mobile-sub-link-list' : 'mt-2'}>
         {section.links.map((link) => (
-          <Link key={link.href} href={link.href} onClick={closeMenus} target={link.external ? '_blank' : undefined} rel={link.external ? 'noreferrer' : undefined} className={mobile ? 'block pl-4 text-sm font-semibold text-slate-600' : 'about-menu-link'}>
+          <Link key={link.href} href={link.href} onClick={closeMenus} target={link.external ? '_blank' : undefined} rel={link.external ? 'noreferrer' : undefined} className={mobile ? 'mobile-sub-link' : 'about-menu-link'}>
             {link.label}{link.external ? ' ↗' : ''}
           </Link>
         ))}
@@ -81,17 +124,17 @@ export function SiteHeader() {
     </div>
   ));
   const organisationMenu = (mobile = false) => <>
-    <div className={mobile ? 'pt-3 first:pt-2' : 'about-menu-section'}>
-      <p className={mobile ? 'text-[11px] font-extrabold uppercase tracking-[.12em] text-[#b58b18]' : 'about-menu-heading'}>ORGACO</p>
-      <Link href="/organisations/orgaco" onClick={closeMenus} className={mobile ? 'block mt-2 pl-4 text-sm font-bold text-[#062e67]' : 'about-menu-link font-bold'}>ORGACO Overview</Link>
+    <div className={mobile ? 'mobile-menu-section' : 'about-menu-section'}>
+      <p className={mobile ? 'mobile-menu-section-label' : 'about-menu-heading'}>ORGACO</p>
+      <Link href="/organisations/orgaco" onClick={closeMenus} className={mobile ? 'mobile-submenu-overview' : 'about-menu-link font-bold'}>ORGACO Overview</Link>
       {orgacoSections.map((section) => <div key={section.label} className="mt-3">
-        <p className={mobile ? 'pl-4 text-[10px] font-extrabold uppercase tracking-[.11em] text-[#52677f]' : 'about-menu-heading text-[.58rem]'}>{section.label}</p>
-        <div className={mobile ? 'mt-1 space-y-2' : 'mt-1'}>{section.links.slice(1).map((link) => <Link key={link.href} href={link.href} onClick={closeMenus} className={mobile ? 'block pl-7 text-sm font-semibold text-slate-600' : 'about-menu-link'}>{link.label}</Link>)}</div>
+        <p className={mobile ? 'mobile-menu-section-label mobile-menu-section-label--nested' : 'about-menu-heading text-[.58rem]'}>{section.label}</p>
+        <div className={mobile ? 'mobile-sub-link-list' : 'mt-1'}>{section.links.slice(1).map((link) => <Link key={link.href} href={link.href} onClick={closeMenus} className={mobile ? 'mobile-sub-link' : 'about-menu-link'}>{link.label}</Link>)}</div>
       </div>)}
     </div>
-    <div className={mobile ? 'pt-4' : 'about-menu-section'}>
-      <p className={mobile ? 'text-[11px] font-extrabold uppercase tracking-[.12em] text-[#b58b18]' : 'about-menu-heading'}>Facilities & clubs</p>
-      <div className={mobile ? 'mt-2 space-y-2' : 'mt-2'}>{organisationLinks.slice(1).map((link) => <Link key={link.href} href={link.href} onClick={closeMenus} target={link.external ? '_blank' : undefined} rel={link.external ? 'noreferrer' : undefined} className={mobile ? 'block pl-4 text-sm font-semibold text-slate-600' : 'about-menu-link'}>{link.label}{link.external ? ' ↗' : ''}</Link>)}</div>
+    <div className={mobile ? 'mobile-menu-section' : 'about-menu-section'}>
+      <p className={mobile ? 'mobile-menu-section-label' : 'about-menu-heading'}>Facilities & clubs</p>
+      <div className={mobile ? 'mobile-sub-link-list' : 'mt-2'}>{organisationLinks.slice(1).map((link) => <Link key={link.href} href={link.href} onClick={closeMenus} target={link.external ? '_blank' : undefined} rel={link.external ? 'noreferrer' : undefined} className={mobile ? 'mobile-sub-link' : 'about-menu-link'}>{link.label}{link.external ? ' ↗' : ''}</Link>)}</div>
     </div>
   </>;
 
@@ -127,26 +170,27 @@ export function SiteHeader() {
           <Link className="btn-primary" href="/member">Join the RCU <span>→</span></Link>
           <ThemeToggle />
         </nav>
-        <div className="flex items-center gap-3 lg:hidden"><ThemeToggle /><button aria-expanded={menuOpen} aria-controls="mobile-navigation" className="mobile-menu-toggle" type="button" onClick={() => setMenuOpen((open) => !open)} aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}>{menuOpen ? '×' : '☰'}</button></div>
+        <div className="flex items-center gap-3 lg:hidden"><ThemeToggle /><button ref={mobileMenuToggleRef} aria-expanded={menuOpen} aria-controls="mobile-navigation" className="mobile-menu-toggle" type="button" onClick={() => setMenuOpen((open) => !open)} aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}>{menuOpen ? <CloseIcon /> : <MenuIcon />}</button></div>
       </div>
       <nav id="mobile-navigation" className={`mobile-navigation ${menuOpen ? 'is-open' : ''} lg:hidden`} aria-label="Mobile navigation" data-lenis-prevent>
         <div className="mobile-navigation-inner">
-        <Link href="/" onClick={closeMenus} className={navClass('/', true)}>Home</Link>
+        <p className="mobile-navigation-label">Navigate the Union</p>
+        <Link href="/" onClick={closeMenus} className={mobileNavClass('/')}>Home</Link>
         <details className="about-mobile-menu" open={aboutOpen} onToggle={(event) => { setAboutOpen(event.currentTarget.open); if (event.currentTarget.open) setOrganisationsOpen(false); }}>
-          <summary className={`nav-link ${aboutActive ? 'is-active' : ''}`}>About</summary>
-          <div className="pl-2 pt-3">
-            <Link href="/about" onClick={closeMenus} className="block text-sm font-bold text-[#062e67]">About the RCU</Link>
+          <summary className={`mobile-nav-link ${aboutActive ? 'is-active' : ''}`}>About</summary>
+          <div className="mobile-submenu">
+            <Link href="/about" onClick={closeMenus} className="mobile-submenu-overview">About the RCU</Link>
             {aboutLinks(true)}
           </div>
         </details>
         <details className="about-mobile-menu" open={organisationsOpen} onToggle={(event) => { setOrganisationsOpen(event.currentTarget.open); if (event.currentTarget.open) setAboutOpen(false); }}>
-          <summary className={`nav-link ${organisationsActive ? 'is-active' : ''}`}>Organisations</summary>
-          <div className="pl-2 pt-3">
-            <Link href="/organisations" onClick={closeMenus} className="block text-sm font-bold text-[#062e67]">All organisations</Link>
+          <summary className={`mobile-nav-link ${organisationsActive ? 'is-active' : ''}`}>Organisations</summary>
+          <div className="mobile-submenu">
+            <Link href="/organisations" onClick={closeMenus} className="mobile-submenu-overview">All organisations</Link>
             {organisationMenu(true)}
           </div>
         </details>
-        {navigation.map(([label, href]) => <Link key={href} href={href} onClick={closeMenus} className={navClass(href, true)}>{label}</Link>)}
+        {navigation.map(([label, href]) => <Link key={href} href={href} onClick={closeMenus} className={mobileNavClass(href)}>{label}</Link>)}
         <Link href="/member" onClick={closeMenus} className="btn-primary mobile-join-link">Join the RCU <span>→</span></Link>
         </div>
       </nav>
@@ -155,15 +199,42 @@ export function SiteHeader() {
 }
 
 export function SiteFooter() {
-  const [response, setResponse] = useState('');
   return (
-    <footer className="footer text-white pt-14 pb-7">
-      <div className="max-w-7xl mx-auto px-5 grid md:grid-cols-4 gap-10">
-        <div className="md:col-span-2"><img className="brand-mark brand-mark--footer" src="https://i0.wp.com/rcu.lk/wp-content/uploads/2023/03/Royal-College-Union-final.png?w=350&ssl=1" alt="Royal College Union" width={350} height={350} /><p className="text-sm leading-7 text-[#bfcee2] max-w-md mt-5">The Official Alumni Association of the past pupils of Royal College, established in 1891.</p></div>
-        <div><p className="text-xs uppercase tracking-widest font-bold text-[#e5b634]">Quick links</p><div className="mt-4 space-y-3 text-sm"><Link className="footer-link block" href="/">Home</Link><Link className="footer-link block" href="/about/history">History</Link><Link className="footer-link block" href="/news">News</Link><Link className="footer-link block" href="/event">Events</Link><Link className="footer-link block" href="/services">Royalty Plus Offers</Link><Link className="footer-link block" href="/contact">Contact</Link></div></div>
-        <div><p className="text-xs uppercase tracking-widest font-bold text-[#e5b634]">Join the RCU as a member today!</p><form className="mt-4" onSubmit={(event) => { event.preventDefault(); setResponse('Thank you — your membership request has been received.'); event.currentTarget.reset(); }}><label className="sr-only" htmlFor="footer-email">Email address</label><input id="footer-email" required type="email" placeholder="Your email address" className="w-full p-3 text-sm text-slate-800" /><button className="btn-primary mt-2" type="submit">Join Now</button><p className="text-xs text-[#e5c24a] mt-3" aria-live="polite">{response}</p></form></div>
+    <footer className="footer text-white">
+      <div className="footer-main max-w-7xl mx-auto px-5">
+        <section className="footer-identity" aria-labelledby="footer-brand-heading">
+          <img className="brand-mark brand-mark--footer" src="https://i0.wp.com/rcu.lk/wp-content/uploads/2023/03/Royal-College-Union-final.png?w=350&ssl=1" alt="Royal College Union" width={350} height={350} />
+          <p className="footer-kicker">Royal College Union · Est. 1891</p>
+          <h2 id="footer-brand-heading" className="sr-only">Royal College Union</h2>
+          <p className="footer-description">The Official Alumni Association of the past pupils of Royal College, bringing generations of Royalists together.</p>
+          <Link className="footer-inline-link" href="/about">
+            Discover the Union <span aria-hidden="true">→</span>
+          </Link>
+        </section>
+
+        <nav className="footer-navigation" aria-labelledby="footer-explore-heading">
+          <h2 id="footer-explore-heading" className="footer-heading">Explore</h2>
+          <ul className="footer-links">
+            {footerLinks.map(([label, href]) => (
+              <li key={href}><Link className="footer-link" href={href}>{label}</Link></li>
+            ))}
+          </ul>
+        </nav>
+
+        <section className="footer-membership" aria-labelledby="footer-membership-heading">
+          <p className="footer-kicker">Membership</p>
+          <h2 id="footer-membership-heading">A lifelong Royalist community.</h2>
+          <p>Connect with the College, fellow old boys, and the opportunities of the Royal College Union.</p>
+          <Link className="footer-membership-action" href="/member">
+            Explore membership <span aria-hidden="true">→</span>
+          </Link>
+        </section>
       </div>
-      <div className="max-w-7xl mx-auto px-5 pt-10 mt-10 border-t border-white/15 text-xs text-[#91a7c5] flex justify-between gap-4 flex-wrap"><span>© 2026 Royal College Union</span><span>Rajakeeya Mawatha, Colombo – 00700</span></div>
+      <div className="footer-meta max-w-7xl mx-auto px-5">
+        <p>&copy; 2026 Royal College Union</p>
+        <address>Rajakeeya Mawatha, Colombo 00700</address>
+        <Link href="/contact">Get in touch <span aria-hidden="true">→</span></Link>
+      </div>
     </footer>
   );
 }
