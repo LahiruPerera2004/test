@@ -21,8 +21,7 @@ body { margin:0; color:var(--ink); background:var(--surface); }
 .site-header-inner { transition:max-width .4s cubic-bezier(.2,.8,.2,1),height .4s cubic-bezier(.2,.8,.2,1),padding .4s ease,background .35s ease,border-radius .4s cubic-bezier(.2,.8,.2,1),border-color .35s ease,box-shadow .35s ease; }
 .site-brand { min-width:0; max-width:240px; overflow:hidden; transition:max-width .3s ease,opacity .2s ease,width .3s ease; }
 
-body { padding-top:80px; }
-.home-main { margin-top:-80px; }
+body { padding-top:0; }
 .brand-seal { width:42px; height:42px; display:grid; place-items:center; flex:0 0 auto; color:var(--gold); background:var(--royal-dark); border:1px solid var(--gold); border-radius:50%; font:700 .75rem var(--font-poppins),Arial,sans-serif; letter-spacing:.04em; }
 .brand-seal--footer { background:transparent; }
 .theme-toggle { appearance:none; min-width:44px; min-height:44px; border:1px solid var(--border); border-color:color-mix(in srgb,var(--border) 82%,transparent); background:var(--surface-soft); background:color-mix(in srgb,var(--surface-soft) 84%,transparent); color:var(--ink); border-radius:999px; padding:.3rem; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 8px 24px color-mix(in srgb,var(--shadow) 65%,transparent),inset 0 1px rgba(255,255,255,.25); backdrop-filter:blur(12px); }
@@ -212,7 +211,7 @@ main { overflow:clip; }
 
 /* Shared compact scale for phone and tablet layouts. */
 @media (max-width:1023px) {
-  body { padding-top:72px; }
+  body { padding-top:0; }
   main .py-28,main .py-24 { padding-top:4.75rem; padding-bottom:4.75rem; }
   main .py-20 { padding-top:4rem; padding-bottom:4rem; }
   main .py-16 { padding-top:3.25rem; padding-bottom:3.25rem; }
