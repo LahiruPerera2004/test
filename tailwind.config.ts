@@ -8,8 +8,9 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['var(--font-manrope)', 'sans-serif'],
-        serif: ['var(--font-source-serif)', 'Georgia', 'serif'],
+        sans: ['var(--font-poppins)', 'Arial', 'sans-serif'],
+        serif: ['var(--font-poppins)', 'Arial', 'sans-serif'],
+        display: ['var(--font-encode-sans)', 'var(--font-poppins)', 'Arial', 'sans-serif'],
       },
     },
   },

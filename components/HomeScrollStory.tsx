@@ -108,7 +108,9 @@ export default function HomeScrollStory({ children }: HomeScrollStoryProps) {
               end: () => `+=${Math.round(Math.max(window.innerHeight * 2.2, mobileStoryCards.length * window.innerHeight * 0.55))}`,
               pin: storiesSection,
               pinSpacing: true,
-              anticipatePin: 1,
+              // Lenis already advances scrolling on GSAP's animation frame.
+              // Do not pin early; let the smooth approach reach the stop point first.
+              anticipatePin: 0,
               invalidateOnRefresh: true,
               scrub: 0.75,
             },
@@ -181,7 +183,7 @@ export default function HomeScrollStory({ children }: HomeScrollStoryProps) {
               end: () => `+=${Math.round(Math.max(window.innerHeight * 1.4, storyCards.length * window.innerHeight * 0.45))}`,
               pin: true,
               pinSpacing: true,
-              anticipatePin: 1,
+              anticipatePin: 0,
               invalidateOnRefresh: true,
               scrub: 0.8,
             },
@@ -237,21 +239,46 @@ export default function HomeScrollStory({ children }: HomeScrollStoryProps) {
 
           if (!storiesSection || !storyCards.length) return;
 
+          const [firstStoryCard, ...remainingStoryCards] = Array.from(storyCards);
+
+          // Reveal and settle the lead story before the section reaches its pin point.
+          gsap.fromTo(firstStoryCard, {
+            autoAlpha: 0,
+            y: 34,
+            rotateX: 3,
+            transformOrigin: '50% 100%',
+          }, {
+            autoAlpha: 1,
+            y: 0,
+            rotateX: 0,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: storiesSection,
+              start: 'top bottom-=80',
+              end: 'top top+=160',
+              scrub: 0.7,
+              invalidateOnRefresh: true,
+            },
+          });
+
+          if (!remainingStoryCards.length) return;
+
           const storiesTimeline = gsap.timeline({
             defaults: { ease: 'none' },
             scrollTrigger: {
               trigger: storiesSection,
-              // Allow the fixed header to clear the section before pinning it.
+              // The lead card is already settled when the fixed header clears the section.
               start: 'top top+=104',
-              end: () => `+=${storyCards.length * window.innerHeight}`,
+              end: () => `+=${remainingStoryCards.length * window.innerHeight}`,
               pin: true,
               pinSpacing: true,
+              anticipatePin: 0,
               invalidateOnRefresh: true,
-              scrub: 1.35,
+              scrub: 1.1,
             },
           });
 
-          storiesTimeline.fromTo(storyCards, {
+          storiesTimeline.fromTo(remainingStoryCards, {
             autoAlpha: 0,
             y: 116,
             rotateX: 6,
@@ -262,7 +289,7 @@ export default function HomeScrollStory({ children }: HomeScrollStoryProps) {
             rotateX: 0,
             duration: 1,
             stagger: 1.05,
-          }, 0.18);
+          }, 0);
         });
       }, root);
 

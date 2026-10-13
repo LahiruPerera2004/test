@@ -16,7 +16,7 @@ export default async function HomeContent() {
   const heroImages = homepage?.heroImages;
   const latestEmagazine = emagazines[0];
   return (
-    <main>
+    <main className="home-main">
 <HomeScrollStory>
 <ParallaxHero image={heroImage} images={heroImages} mediaType={heroMediaType} video={heroVideo}>
 <div className="hero-layout text-white">

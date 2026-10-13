@@ -1,12 +1,22 @@
 import type { Metadata } from 'next';
-import { Manrope, Source_Serif_4 } from 'next/font/google';
+import { Encode_Sans, Poppins } from 'next/font/google';
 import { headers } from 'next/headers';
 import { SiteFooter, SiteHeader } from '../../components/SiteChrome';
 import SmoothScroll from '../../components/SmoothScroll';
 import '../globals.css';
 
-const manrope = Manrope({ subsets: ['latin'], variable: '--font-manrope', display: 'swap' });
-const sourceSerif = Source_Serif_4({ subsets: ['latin'], weight: 'variable', variable: '--font-source-serif', display: 'swap' });
+const poppins = Poppins({
+  subsets: ['latin'],
+  weight: ['300', '400', '500', '600', '700', '800'],
+  variable: '--font-poppins',
+  display: 'swap',
+});
+const encodeSans = Encode_Sans({
+  subsets: ['latin'],
+  weight: 'variable',
+  variable: '--font-encode-sans',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   title: 'Royal College Union | Colombo',
@@ -23,7 +33,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html lang="en" suppressHydrationWarning>
       <head><script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeBootstrap }} /></head>
-      <body className={`${manrope.variable} ${sourceSerif.variable}`}>
+      <body className={`${poppins.variable} ${encodeSans.variable}`}>
         <SiteHeader />
         <SmoothScroll>{children}</SmoothScroll>
         <SiteFooter />

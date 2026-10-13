@@ -54,23 +54,6 @@ export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [organisationsOpen, setOrganisationsOpen] = useState(false);
-  const [hasScrolled, setHasScrolled] = useState(false);
-  useEffect(() => {
-    let frame = 0;
-    const updateScrolledState = () => {
-      if (frame) return;
-      frame = window.requestAnimationFrame(() => {
-        setHasScrolled(window.scrollY > 24);
-        frame = 0;
-      });
-    };
-    updateScrolledState();
-    window.addEventListener('scroll', updateScrolledState, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', updateScrolledState);
-      window.cancelAnimationFrame(frame);
-    };
-  }, []);
   useEffect(() => {
     const closeOnOutsidePress = (event: PointerEvent) => {
       if (window.matchMedia('(min-width: 1024px)').matches && desktopNavRef.current && !desktopNavRef.current.contains(event.target as Node)) {
@@ -139,7 +122,7 @@ export function SiteHeader() {
   </>;
 
   return (
-    <header className={`site-header ${hasScrolled ? 'site-header--scrolled' : ''}`}>
+    <header className="site-header site-header--scrolled">
       <div className="site-header-inner max-w-7xl mx-auto px-5 h-20 flex items-center justify-between gap-4">
         <Link href="/" className="site-brand" aria-label="Royal College Union home"><img className="brand-mark brand-mark--header" src="https://i0.wp.com/rcu.lk/wp-content/uploads/2023/03/Royal-College-Union-final.png?w=350&ssl=1" alt="" width={350} height={350} /></Link>
         <nav ref={desktopNavRef} className="hidden lg:flex items-center gap-7" aria-label="Primary navigation">
