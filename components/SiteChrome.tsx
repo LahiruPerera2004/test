@@ -19,32 +19,12 @@ const footerLinks = [
   ['Contact', '/contact'],
 ] as const;
 
-function SunIcon() {
-  return <svg className="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5" /><path d="M12 2v2.5M12 19.5V22M4.93 4.93 6.7 6.7M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07 6.7 17.3M17.3 6.7l1.77-1.77" /></svg>;
-}
-
-function MoonIcon() {
-  return <svg className="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.3 15.6A8.6 8.6 0 0 1 8.4 3.7 8.7 8.7 0 1 0 20.3 15.6Z" /></svg>;
-}
-
 function MenuIcon() {
   return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>;
 }
 
 function CloseIcon() {
   return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>;
-}
-
-function ThemeToggle() {
-  const [dark, setDark] = useState(false);
-  useEffect(() => setDark(document.documentElement.dataset.theme === 'dark'), []);
-  const toggleTheme = () => {
-    const nextDark = document.documentElement.dataset.theme !== 'dark';
-    document.documentElement.dataset.theme = nextDark ? 'dark' : 'light';
-    localStorage.setItem('royal-theme', nextDark ? 'dark' : 'light');
-    setDark(nextDark);
-  };
-  return <button className="theme-toggle" type="button" onClick={toggleTheme} aria-pressed={dark} aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}><span className="theme-toggle-track" aria-hidden="true"><SunIcon /><MoonIcon /><span className="theme-toggle-thumb" /></span></button>;
 }
 
 export function SiteHeader() {
@@ -150,10 +130,9 @@ export function SiteHeader() {
             </div>
           </div>
           {navigation.map(([label, href]) => <Link key={href} href={href} onClick={closeMenus} className={navClass(href)}>{label}</Link>)}
-          <Link className="btn-primary" href="/member">Join the RCU <span>→</span></Link>
-          <ThemeToggle />
+          <Link className="btn-primary site-header-join" href="/member">Join the RCU <span>→</span></Link>
         </nav>
-        <div className="flex items-center gap-3 lg:hidden"><ThemeToggle /><button ref={mobileMenuToggleRef} aria-expanded={menuOpen} aria-controls="mobile-navigation" className="mobile-menu-toggle" type="button" onClick={() => setMenuOpen((open) => !open)} aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}>{menuOpen ? <CloseIcon /> : <MenuIcon />}</button></div>
+        <div className="flex items-center gap-3 lg:hidden"><button ref={mobileMenuToggleRef} aria-expanded={menuOpen} aria-controls="mobile-navigation" className="mobile-menu-toggle" type="button" onClick={() => setMenuOpen((open) => !open)} aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}>{menuOpen ? <CloseIcon /> : <MenuIcon />}</button></div>
       </div>
       <nav id="mobile-navigation" className={`mobile-navigation ${menuOpen ? 'is-open' : ''} lg:hidden`} aria-label="Mobile navigation" data-lenis-prevent>
         <div className="mobile-navigation-inner">
@@ -174,7 +153,7 @@ export function SiteHeader() {
           </div>
         </details>
         {navigation.map(([label, href]) => <Link key={href} href={href} onClick={closeMenus} className={mobileNavClass(href)}>{label}</Link>)}
-        <Link href="/member" onClick={closeMenus} className="btn-primary mobile-join-link">Join the RCU <span>→</span></Link>
+        <Link href="/member" onClick={closeMenus} className="btn-primary site-header-join mobile-join-link">Join the RCU <span>→</span></Link>
         </div>
       </nav>
     </header>

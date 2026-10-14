@@ -29,7 +29,6 @@ export default async function HomeContent() {
 <div className="mt-9 flex flex-wrap gap-3">
 <Link className="btn-primary" href="/about">Read more <span>→</span>
 </Link>
-<Link className="btn-outline" href="/services">Explore more offers</Link>
 </div>
 </div>
 <aside className="hero-membership" aria-label="Royal College Union membership benefits">
@@ -48,9 +47,8 @@ export default async function HomeContent() {
 <OfferScrollScene
   copy={<>
 <p className="section-label">Member benefits</p>
-<h2 className="text-4xl md:text-5xl leading-tight mt-3">RCU Royalty Plus Offers</h2>
-<p className="text-slate-600 leading-8 mt-6">Explore the current Royalty Plus offers available through the Royal College Union.</p>
-<Link href="/services" className="mt-7 inline-flex text-sm font-bold text-[#062e67] border-b-2 border-[#e5b634] pb-1">Explore more offers →</Link>
+<h2 className="text-4xl mt-2">RCU Royalty Plus Offers</h2>
+<Link href="/services" className="mt-5 inline-flex text-sm font-bold text-[#062e67] border-b-2 border-[#e5b634] pb-1">Explore more offers →</Link>
   </>}
   visual={<OffersCarousel offers={offers} />}
 />
@@ -59,10 +57,10 @@ export default async function HomeContent() {
 <div data-scroll-stories-content className="max-w-7xl mx-auto px-5">
 <Reveal className="stories-heading flex flex-wrap justify-between gap-5 items-end mb-10">
 <div>
-<p className="section-label">Stories</p>
+<p className="section-label">News</p>
 <h2 className="text-4xl mt-2">Insights, Updates, and Perspectives from the Royal College Community.</h2>
 </div>
-<Link href="/news" className="stories-heading-link font-bold text-sm text-[#062e67]">View all news →</Link>
+<Link href="/news" className="mt-5 inline-flex text-sm font-bold text-[#062e67] border-b-2 border-[#e5b634] pb-1">View all news →</Link>
 </Reveal>
 <div className="stories-card-deck grid md:grid-cols-3 gap-7">
 {posts.slice(0, 3).map((post) => <article key={post._id} data-scroll-story-card className="story-news-card news-card bg-white">
