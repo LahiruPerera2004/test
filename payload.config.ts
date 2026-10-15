@@ -454,6 +454,38 @@ export default buildConfig({
       ],
     },
     {
+      slug: 'contactDetails',
+      labels: { singular: 'Contact details', plural: 'Contact details' },
+      admin: { group: 'Website content' },
+      access: editorialAccess,
+      fields: [
+        { name: 'address', type: 'textarea' },
+        {
+          name: 'contacts', type: 'array', label: 'Public contact entries', labels: { singular: 'Contact entry', plural: 'Contact entries' },
+          fields: [
+            { name: 'title', type: 'text', required: true },
+            { name: 'details', type: 'textarea' },
+            { name: 'telephone', type: 'text' },
+            { name: 'email', type: 'email' },
+            {
+              name: 'visibility',
+              type: 'select',
+              label: 'Display on Contact page',
+              defaultValue: 'show',
+              options: [
+                { label: 'Show on Contact page', value: 'show' },
+                { label: 'Hide from Contact page', value: 'hide' },
+              ],
+            },
+          ],
+        },
+        {
+          name: 'enquiryDepartments', type: 'array', label: 'Enquiry form departments', labels: { singular: 'Department', plural: 'Departments' },
+          fields: [{ name: 'name', type: 'text', required: true }],
+        },
+      ],
+    },
+    {
       slug: 'siteSettings',
       labels: { singular: 'Site setting', plural: 'Site settings' },
       admin: { useAsTitle: 'key', group: 'Administration' },

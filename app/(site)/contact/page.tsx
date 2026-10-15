@@ -1,11 +1,19 @@
 import FormResponder from '../../../components/FormResponder';
+import { getContactDetails, getContribution } from '../../../lib/content';
 
-export default function ContactContent() {
+export const dynamic = 'force-dynamic';
+
+export default async function ContactContent() {
+  const [contactDetails, contribution] = await Promise.all([getContactDetails(), getContribution()]);
+
+  if (!contactDetails) {
+    return <main><section className="page-hero py-24 text-white md:py-32"><div className="max-w-7xl mx-auto px-5"><h1 className="text-5xl md:text-6xl">Contact information unavailable</h1></div></section></main>;
+  }
+
   return (
     <main>
 <section className="page-hero py-24 text-white md:py-32">
 <div className="max-w-7xl mx-auto px-5">
-<p className="section-label text-[#efd77f]">Get in touch</p>
 <h1 className="text-5xl md:text-6xl mt-3">Contact Us</h1>
 <p className="max-w-xl text-lg text-slate-200 mt-5">We would love to hear from you.</p>
 </div>
@@ -17,50 +25,13 @@ export default function ContactContent() {
 <h2 className="text-4xl mt-3">Royal College Union</h2>
 <p className="text-slate-600 leading-8 mt-5">Please do not hesitate to reach out if you have questions, concerns or ideas for how we can work together to create a better community.</p>
 <div className="mt-8 space-y-5 text-sm">
-<div>
-<p className="font-bold text-[#062e67]">RCU Office</p>
-<p className="text-slate-600 mt-1">Royal College Union, Rajakeeya Mawatha, Colombo – 00700</p>
-</div>
-<div>
-<p className="font-bold text-[#062e67]">Telephone &amp; email</p>
-<a className="text-slate-600 mt-1 inline-block hover:text-[#062e67]" href="mailto:rcu@rcu.lk">(011) 768 0700 · rcu@rcu.lk</a>
-</div>
-<div>
-<p className="font-bold text-[#062e67]">RCU Office | Administration Manager</p>
-<p className="text-slate-600 mt-1">Ms. Anuradha Premachandra · (011) 768 0702 · rcu@rcu.lk</p>
-</div>
-<div>
-<p className="font-bold text-[#062e67]">RCU Office</p>
-<p className="text-slate-600 mt-1">Ms. Jayani Kaushalya · (011) 768 0700 · rcu@rcu.lk</p>
-</div>
-<div>
-<p className="font-bold text-[#062e67]">Financial Controller</p>
-<p className="text-slate-600 mt-1">Ms. Dilanthi Renuka · (011) 768 0701 · fc@rcu.lk</p>
-</div>
-<div>
-<p className="font-bold text-[#062e67]">RCU LPMC</p>
-<p className="text-slate-600 mt-1">(011) 432 7070 · lpmc@rcu.lk</p>
-</div>
-<div>
-<p className="font-bold text-[#062e67]">RCU EDEX Secretariat | Sales and Administration Manager</p>
-<p className="text-slate-600 mt-1">Mr. Chandani Peiris · (011) 552 1497 / (011) 268 3100 · sales@edex.lk</p>
-</div>
-<div>
-<p className="font-bold text-[#062e67]">RCU Skills Centre | Manager</p>
-<p className="text-slate-600 mt-1">Mr. Harshana Adikari · (011) 450 3887 / 0773 609135 · scmanager@rcu.lk</p>
-</div>
-<div>
-<p className="font-bold text-[#062e67]">RCU Skills Centre | Assistant Manager</p>
-<p className="text-slate-600 mt-1">Ms. Shanthi Lokubalasuriya · 077 869 4333 · amedu@rcu.lk</p>
-</div>
-<div>
-<p className="font-bold text-[#062e67]">Royal MAS Arena | Manager</p>
-<p className="text-slate-600 mt-1">Mr. Susantha Sirisena · 071 321 5268 / 077 742 1590 / 071 374 0425 · admn.rcma@gmail.com</p>
-</div>
-<div>
-<p className="font-bold text-[#062e67]">Blue N Gold Merchandise Shop | Manager</p>
-<p className="text-slate-600 mt-1">Mr. Jeffry De Silva · (011) 268 3506 · merchandise@rcu.lk</p>
-</div>
+{contactDetails.address && <div><p className="font-bold text-[#062e67]">Address</p><p className="text-slate-600 mt-1 whitespace-pre-line">{contactDetails.address}</p></div>}
+{contactDetails.contacts.filter((contact) => contact.visibility === 'show').map((contact) => <div key={[contact.title, contact.details, contact.telephone, contact.email].filter(Boolean).join('-')}>
+<p className="font-bold text-[#062e67]">{contact.title}</p>
+{contact.details && <p className="text-slate-600 mt-1 whitespace-pre-line">{contact.details}</p>}
+{contact.telephone && <a className="text-slate-600 mt-1 block hover:text-[#062e67]" href={'tel:' + contact.telephone.replace(/\s/g, '')}>{contact.telephone}</a>}
+{contact.email && <a className="text-slate-600 mt-1 block hover:text-[#062e67]" href={'mailto:' + contact.email}>{contact.email}</a>}
+</div>)}
 </div>
 </div>
 <form data-newsletter className="bg-[#f5f7fa] p-7 md:p-10">
@@ -74,10 +45,7 @@ export default function ContactContent() {
 <label className="block text-sm font-bold mt-5">Email address<input name="email" required className="mt-2 w-full p-3 border border-slate-300 font-normal" type="email" />
 </label>
 <label className="block text-sm font-bold mt-5">Department<select name="department" className="mt-2 w-full p-3 border border-slate-300 font-normal">
-<option>RCU Office</option>
-<option>Financial Controller</option>
-<option>RCU LPMC</option>
-<option>RCU Skills Centre</option>
+{contactDetails.enquiryDepartments.map((department) => <option key={department}>{department}</option>)}
 </select>
 </label>
 <label className="block text-sm font-bold mt-5">Message<textarea name="message" required className="mt-2 w-full p-3 border border-slate-300 font-normal" rows={4}>
@@ -90,6 +58,19 @@ export default function ContactContent() {
 </form>
 </div>
 </section>
+{contribution && <section className="bg-[#f5f7fa] py-20">
+<div className="max-w-6xl mx-auto px-5 grid gap-10 lg:grid-cols-[1fr_.9fr] lg:items-center">
+<div>
+<h2 className="text-4xl text-[#062e67]">{contribution.title}</h2>
+<p className="mt-5 max-w-2xl text-lg leading-8 text-slate-600">{contribution.introduction}</p>
+</div>
+<div className="border border-slate-200 bg-white p-8">
+<h3 className="text-2xl text-[#062e67]">Talk to the RCU Office</h3>
+<p className="mt-4 leading-7 text-slate-600">Online donation payments are not processed on this website. The RCU team can explain the available contribution options.</p>
+<div className="mt-6 flex flex-wrap gap-4"><a className="btn-primary" href={`mailto:${contribution.contactEmail}`}>Email the RCU Office</a><a className="btn-primary" href={`tel:${contribution.contactTelephone.replace(/\s/g, '')}`}>Call {contribution.contactTelephone}</a></div>
+</div>
+</div>
+</section>}
 <FormResponder />
 </main>
   );

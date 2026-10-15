@@ -11,6 +11,7 @@ type SmoothScrollProps = {
 
 export default function SmoothScroll({ children }: SmoothScrollProps) {
   const stageRef = useRef<HTMLDivElement>(null);
+  const lenisRef = useRef<Lenis | null>(null);
   const pathname = usePathname();
 
   useEffect(() => {
@@ -40,6 +41,7 @@ export default function SmoothScroll({ children }: SmoothScrollProps) {
         syncTouch: false,
         wheelMultiplier: 0.9,
       });
+      lenisRef.current = lenis;
 
       const updateScrollTrigger = () => ScrollTrigger.update();
       const tick = (time: number) => lenis?.raf(time * 1000);
@@ -64,6 +66,7 @@ export default function SmoothScroll({ children }: SmoothScrollProps) {
         lenis?.off('scroll', updateScrollTrigger);
         gsap.ticker.remove(tick);
         lenis?.destroy();
+        lenisRef.current = null;
       };
     };
 
@@ -76,12 +79,27 @@ export default function SmoothScroll({ children }: SmoothScrollProps) {
   }, []);
 
   useEffect(() => {
+    const resetScroll = () => {
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(0, { immediate: true, force: true });
+        return;
+      }
+
+      window.scrollTo(0, 0);
+    };
+
+    const frame = requestAnimationFrame(resetScroll);
+    return () => cancelAnimationFrame(frame);
+  }, [pathname]);
+
+  useEffect(() => {
     const stage = stageRef.current;
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (!stage || reduceMotion.matches) return;
 
     let cancelled = false;
     let revert: (() => void) | undefined;
+    let removeHeroPointerListeners: (() => void) | undefined;
 
     const initialisePageMotion = async () => {
       const [{ gsap }, { ScrollTrigger }] = await Promise.all([
@@ -145,12 +163,12 @@ export default function SmoothScroll({ children }: SmoothScrollProps) {
           }
         }
 
-        const pageHeroes = stage.querySelectorAll<HTMLElement>('main > section:first-child:not(.hero--parallax)');
+        const pageHeroes = stage.querySelectorAll<HTMLElement>('.page-hero, .events-hero');
         pageHeroes.forEach((hero) => {
           gsap.fromTo(hero, {
-            '--page-hero-shift': '-20px',
+            '--page-hero-shift': '-34px',
           }, {
-            '--page-hero-shift': '32px',
+            '--page-hero-shift': '48px',
             ease: 'none',
             scrollTrigger: {
               trigger: hero,
@@ -162,6 +180,35 @@ export default function SmoothScroll({ children }: SmoothScrollProps) {
           });
         });
 
+        if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+          const cleanups = Array.from(pageHeroes).map((hero) => {
+            const onPointerMove = (event: PointerEvent) => {
+              const bounds = hero.getBoundingClientRect();
+              const x = ((event.clientX - bounds.left) / bounds.width - 0.5) * 32;
+              const y = ((event.clientY - bounds.top) / bounds.height - 0.5) * 22;
+
+              hero.style.setProperty('--hero-pointer-x', `${x.toFixed(2)}px`);
+              hero.style.setProperty('--hero-pointer-y', `${y.toFixed(2)}px`);
+            };
+            const onPointerLeave = () => {
+              gsap.to(hero, { '--hero-pointer-x': '0px', '--hero-pointer-y': '0px', duration: 0.7, ease: 'power3.out', overwrite: true });
+            };
+
+            hero.addEventListener('pointermove', onPointerMove, { passive: true });
+            hero.addEventListener('pointerleave', onPointerLeave);
+
+            return () => {
+              hero.removeEventListener('pointermove', onPointerMove);
+              hero.removeEventListener('pointerleave', onPointerLeave);
+              gsap.killTweensOf(hero);
+              hero.style.removeProperty('--hero-pointer-x');
+              hero.style.removeProperty('--hero-pointer-y');
+            };
+          });
+
+          removeHeroPointerListeners = () => cleanups.forEach((cleanup) => cleanup());
+        }
+
       }, stage);
 
       requestAnimationFrame(() => {
@@ -169,6 +216,8 @@ export default function SmoothScroll({ children }: SmoothScrollProps) {
       });
 
       revert = () => {
+        removeHeroPointerListeners?.();
+        removeHeroPointerListeners = undefined;
         context.revert();
         stage.classList.remove('is-scroll-motion-ready');
       };

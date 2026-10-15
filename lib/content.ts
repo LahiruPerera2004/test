@@ -19,10 +19,11 @@ export type CmsVideo = { _id: string; title: string; videoUrl: string; thumbnail
 export type CmsOrganisation = { _id: string; name: string; slug: string; description?: string; category: string; url: string; image?: string; orderRank?: number };
 export type CmsSponsor = { _id: string; name: string; logo: string; url: string; orderRank?: number };
 export type CmsContribution = { _id: string; title: string; introduction: string; contactEmail: string; contactTelephone: string };
+export type CmsContactDetails = { _id: string; address?: string; contacts: { title: string; details?: string; telephone?: string; email?: string; visibility: 'show' | 'hide' }[]; enquiryDepartments: string[] };
 export type CmsContentPage = { _id: string; title: string; slug: string; body: string; heroImage?: string; seoDescription?: string; noIndex?: boolean };
 
 type ContentDocument = Record<string, unknown> & { id?: unknown; _id?: unknown };
-type ContentCollection = 'homepage' | 'posts' | 'offers' | 'galleryItems' | 'emagazines' | 'events' | 'schoolDevelopmentSociety' | 'pages' | 'batches' | 'projects' | 'videos' | 'organisations' | 'sponsors' | 'contributions' | 'siteSettings';
+type ContentCollection = 'homepage' | 'posts' | 'offers' | 'galleryItems' | 'emagazines' | 'events' | 'schoolDevelopmentSociety' | 'pages' | 'batches' | 'projects' | 'videos' | 'organisations' | 'sponsors' | 'contributions' | 'contactDetails' | 'siteSettings';
 
 function text(value: unknown): string | undefined {
   return typeof value === 'string' ? value : undefined;
@@ -211,6 +212,16 @@ function contribution(document: ContentDocument): CmsContribution | null {
   return title && introduction && contactEmail && contactTelephone ? { _id: documentID(document), title, introduction, contactEmail, contactTelephone } : null;
 }
 
+function contactDetails(document: ContentDocument): CmsContactDetails | null {
+  const contacts = arrayDocuments(document.contacts).map((contact) => {
+    const title = text(contact.title);
+    const visibility: 'show' | 'hide' = contact.visibility === 'hide' ? 'hide' : 'show';
+    return title ? { title, details: text(contact.details), telephone: text(contact.telephone), email: text(contact.email), visibility } : null;
+  }).filter((contact): contact is NonNullable<typeof contact> => Boolean(contact));
+  const enquiryDepartments = arrayDocuments(document.enquiryDepartments).map((department) => text(department.name)).filter((department): department is string => Boolean(department));
+  return { _id: documentID(document), address: text(document.address), contacts, enquiryDepartments };
+}
+
 function contentPage(document: ContentDocument): CmsContentPage | null {
   const title = text(document.title); const slug = text(document.slug); const body = text(document.body);
   return title && slug && body ? { _id: documentID(document), title, slug, body, heroImage: safePublicLink(document.heroImage), seoDescription: text(document.seoDescription), noIndex: document.noIndex === true } : null;
@@ -298,6 +309,11 @@ export async function getSponsors(): Promise<CmsSponsor[]> {
 export async function getContribution(): Promise<CmsContribution | null> {
   const [document] = await find('contributions', { limit: 1, sort: '-updatedAt' });
   return document ? contribution(document) : null;
+}
+
+export async function getContactDetails(): Promise<CmsContactDetails | null> {
+  const [document] = await find('contactDetails', { limit: 1, sort: '-updatedAt' });
+  return document ? contactDetails(document) : null;
 }
 
 export async function getMemberPortalURL(): Promise<string | undefined> {

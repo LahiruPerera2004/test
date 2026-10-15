@@ -7,7 +7,7 @@ import { aboutSections } from '../lib/about-navigation';
 import { organisationLinks, orgacoSections } from '../lib/organisation-navigation';
 
 const communityLinks = [
-  ['Batches', '/batches'], ['Projects', '/projects'], ['Contributions', '/contributions'],
+  ['Batches', '/batches'], ['Projects', '/projects'],
 ] as const;
 
 const exploreLinks = [
@@ -21,7 +21,7 @@ const footerLinks = [
   ['Events', '/events'],
   ['Batches', '/batches'],
   ['Projects', '/projects'],
-  ['Contributions', '/contributions'],
+  ['Contributions', '/contact'],
   ['Media & Publications', '/media'],
   ['Royalty Plus Offers', '/services'],
   ['Contact', '/contact'],
@@ -236,7 +236,7 @@ export function SiteFooter() {
           <h2 id="footer-explore-heading" className="footer-heading">Explore</h2>
           <ul className="footer-links">
             {footerLinks.map(([label, href]) => (
-              <li key={href}><Link className="footer-link" href={href}>{label}</Link></li>
+              <li key={`${label}-${href}`}><Link className="footer-link" href={href}>{label}</Link></li>
             ))}
           </ul>
         </nav>

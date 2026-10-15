@@ -81,6 +81,7 @@ export interface Config {
     sponsors: Sponsor;
     videos: Video;
     contributions: Contribution;
+    contactDetails: ContactDetail;
     siteSettings: SiteSetting;
     auditLogs: AuditLog;
     enquiries: Enquiry;
@@ -106,6 +107,7 @@ export interface Config {
     sponsors: SponsorsSelect<false> | SponsorsSelect<true>;
     videos: VideosSelect<false> | VideosSelect<true>;
     contributions: ContributionsSelect<false> | ContributionsSelect<true>;
+    contactDetails: ContactDetailsSelect<false> | ContactDetailsSelect<true>;
     siteSettings: SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     auditLogs: AuditLogsSelect<false> | AuditLogsSelect<true>;
     enquiries: EnquiriesSelect<false> | EnquiriesSelect<true>;
@@ -530,6 +532,32 @@ export interface Contribution {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contactDetails".
+ */
+export interface ContactDetail {
+  id: string;
+  address?: string | null;
+  contacts?:
+    | {
+        title: string;
+        details?: string | null;
+        telephone?: string | null;
+        email?: string | null;
+        visibility?: ('show' | 'hide') | null;
+        id?: string | null;
+      }[]
+    | null;
+  enquiryDepartments?:
+    | {
+        name: string;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "siteSettings".
  */
 export interface SiteSetting {
@@ -678,6 +706,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'contributions';
         value: string | Contribution;
+      } | null)
+    | ({
+        relationTo: 'contactDetails';
+        value: string | ContactDetail;
       } | null)
     | ({
         relationTo: 'siteSettings';
@@ -1001,6 +1033,31 @@ export interface ContributionsSelect<T extends boolean = true> {
   contactEmail?: T;
   contactTelephone?: T;
   futureDonationUrl?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contactDetails_select".
+ */
+export interface ContactDetailsSelect<T extends boolean = true> {
+  address?: T;
+  contacts?:
+    | T
+    | {
+        title?: T;
+        details?: T;
+        telephone?: T;
+        email?: T;
+        visibility?: T;
+        id?: T;
+      };
+  enquiryDepartments?:
+    | T
+    | {
+        name?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }

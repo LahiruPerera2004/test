@@ -117,6 +117,7 @@ body { padding-top:0; }
 }
 @media (prefers-reduced-motion:reduce) {
   .site-scroll-stage main > section:first-child:not(.hero--parallax) { --page-hero-shift:0px!important; }
+  .page-hero::before,.page-hero::after,.events-hero::before { animation:none!important; background-position:50% 50%!important; }
   .scroll-ribbon { transform:translate(-50%,-50%)!important; }
   .scroll-ribbon-layer { transform:none!important; }
 }
@@ -152,12 +153,15 @@ body { padding-top:0; }
 /* One visual and typographic system for every interior-page introduction. */
 .page-hero,.events-hero { position:relative; isolation:isolate; display:flex; min-height:22rem; align-items:center; overflow:hidden; padding-top:6rem!important; padding-bottom:2.5rem!important; color:#fff; }
 .page-hero { background:#031637; background-image:none!important; }
-.page-hero::before { content:''; position:absolute; z-index:0; inset:-14%; pointer-events:none; background:linear-gradient(118deg,#031b3d 0%,#062e67 56%,#155390 100%); transform:translate3d(0,var(--page-hero-shift,0px),0) scale(1.08); }
+.page-hero::before { content:''; position:absolute; z-index:0; inset:-14%; pointer-events:none; background:linear-gradient(118deg,#031b3d 0%,#062e67 56%,#155390 100%); background-size:170% 170%; background-position:44% 50%; transform:translate3d(0,var(--page-hero-shift,0px),0) scale(1.1); animation:hero-gradient-drift 12s ease-in-out infinite alternate; }
+.page-hero::after,.events-hero::before { content:''; position:absolute; z-index:1; inset:-18%; pointer-events:none; opacity:.95; background:radial-gradient(circle at 76% 28%,rgba(56,182,255,.56),rgba(29,123,208,.25) 18%,transparent 39%),radial-gradient(circle at 72% 74%,rgba(229,182,52,.42),rgba(229,182,52,.12) 17%,transparent 34%),linear-gradient(108deg,transparent 24%,rgba(116,211,255,.08) 58%,transparent 78%),repeating-linear-gradient(128deg,rgba(255,255,255,.07) 0 1px,transparent 1px 28px); background-size:100% 100%; background-position:center; mix-blend-mode:screen; will-change:transform; animation:hero-light-orbit 9s cubic-bezier(.45,.05,.55,.95) infinite alternate; }
+.site-scroll-stage main > section:first-child.page-hero::after { opacity:.95; background:radial-gradient(circle at 76% 28%,rgba(56,182,255,.56),rgba(29,123,208,.25) 18%,transparent 39%),radial-gradient(circle at 72% 74%,rgba(229,182,52,.42),rgba(229,182,52,.12) 17%,transparent 34%),linear-gradient(108deg,transparent 24%,rgba(116,211,255,.08) 58%,transparent 78%),repeating-linear-gradient(128deg,rgba(255,255,255,.07) 0 1px,transparent 1px 28px); }
+@keyframes hero-gradient-drift { from { background-position:34% 46%; } to { background-position:66% 54%; } }
+@keyframes hero-light-orbit { from { transform:translate3d(calc(-2% + var(--hero-pointer-x, 0px)),calc(var(--page-hero-shift, 0px) - 1rem + var(--hero-pointer-y, 0px)),0) scale(1.06) rotate(-1.5deg); } to { transform:translate3d(calc(4% + var(--hero-pointer-x, 0px)),calc(var(--page-hero-shift, 0px) + 1rem + var(--hero-pointer-y, 0px)),0) scale(1.14) rotate(1.5deg); } }
 .page-hero > div,.events-hero > div { position:relative; z-index:2; width:100%; max-width:80rem!important; margin-inline:auto; padding-inline:1.25rem!important; }
-.page-hero .section-label,.events-hero .section-label { display:none; }
 .page-hero h1,.events-hero h1 { max-width:56rem; margin-top:0!important; color:#fff; font-size:clamp(2.45rem,5.2vw,4.5rem)!important; font-weight:700; letter-spacing:-.045em; line-height:1.05; text-wrap:balance; }
 .page-hero h1 + p,.events-hero h1 + p { max-width:44rem; margin-top:1.2rem!important; color:#e2eaf5; font-size:clamp(1rem,1.4vw,1.125rem); line-height:1.7; }
-@media (max-width:767px) { .page-hero,.events-hero { min-height:19rem; align-items:flex-end; } .page-hero > div,.events-hero > div { padding-bottom:1.25rem; } .page-hero h1,.events-hero h1 { font-size:clamp(2rem,9vw,2.6rem)!important; } }
+@media (max-width:767px) { .page-hero,.events-hero { min-height:19rem; align-items:flex-end; } .page-hero::after,.events-hero::before,.site-scroll-stage main > section:first-child.page-hero::after { opacity:.64; } .page-hero > div,.events-hero > div { padding-bottom:1.25rem; } .page-hero h1,.events-hero h1 { font-size:clamp(2rem,9vw,2.6rem)!important; } }
 @media (min-width:768px) { .page-hero,.events-hero { padding-top:8rem!important; padding-bottom:3rem!important; } }
 @media (min-width:768px) and (max-width:1023px) { .page-hero h1,.events-hero h1 { font-size:clamp(2.65rem,6vw,3.35rem)!important; } }
 .gold-rule { width:52px; height:3px; background:var(--gold); display:inline-block; }
