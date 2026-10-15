@@ -6,18 +6,27 @@ import { useEffect, useRef, useState } from 'react';
 import { aboutSections } from '../lib/about-navigation';
 import { organisationLinks, orgacoSections } from '../lib/organisation-navigation';
 
-const navigation = [
-  ['News', '/news'], ['Events', '/event'], ['Contact', '/contact'],
+const communityLinks = [
+  ['Batches', '/batches'], ['Projects', '/projects'], ['Contributions', '/contributions'],
+] as const;
+
+const exploreLinks = [
+  ['News', '/news'], ['Events', '/events'], ['Media', '/media'], ['Publications', '/publications'], ['Gallery', '/gallery'],
 ] as const;
 
 const footerLinks = [
   ['Home', '/'],
   ['History', '/about/history'],
   ['News', '/news'],
-  ['Events', '/event'],
+  ['Events', '/events'],
+  ['Batches', '/batches'],
+  ['Projects', '/projects'],
+  ['Contributions', '/contributions'],
+  ['Media & Publications', '/media'],
   ['Royalty Plus Offers', '/services'],
   ['Contact', '/contact'],
 ] as const;
+const memberPortalURL = process.env.NEXT_PUBLIC_MEMBER_PORTAL_URL;
 
 function MenuIcon() {
   return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>;
@@ -33,11 +42,15 @@ export function SiteHeader() {
   const mobileMenuToggleRef = useRef<HTMLButtonElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [communityOpen, setCommunityOpen] = useState(false);
+  const [exploreOpen, setExploreOpen] = useState(false);
   const [organisationsOpen, setOrganisationsOpen] = useState(false);
   useEffect(() => {
     const closeOnOutsidePress = (event: PointerEvent) => {
       if (window.matchMedia('(min-width: 1024px)').matches && desktopNavRef.current && !desktopNavRef.current.contains(event.target as Node)) {
         setAboutOpen(false);
+        setCommunityOpen(false);
+        setExploreOpen(false);
         setOrganisationsOpen(false);
       }
     };
@@ -46,6 +59,8 @@ export function SiteHeader() {
         if (menuOpen) requestAnimationFrame(() => mobileMenuToggleRef.current?.focus());
         setMenuOpen(false);
         setAboutOpen(false);
+        setCommunityOpen(false);
+        setExploreOpen(false);
         setOrganisationsOpen(false);
       }
     };
@@ -63,15 +78,21 @@ export function SiteHeader() {
   useEffect(() => {
     setMenuOpen(false);
     setAboutOpen(false);
+    setCommunityOpen(false);
+    setExploreOpen(false);
     setOrganisationsOpen(false);
   }, [pathname]);
   const navClass = (href: string, mobile = false) => `${mobile ? 'block ' : ''}nav-link ${pathname === href ? 'is-active' : ''}`;
   const mobileNavClass = (href: string) => `mobile-nav-link ${pathname === href ? 'is-active' : ''}`;
   const aboutActive = pathname === '/about' || pathname.startsWith('/about/');
+  const communityActive = communityLinks.some(([, href]) => pathname === href || pathname.startsWith(`${href}/`));
+  const exploreActive = exploreLinks.some(([, href]) => pathname === href || pathname.startsWith(`${href}/`));
   const organisationsActive = pathname === '/organisations' || pathname.startsWith('/organisations/');
   const closeMenus = () => {
     setMenuOpen(false);
     setAboutOpen(false);
+    setCommunityOpen(false);
+    setExploreOpen(false);
     setOrganisationsOpen(false);
   };
   const aboutLinks = (mobile = false) => aboutSections.map((section) => (
@@ -100,6 +121,18 @@ export function SiteHeader() {
       <div className={mobile ? 'mobile-sub-link-list' : 'mt-2'}>{organisationLinks.slice(1).map((link) => <Link key={link.href} href={link.href} onClick={closeMenus} target={link.external ? '_blank' : undefined} rel={link.external ? 'noreferrer' : undefined} className={mobile ? 'mobile-sub-link' : 'about-menu-link'}>{link.label}{link.external ? ' ↗' : ''}</Link>)}</div>
     </div>
   </>;
+  const simpleMenu = (label: string, links: readonly (readonly [string, string])[], mobile = false) => mobile ? (
+    <div className="mobile-sub-link-list">
+      {links.map(([linkLabel, href]) => <Link key={href} href={href} onClick={closeMenus} className="mobile-sub-link">{linkLabel}</Link>)}
+    </div>
+  ) : (
+    <div className="about-menu-section header-menu-section">
+      <p className="about-menu-heading">{label}</p>
+      <div className="mt-2">
+        {links.map(([linkLabel, href]) => <Link key={href} href={href} onClick={closeMenus} className="about-menu-link">{linkLabel}</Link>)}
+      </div>
+    </div>
+  );
 
   return (
     <header className="site-header site-header--scrolled">
@@ -110,7 +143,7 @@ export function SiteHeader() {
           <div className="about-menu-wrap">
             <span className="flex items-center gap-1">
               <Link href="/about" onClick={closeMenus} className={`nav-link ${aboutActive ? 'is-active' : ''}`}>About</Link>
-              <button type="button" className={`about-menu-toggle ${aboutOpen ? 'is-open' : ''}`} aria-expanded={aboutOpen} aria-controls="about-navigation" onClick={() => { setAboutOpen((open) => !open); setOrganisationsOpen(false); }} aria-label={aboutOpen ? 'Hide About navigation' : 'Show About navigation'}>
+              <button type="button" className={`about-menu-toggle ${aboutOpen ? 'is-open' : ''}`} aria-expanded={aboutOpen} aria-controls="about-navigation" onClick={() => { setAboutOpen((open) => !open); setCommunityOpen(false); setExploreOpen(false); setOrganisationsOpen(false); }} aria-label={aboutOpen ? 'Hide About navigation' : 'Show About navigation'}>
                 <svg className="about-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
               </button>
             </span>
@@ -118,10 +151,26 @@ export function SiteHeader() {
               {aboutLinks()}
             </div>
           </div>
+          <div className="about-menu-wrap">
+            <button type="button" className={`nav-link nav-link--menu ${communityActive ? 'is-active' : ''}`} aria-expanded={communityOpen} aria-controls="community-navigation" onClick={() => { setCommunityOpen((open) => !open); setAboutOpen(false); setExploreOpen(false); setOrganisationsOpen(false); }}>
+              Community <svg className="about-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+            </button>
+            <div id="community-navigation" className={`about-menu header-menu--compact ${communityOpen ? 'is-open' : ''}`}>
+              {simpleMenu('Community', communityLinks)}
+            </div>
+          </div>
+          <div className="about-menu-wrap">
+            <button type="button" className={`nav-link nav-link--menu ${exploreActive ? 'is-active' : ''}`} aria-expanded={exploreOpen} aria-controls="explore-navigation" onClick={() => { setExploreOpen((open) => !open); setAboutOpen(false); setCommunityOpen(false); setOrganisationsOpen(false); }}>
+              Explore <svg className="about-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+            </button>
+            <div id="explore-navigation" className={`about-menu header-menu--compact ${exploreOpen ? 'is-open' : ''}`}>
+              {simpleMenu('Explore', exploreLinks)}
+            </div>
+          </div>
           <div className="organisation-menu-wrap">
             <span className="flex items-center gap-1">
               <Link href="/organisations" onClick={closeMenus} className={`nav-link ${organisationsActive ? 'is-active' : ''}`}>Organisations</Link>
-              <button type="button" className={`about-menu-toggle ${organisationsOpen ? 'is-open' : ''}`} aria-expanded={organisationsOpen} aria-controls="organisations-navigation" onClick={() => { setOrganisationsOpen((open) => !open); setAboutOpen(false); }} aria-label={organisationsOpen ? 'Hide Organisations navigation' : 'Show Organisations navigation'}>
+              <button type="button" className={`about-menu-toggle ${organisationsOpen ? 'is-open' : ''}`} aria-expanded={organisationsOpen} aria-controls="organisations-navigation" onClick={() => { setOrganisationsOpen((open) => !open); setAboutOpen(false); setCommunityOpen(false); setExploreOpen(false); }} aria-label={organisationsOpen ? 'Hide Organisations navigation' : 'Show Organisations navigation'}>
                 <svg className="about-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
               </button>
             </span>
@@ -129,30 +178,39 @@ export function SiteHeader() {
               {organisationMenu()}
             </div>
           </div>
-          {navigation.map(([label, href]) => <Link key={href} href={href} onClick={closeMenus} className={navClass(href)}>{label}</Link>)}
+          <Link href="/contact" onClick={closeMenus} className={navClass('/contact')}>Contact</Link>
+          {memberPortalURL && <a href={memberPortalURL} target="_blank" rel="noreferrer" className="nav-link">Member Portal <span aria-hidden="true">↗</span></a>}
           <Link className="btn-primary site-header-join" href="/member">Join the RCU <span>→</span></Link>
         </nav>
         <div className="flex items-center gap-3 lg:hidden"><button ref={mobileMenuToggleRef} aria-expanded={menuOpen} aria-controls="mobile-navigation" className="mobile-menu-toggle" type="button" onClick={() => setMenuOpen((open) => !open)} aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}>{menuOpen ? <CloseIcon /> : <MenuIcon />}</button></div>
       </div>
       <nav id="mobile-navigation" className={`mobile-navigation ${menuOpen ? 'is-open' : ''} lg:hidden`} aria-label="Mobile navigation" data-lenis-prevent>
         <div className="mobile-navigation-inner">
-        <p className="mobile-navigation-label">Navigate the Union</p>
         <Link href="/" onClick={closeMenus} className={mobileNavClass('/')}>Home</Link>
-        <details className="about-mobile-menu" open={aboutOpen} onToggle={(event) => { setAboutOpen(event.currentTarget.open); if (event.currentTarget.open) setOrganisationsOpen(false); }}>
+        <details className="about-mobile-menu" open={aboutOpen} onToggle={(event) => { setAboutOpen(event.currentTarget.open); if (event.currentTarget.open) { setCommunityOpen(false); setExploreOpen(false); setOrganisationsOpen(false); } }}>
           <summary className={`mobile-nav-link ${aboutActive ? 'is-active' : ''}`}>About</summary>
           <div className="mobile-submenu">
             <Link href="/about" onClick={closeMenus} className="mobile-submenu-overview">About the RCU</Link>
             {aboutLinks(true)}
           </div>
         </details>
-        <details className="about-mobile-menu" open={organisationsOpen} onToggle={(event) => { setOrganisationsOpen(event.currentTarget.open); if (event.currentTarget.open) setAboutOpen(false); }}>
+        <details className="about-mobile-menu" open={communityOpen} onToggle={(event) => { setCommunityOpen(event.currentTarget.open); if (event.currentTarget.open) { setAboutOpen(false); setExploreOpen(false); setOrganisationsOpen(false); } }}>
+          <summary className={`mobile-nav-link ${communityActive ? 'is-active' : ''}`}>Community</summary>
+          <div className="mobile-submenu">{simpleMenu('Community', communityLinks, true)}</div>
+        </details>
+        <details className="about-mobile-menu" open={exploreOpen} onToggle={(event) => { setExploreOpen(event.currentTarget.open); if (event.currentTarget.open) { setAboutOpen(false); setCommunityOpen(false); setOrganisationsOpen(false); } }}>
+          <summary className={`mobile-nav-link ${exploreActive ? 'is-active' : ''}`}>Explore</summary>
+          <div className="mobile-submenu">{simpleMenu('Explore', exploreLinks, true)}</div>
+        </details>
+        <details className="about-mobile-menu" open={organisationsOpen} onToggle={(event) => { setOrganisationsOpen(event.currentTarget.open); if (event.currentTarget.open) { setAboutOpen(false); setCommunityOpen(false); setExploreOpen(false); } }}>
           <summary className={`mobile-nav-link ${organisationsActive ? 'is-active' : ''}`}>Organisations</summary>
           <div className="mobile-submenu">
             <Link href="/organisations" onClick={closeMenus} className="mobile-submenu-overview">All organisations</Link>
             {organisationMenu(true)}
           </div>
         </details>
-        {navigation.map(([label, href]) => <Link key={href} href={href} onClick={closeMenus} className={mobileNavClass(href)}>{label}</Link>)}
+        <Link href="/contact" onClick={closeMenus} className={mobileNavClass('/contact')}>Contact</Link>
+        {memberPortalURL && <a href={memberPortalURL} target="_blank" rel="noreferrer" onClick={closeMenus} className="mobile-nav-link">Member Portal <span aria-hidden="true">↗</span></a>}
         <Link href="/member" onClick={closeMenus} className="btn-primary site-header-join mobile-join-link">Join the RCU <span>→</span></Link>
         </div>
       </nav>

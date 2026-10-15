@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import type { CSSProperties } from 'react';
 import { CmsOffersPage } from '../../../components/CmsPages';
 import { getOffers } from '../../../lib/content';
 
@@ -11,7 +10,7 @@ export default async function ServicesContent() {
 
   return (
     <main>
-<section className="page-hero py-28 text-white" style={{ '--hero': "url('https://i0.wp.com/rcu.lk/wp-content/uploads/2026/07/750553758_1039009195171225_9160568041687835644_n.jpg?fit=851%2C1363&ssl=1')" } as CSSProperties}>
+<section className="page-hero py-24 text-white md:py-32">
 <div className="max-w-7xl mx-auto px-5">
 <p className="section-label text-[#efd77f]">Royal College Union</p>
 <h1 className="text-5xl md:text-6xl mt-3">RCU Royalty Plus Offers</h1>

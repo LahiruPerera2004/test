@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import type { CmsPost } from '../lib/content';
 
 function publishedDate(value?: string) {
@@ -28,7 +29,7 @@ export function NewsGrid({ posts }: { posts: CmsPost[] }) {
       {posts.map((post) => <article key={post._id} className="group relative overflow-hidden border border-slate-200 bg-white transition hover:-translate-y-1 hover:border-[#e5b634] hover:shadow-xl">
         <div className="h-56 bg-[#062e67]">{post.image && <img className="h-full w-full object-cover transition duration-300 group-hover:scale-105" src={post.image} alt="" />}</div>
         <div className="p-6"><p className="section-label">{publishedDate(post.publishedAt)}</p><h2 className="mt-3 text-2xl leading-snug">{post.title}</h2>{post.excerpt && <p className="mt-3 line-clamp-3 leading-7 text-slate-600">{post.excerpt}</p>}<span className="mt-5 inline-block text-sm font-bold text-[#062e67]">Read full article →</span></div>
-        <button type="button" onClick={() => setSelectedPost(post)} className="absolute inset-0 z-10 cursor-pointer focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-[-3px] focus-visible:outline-[#b58b18]" aria-label={`Read full article: ${post.title}`}><span className="sr-only">Read full article</span></button>
+        <Link href={`/news/${post.slug}`} className="absolute inset-0 z-10 cursor-pointer focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-[-3px] focus-visible:outline-[#b58b18]" aria-label={`Read full article: ${post.title}`}><span className="sr-only">Read full article</span></Link>
       </article>)}
     </div>
     {selectedPost && <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#03162f]/70 p-4 backdrop-blur-sm" role="presentation" onMouseDown={() => setSelectedPost(null)}>

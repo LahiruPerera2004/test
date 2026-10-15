@@ -1,10 +1,9 @@
-import type { CSSProperties } from 'react';
 import FormResponder from '../../../components/FormResponder';
 
 export default function ContactContent() {
   return (
     <main>
-<section className="page-hero py-28 text-white" style={{ '--hero': "url('https://i0.wp.com/rcu.lk/wp-content/uploads/2026/08/IMG_5728.jpeg?fit=2048%2C1536&ssl=1')" } as CSSProperties}>
+<section className="page-hero py-24 text-white md:py-32">
 <div className="max-w-7xl mx-auto px-5">
 <p className="section-label text-[#efd77f]">Get in touch</p>
 <h1 className="text-5xl md:text-6xl mt-3">Contact Us</h1>
@@ -67,25 +66,26 @@ export default function ContactContent() {
 <form data-newsletter className="bg-[#f5f7fa] p-7 md:p-10">
 <h3 className="text-3xl">Send a message</h3>
 <div className="grid md:grid-cols-2 gap-5 mt-7">
-<label className="text-sm font-bold">Name<input required className="mt-2 w-full p-3 border border-slate-300 font-normal" type="text" />
+<label className="text-sm font-bold">Name<input name="name" required className="mt-2 w-full p-3 border border-slate-300 font-normal" type="text" />
 </label>
-<label className="text-sm font-bold">Telephone<input required className="mt-2 w-full p-3 border border-slate-300 font-normal" type="text" />
+<label className="text-sm font-bold">Telephone<input name="telephone" required className="mt-2 w-full p-3 border border-slate-300 font-normal" type="text" />
 </label>
 </div>
-<label className="block text-sm font-bold mt-5">Email address<input required className="mt-2 w-full p-3 border border-slate-300 font-normal" type="email" />
+<label className="block text-sm font-bold mt-5">Email address<input name="email" required className="mt-2 w-full p-3 border border-slate-300 font-normal" type="email" />
 </label>
-<label className="block text-sm font-bold mt-5">Department<select className="mt-2 w-full p-3 border border-slate-300 font-normal">
+<label className="block text-sm font-bold mt-5">Department<select name="department" className="mt-2 w-full p-3 border border-slate-300 font-normal">
 <option>RCU Office</option>
 <option>Financial Controller</option>
 <option>RCU LPMC</option>
 <option>RCU Skills Centre</option>
 </select>
 </label>
-<label className="block text-sm font-bold mt-5">Message<textarea className="mt-2 w-full p-3 border border-slate-300 font-normal" rows={4}>
+<label className="block text-sm font-bold mt-5">Message<textarea name="message" required className="mt-2 w-full p-3 border border-slate-300 font-normal" rows={4}>
 </textarea>
 </label>
+<label className="sr-only">Leave this field empty<input name="website" tabIndex={-1} autoComplete="off" /></label>
 <button className="btn-primary mt-6" type="submit">Send enquiry →</button>
-<p data-form-response className="text-sm font-bold text-[#062e67] mt-4">
+<p data-form-response aria-live="polite" className="text-sm font-bold text-[#062e67] mt-4">
 </p>
 </form>
 </div>

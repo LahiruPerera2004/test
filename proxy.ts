@@ -2,6 +2,24 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
 export function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const legacyRedirects: Record<string, string> = {
+    '/home/': '/',
+    '/home': '/',
+    '/rcu-office-bearers/': '/about/office-bearers',
+    '/rcu-office-bearers': '/about/office-bearers',
+    '/office-bearers/': '/about/office-bearers',
+    '/office-bearers': '/about/office-bearers',
+    '/rcu-statutory-committees/': '/about/statutory-committees',
+    '/rcu-statutory-committees': '/about/statutory-committees',
+    '/statutory-committees/': '/about/statutory-committees',
+    '/statutory-committees': '/about/statutory-committees',
+    '/event/': '/events',
+  };
+  const legacyBatch = pathname.match(/^\/(\d{4})-(?:2|3)\/?$/);
+  if (legacyBatch) return NextResponse.redirect(new URL(`/batches/${legacyBatch[1]}`, request.url), 301);
+  if (legacyRedirects[pathname]) return NextResponse.redirect(new URL(legacyRedirects[pathname], request.url), 301);
+
   if (request.nextUrl.pathname === '/api/users/forgot-password' || request.nextUrl.pathname === '/api/users/reset-password') {
     return new NextResponse(null, { status: 404 });
   }

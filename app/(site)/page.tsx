@@ -4,17 +4,18 @@ import OfferScrollScene from '../../components/OfferScrollScene';
 import OffersCarousel from '../../components/OffersCarousel';
 import ParallaxHero from '../../components/ParallaxHero';
 import Reveal from '../../components/Reveal';
-import { getEmagazines, getHomepage, getOffers, getPosts } from '../../lib/content';
+import { getBatches, getEmagazines, getEvents, getHomepage, getOffers, getPosts, getProjects, getSponsors } from '../../lib/content';
 
 export const dynamic = 'force-dynamic';
 
 export default async function HomeContent() {
-  const [homepage, offers, posts, emagazines] = await Promise.all([getHomepage(), getOffers(), getPosts(), getEmagazines()]);
+  const [homepage, offers, posts, emagazines, events, batches, projects, sponsors] = await Promise.all([getHomepage(), getOffers(), getPosts(), getEmagazines(), getEvents(), getBatches(), getProjects(), getSponsors()]);
   const heroImage = homepage?.heroImage;
   const heroVideo = homepage?.heroVideo;
   const heroMediaType = homepage?.heroMediaType;
   const heroImages = homepage?.heroImages;
   const latestEmagazine = emagazines[0];
+  const upcomingEvents = events.filter((event) => new Date(event.endDate || event.startDate) >= new Date()).slice(0, 3);
   return (
     <main className="home-main">
 <HomeScrollStory>
@@ -55,7 +56,7 @@ export default async function HomeContent() {
 {posts.length > 0 && <section data-scroll-section="stories" className="home-stories bg-[#f5f7fa] py-20">
 <div aria-hidden="true" data-scroll-stories-orb className="scroll-ornament scroll-ornament--stories-orb" />
 <div data-scroll-stories-content className="max-w-7xl mx-auto px-5">
-<Reveal className="stories-heading flex flex-wrap justify-between gap-5 items-end mb-10">
+<Reveal className="stories-heading flex flex-wrap justify-between items-end mb-10">
 <div>
 <p className="section-label">News</p>
 <h2 className="text-4xl mt-2">Insights, Updates, and Perspectives from the Royal College Community.</h2>
@@ -70,7 +71,7 @@ export default async function HomeContent() {
 <div className="p-6">
 <p className="section-label">{post.publishedAt ? new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(post.publishedAt)) : 'RCU News'}</p>
 <h3 className="text-2xl mt-3 leading-snug">{post.title}</h3>
-<Link href="/news" className="inline-block mt-5 text-sm font-bold text-[#062e67]">Read story →</Link>
+<Link href={`/news/${post.slug}`} className="inline-block mt-5 text-sm font-bold text-[#062e67]">Read story →</Link>
 </div>
 </article>)}
 <Link href="/news" data-scroll-story-card data-story-mobile-only className="stories-see-all-card" aria-label="View all news stories">
@@ -101,12 +102,13 @@ export default async function HomeContent() {
 {latestEmagazine.summary && <p className="mt-6 max-w-xl leading-8 text-slate-600">{latestEmagazine.summary}</p>}
 <div className="mt-8 flex flex-wrap items-center gap-5">
 <a className="btn-primary" href={latestEmagazine.readingUrl} target="_blank" rel="noreferrer">View latest magazine <span>↗</span></a>
-<Link href="/gallery" className="emagazine-archive-link">View all editions <span>→</span></Link>
+<Link href="/publications" className="emagazine-archive-link">View all editions <span>→</span></Link>
 </div>
 </div>
 </Reveal>
 </div>
 </section>}
+{sponsors.length > 0 && <section className="bg-[#f5f7fa] py-14"><div className="mx-auto max-w-7xl px-5"><p className="section-label text-center">Community partners</p><div className="mt-7 flex flex-wrap items-center justify-center gap-8">{sponsors.map((sponsor) => <a key={sponsor._id} href={sponsor.url} target="_blank" rel="noreferrer" className="rounded-xl bg-white p-4 shadow-sm transition hover:shadow-md"><img src={sponsor.logo} alt={sponsor.name} className="h-12 w-32 object-contain" /></a>)}</div></div></section>}
 </HomeScrollStory>
 </main>
   );

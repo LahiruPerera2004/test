@@ -74,6 +74,16 @@ export interface Config {
     galleryItems: GalleryItem;
     emagazines: Emagazine;
     events: Event;
+    pages: Page;
+    batches: Batch;
+    projects: Project;
+    organisations: Organisation;
+    sponsors: Sponsor;
+    videos: Video;
+    contributions: Contribution;
+    siteSettings: SiteSetting;
+    auditLogs: AuditLog;
+    enquiries: Enquiry;
     schoolDevelopmentSociety: SchoolDevelopmentSociety;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -89,6 +99,16 @@ export interface Config {
     galleryItems: GalleryItemsSelect<false> | GalleryItemsSelect<true>;
     emagazines: EmagazinesSelect<false> | EmagazinesSelect<true>;
     events: EventsSelect<false> | EventsSelect<true>;
+    pages: PagesSelect<false> | PagesSelect<true>;
+    batches: BatchesSelect<false> | BatchesSelect<true>;
+    projects: ProjectsSelect<false> | ProjectsSelect<true>;
+    organisations: OrganisationsSelect<false> | OrganisationsSelect<true>;
+    sponsors: SponsorsSelect<false> | SponsorsSelect<true>;
+    videos: VideosSelect<false> | VideosSelect<true>;
+    contributions: ContributionsSelect<false> | ContributionsSelect<true>;
+    siteSettings: SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+    auditLogs: AuditLogsSelect<false> | AuditLogsSelect<true>;
+    enquiries: EnquiriesSelect<false> | EnquiriesSelect<true>;
     schoolDevelopmentSociety: SchoolDevelopmentSocietySelect<false> | SchoolDevelopmentSocietySelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -135,7 +155,16 @@ export interface UserAuthOperations {
  */
 export interface User {
   id: string;
-  role: 'admin';
+  name: string;
+  role: 'super_admin' | 'admin' | 'content_editor' | 'batch_editor';
+  /**
+   * Batch Editors can only access these batches and their projects.
+   */
+  assignedBatches?: (string | Batch)[] | null;
+  /**
+   * Disable inactive editor accounts without deleting their audit history.
+   */
+  active?: boolean | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -155,6 +184,61 @@ export interface User {
     | null;
   password?: string | null;
   collection: 'users';
+}
+/**
+ * Batch pages are edited by their assigned Batch Editors and published by a Super Admin.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "batches".
+ */
+export interface Batch {
+  id: string;
+  year: number;
+  displayName: string;
+  /**
+   * Use the batch year, for example 1998.
+   */
+  slug: string;
+  introduction?: string | null;
+  heroImage?: string | null;
+  contacts?:
+    | {
+        name: string;
+        role?: string | null;
+        email?: string | null;
+        telephone?: string | null;
+        link?: string | null;
+        showEmail?: boolean | null;
+        showTelephone?: boolean | null;
+        /**
+         * RCU approval is required before any contact is shown publicly.
+         */
+        approvedForPublicDisplay: boolean;
+        id?: string | null;
+      }[]
+    | null;
+  gallery?:
+    | {
+        image: string;
+        alt: string;
+        id?: string | null;
+      }[]
+    | null;
+  achievements?:
+    | {
+        title: string;
+        description?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Batch Editors submit as Pending review. Only Super Admins may set Published.
+   */
+  reviewStatus: 'draft' | 'pending_review' | 'published' | 'changes_requested';
+  reviewNote?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * Edit the content shown in the main homepage hero.
@@ -204,10 +288,17 @@ export interface Post {
   id: string;
   title: string;
   /**
+   * Public URL segment, e.g. founders-day-2026.
+   */
+  slug: string;
+  /**
    * Used on news cards.
    */
   excerpt?: string | null;
   content?: string | null;
+  category?: ('Notice' | 'Achievement' | 'Obituary' | 'Story' | 'General') | null;
+  author?: string | null;
+  seoDescription?: string | null;
   /**
    * Lower numbers appear first on the homepage.
    */
@@ -219,6 +310,7 @@ export interface Post {
   image?: string | null;
   updatedAt: string;
   createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * Member offers displayed in the Royalty Plus section.
@@ -231,16 +323,20 @@ export interface Offer {
   title: string;
   partner?: string | null;
   summary?: string | null;
+  terms?: string | null;
   /**
    * Paste a full HTTPS image URL.
    */
   image?: string | null;
+  url?: string | null;
+  expiresAt?: string | null;
   /**
    * Lower numbers appear first.
    */
   orderRank?: number | null;
   updatedAt: string;
   createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -298,12 +394,19 @@ export interface Emagazine {
 export interface Event {
   id: string;
   title: string;
+  slug: string;
   startDate: string;
+  /**
+   * For example, 18:30.
+   */
+  startTime?: string | null;
   /**
    * Leave empty for a one-day event.
    */
   endDate?: string | null;
+  endTime?: string | null;
   location: string;
+  organiser?: string | null;
   description: string;
   /**
    * Paste a full HTTPS image URL.
@@ -313,6 +416,156 @@ export interface Event {
    * Optional HTTPS URL for registration or event details.
    */
   eventUrl?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages".
+ */
+export interface Page {
+  id: string;
+  title: string;
+  /**
+   * Public page URL segment.
+   */
+  slug: string;
+  body: string;
+  heroImage?: string | null;
+  seoDescription?: string | null;
+  noIndex?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projects".
+ */
+export interface Project {
+  id: string;
+  batch: string | Batch;
+  title: string;
+  slug: string;
+  category: 'infrastructure' | 'service' | 'social';
+  projectYear?: number | null;
+  summary: string;
+  description?: string | null;
+  image?: string | null;
+  gallery?:
+    | {
+        image: string;
+        alt: string;
+        id?: string | null;
+      }[]
+    | null;
+  reviewStatus: 'draft' | 'pending_review' | 'published' | 'changes_requested';
+  reviewNote?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "organisations".
+ */
+export interface Organisation {
+  id: string;
+  name: string;
+  slug: string;
+  description?: string | null;
+  category: 'Organisation' | 'Facility' | 'Club' | 'Association';
+  url?: string | null;
+  image?: string | null;
+  orderRank?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sponsors".
+ */
+export interface Sponsor {
+  id: string;
+  name: string;
+  logo: string;
+  url?: string | null;
+  active?: boolean | null;
+  orderRank?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "videos".
+ */
+export interface Video {
+  id: string;
+  title: string;
+  videoUrl: string;
+  thumbnail?: string | null;
+  description?: string | null;
+  publishedAt?: string | null;
+  orderRank?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contributions".
+ */
+export interface Contribution {
+  id: string;
+  title: string;
+  introduction: string;
+  contactEmail: string;
+  contactTelephone: string;
+  /**
+   * Reserved for the future P02 payment integration. Leave blank in P01.
+   */
+  futureDonationUrl?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "siteSettings".
+ */
+export interface SiteSetting {
+  id: string;
+  key: 'memberPortalUrl';
+  value: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "auditLogs".
+ */
+export interface AuditLog {
+  id: string;
+  entityType: 'batch' | 'project';
+  entityID: string;
+  action: string;
+  performedBy?: (string | null) | User;
+  previousStatus?: string | null;
+  nextStatus?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "enquiries".
+ */
+export interface Enquiry {
+  id: string;
+  name: string;
+  telephone: string;
+  email: string;
+  department?: string | null;
+  message: string;
+  status?: ('new' | 'in_progress' | 'resolved') | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -399,6 +652,46 @@ export interface PayloadLockedDocument {
         value: string | Event;
       } | null)
     | ({
+        relationTo: 'pages';
+        value: string | Page;
+      } | null)
+    | ({
+        relationTo: 'batches';
+        value: string | Batch;
+      } | null)
+    | ({
+        relationTo: 'projects';
+        value: string | Project;
+      } | null)
+    | ({
+        relationTo: 'organisations';
+        value: string | Organisation;
+      } | null)
+    | ({
+        relationTo: 'sponsors';
+        value: string | Sponsor;
+      } | null)
+    | ({
+        relationTo: 'videos';
+        value: string | Video;
+      } | null)
+    | ({
+        relationTo: 'contributions';
+        value: string | Contribution;
+      } | null)
+    | ({
+        relationTo: 'siteSettings';
+        value: string | SiteSetting;
+      } | null)
+    | ({
+        relationTo: 'auditLogs';
+        value: string | AuditLog;
+      } | null)
+    | ({
+        relationTo: 'enquiries';
+        value: string | Enquiry;
+      } | null)
+    | ({
         relationTo: 'schoolDevelopmentSociety';
         value: string | SchoolDevelopmentSociety;
       } | null);
@@ -449,7 +742,10 @@ export interface PayloadMigration {
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
+  name?: T;
   role?: T;
+  assignedBatches?: T;
+  active?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -494,13 +790,18 @@ export interface HomepageSelect<T extends boolean = true> {
  */
 export interface PostsSelect<T extends boolean = true> {
   title?: T;
+  slug?: T;
   excerpt?: T;
   content?: T;
+  category?: T;
+  author?: T;
+  seoDescription?: T;
   displayOrder?: T;
   publishedAt?: T;
   image?: T;
   updatedAt?: T;
   createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -510,10 +811,14 @@ export interface OffersSelect<T extends boolean = true> {
   title?: T;
   partner?: T;
   summary?: T;
+  terms?: T;
   image?: T;
+  url?: T;
+  expiresAt?: T;
   orderRank?: T;
   updatedAt?: T;
   createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -546,12 +851,194 @@ export interface EmagazinesSelect<T extends boolean = true> {
  */
 export interface EventsSelect<T extends boolean = true> {
   title?: T;
+  slug?: T;
   startDate?: T;
+  startTime?: T;
   endDate?: T;
+  endTime?: T;
   location?: T;
+  organiser?: T;
   description?: T;
   image?: T;
   eventUrl?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages_select".
+ */
+export interface PagesSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  body?: T;
+  heroImage?: T;
+  seoDescription?: T;
+  noIndex?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "batches_select".
+ */
+export interface BatchesSelect<T extends boolean = true> {
+  year?: T;
+  displayName?: T;
+  slug?: T;
+  introduction?: T;
+  heroImage?: T;
+  contacts?:
+    | T
+    | {
+        name?: T;
+        role?: T;
+        email?: T;
+        telephone?: T;
+        link?: T;
+        showEmail?: T;
+        showTelephone?: T;
+        approvedForPublicDisplay?: T;
+        id?: T;
+      };
+  gallery?:
+    | T
+    | {
+        image?: T;
+        alt?: T;
+        id?: T;
+      };
+  achievements?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        id?: T;
+      };
+  reviewStatus?: T;
+  reviewNote?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projects_select".
+ */
+export interface ProjectsSelect<T extends boolean = true> {
+  batch?: T;
+  title?: T;
+  slug?: T;
+  category?: T;
+  projectYear?: T;
+  summary?: T;
+  description?: T;
+  image?: T;
+  gallery?:
+    | T
+    | {
+        image?: T;
+        alt?: T;
+        id?: T;
+      };
+  reviewStatus?: T;
+  reviewNote?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "organisations_select".
+ */
+export interface OrganisationsSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  description?: T;
+  category?: T;
+  url?: T;
+  image?: T;
+  orderRank?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sponsors_select".
+ */
+export interface SponsorsSelect<T extends boolean = true> {
+  name?: T;
+  logo?: T;
+  url?: T;
+  active?: T;
+  orderRank?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "videos_select".
+ */
+export interface VideosSelect<T extends boolean = true> {
+  title?: T;
+  videoUrl?: T;
+  thumbnail?: T;
+  description?: T;
+  publishedAt?: T;
+  orderRank?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contributions_select".
+ */
+export interface ContributionsSelect<T extends boolean = true> {
+  title?: T;
+  introduction?: T;
+  contactEmail?: T;
+  contactTelephone?: T;
+  futureDonationUrl?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "siteSettings_select".
+ */
+export interface SiteSettingsSelect<T extends boolean = true> {
+  key?: T;
+  value?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "auditLogs_select".
+ */
+export interface AuditLogsSelect<T extends boolean = true> {
+  entityType?: T;
+  entityID?: T;
+  action?: T;
+  performedBy?: T;
+  previousStatus?: T;
+  nextStatus?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "enquiries_select".
+ */
+export interface EnquiriesSelect<T extends boolean = true> {
+  name?: T;
+  telephone?: T;
+  email?: T;
+  department?: T;
+  message?: T;
+  status?: T;
   updatedAt?: T;
   createdAt?: T;
 }

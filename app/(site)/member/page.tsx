@@ -1,9 +1,8 @@
-import type { CSSProperties } from 'react';
 
 export default function MemberContent() {
   return (
     <main>
-      <section className="page-hero py-24 text-white" style={{ '--hero': "url('https://i0.wp.com/rcu.lk/wp-content/uploads/2026/08/1-scaled.jpg?fit=1920%2C2560&ssl=1')" } as CSSProperties}>
+      <section className="page-hero py-24 text-white md:py-32">
         <div className="max-w-7xl mx-auto px-5">
           <p className="section-label text-[#efd77f]">Royal College Union</p>
           <h1 className="text-5xl md:text-6xl mt-3">Join the RCU</h1>

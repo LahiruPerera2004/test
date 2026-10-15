@@ -1,13 +1,13 @@
 import Link from 'next/link';
-import type { CSSProperties } from 'react';
 import { aboutSections } from '../../../lib/about-navigation';
+import Reveal from '../../../components/Reveal';
 
 // Public website route.
 
 export default function AboutContent() {
   return (
     <main>
-<section className="page-hero py-28 md:py-36 text-white" style={{ '--hero': "url('https://i0.wp.com/rcu.lk/wp-content/uploads/2026/08/1-scaled.jpg?fit=1920%2C2560&ssl=1')" } as CSSProperties}>
+<section className="page-hero py-24 text-white md:py-32">
 <div className="max-w-7xl mx-auto px-5">
 <p className="section-label text-[#efd77f]">The official alumni association</p>
 <h1 className="text-5xl md:text-6xl mt-3">History &amp; Structure</h1>
@@ -23,21 +23,21 @@ export default function AboutContent() {
 </section>
 <section className="bg-[#f5f7fa] py-20">
 <div className="max-w-7xl mx-auto px-5 grid md:grid-cols-3 gap-7">
-<div className="bg-white p-8">
+<Reveal className="bg-white p-8" repeat>
 <p className="text-[#e5b634] text-3xl">01</p>
 <h3 className="text-2xl mt-5">Principal</h3>
 <p className="mt-4 leading-7 text-slate-600">The Principal of Royal College serves as the ex officio President of the Union.</p>
-</div>
-<div className="bg-white p-8">
+</Reveal>
+<Reveal className="bg-white p-8" delay={0.12} repeat>
 <p className="text-[#e5b634] text-3xl">02</p>
 <h3 className="text-2xl mt-5">Council</h3>
 <p className="mt-4 leading-7 text-slate-600">Nine main office bearers are elected at the AGM and the Council comprises 288 members.</p>
-</div>
-<div className="bg-white p-8">
+</Reveal>
+<Reveal className="bg-white p-8" delay={0.24} repeat>
 <p className="text-[#e5b634] text-3xl">03</p>
 <h3 className="text-2xl mt-5">Trust &amp; Finance</h3>
 <p className="mt-4 leading-7 text-slate-600">The RCU Trust and Finance Committee administer funds and endowments responsibly.</p>
-</div>
+</Reveal>
 </div>
 </section>
 <section className="py-20">

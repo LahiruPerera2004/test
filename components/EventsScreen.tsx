@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import Link from 'next/link';
 import type { CmsEvent } from '../lib/content';
 
 const dateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -39,7 +40,6 @@ export function EventsScreen({ events }: { events: CmsEvent[] }) {
   return <main>
     <section className="events-hero py-24 text-white md:py-32">
       <div className="mx-auto max-w-7xl px-5">
-        <p className="section-label text-[#efd77f]">Royal College Union</p>
         <h1 className="mt-3 text-5xl md:text-6xl">Events</h1>
         <p className="mt-5 max-w-2xl text-lg leading-8 text-slate-200">Discover the occasions, traditions and community gatherings that bring the Royal College family together.</p>
       </div>
@@ -69,7 +69,7 @@ export function EventsScreen({ events }: { events: CmsEvent[] }) {
         <div className="mt-10">
           <p className="section-label">{view === 'upcoming' ? 'Coming up' : 'Our recent gatherings'}</p>
           <h2 className="events-heading mt-2 text-4xl">{view === 'upcoming' ? 'Upcoming events' : 'Latest past events'}</h2>
-          {matchingEvents.length ? <div className="mt-8 grid gap-5 md:grid-cols-3">{matchingEvents.map((event) => <article key={event._id} className="events-card overflow-hidden border transition hover:-translate-y-1 hover:border-[#e5b634] hover:shadow-xl">{event.image && <img className="h-48 w-full object-cover" src={event.image} alt={event.title} />}<div className="p-6"><p className="text-sm font-extrabold uppercase tracking-[.12em] text-[#b58b18]">{eventDate(event)}</p><h3 className="events-heading mt-4 text-2xl leading-tight">{event.title}</h3><p className="mt-3 text-sm font-bold text-slate-500">{event.location}</p><p className="mt-4 leading-7 text-slate-600">{event.description}</p>{event.eventUrl && <a className="mt-5 inline-flex text-sm font-bold text-[#062e67]" href={event.eventUrl} target="_blank" rel="noreferrer">Event details <span className="ml-2">↗</span></a>}</div></article>)}</div> : <div className="events-empty mt-8 border border-dashed px-6 py-14 text-center"><p className="events-heading text-xl font-bold">{view === 'upcoming' ? 'There are no upcoming events.' : 'No past events match your search.'}</p><p className="mt-2 text-slate-600">Please check back soon for the next RCU gathering.</p></div>}
+          {matchingEvents.length ? <div className="mt-8 grid gap-5 md:grid-cols-3">{matchingEvents.map((event) => <article key={event._id} className="events-card overflow-hidden border transition hover:-translate-y-1 hover:border-[#e5b634] hover:shadow-xl">{event.image && <img className="h-48 w-full object-cover" src={event.image} alt={event.title} />}<div className="p-6"><p className="text-sm font-extrabold uppercase tracking-[.12em] text-[#b58b18]">{eventDate(event)}</p><h3 className="events-heading mt-4 text-2xl leading-tight">{event.title}</h3><p className="mt-3 text-sm font-bold text-slate-500">{event.location}</p><p className="mt-4 leading-7 text-slate-600">{event.description}</p><div className="mt-5 flex flex-wrap gap-4"><Link className="inline-flex text-sm font-bold text-[#062e67]" href={`/events/${event.slug}`}>Event details <span className="ml-2">→</span></Link>{event.eventUrl && <a className="inline-flex text-sm font-bold text-[#062e67]" href={event.eventUrl} target="_blank" rel="noreferrer">Registration <span className="ml-2">↗</span></a>}</div></div></article>)}</div> : <div className="events-empty mt-8 border border-dashed px-6 py-14 text-center"><p className="events-heading text-xl font-bold">{view === 'upcoming' ? 'There are no upcoming events.' : 'No past events match your search.'}</p><p className="mt-2 text-slate-600">Please check back soon for the next RCU gathering.</p></div>}
         </div>
       </div>
     </section>

@@ -39,12 +39,11 @@ function AboutPageLinks() {
   );
 }
 
-export function AboutInformationPage({ eyebrow, title, intro, paragraphs = [], sections = [], children }: AboutInformationPageProps) {
+export function AboutInformationPage({ title, intro, paragraphs = [], sections = [], children }: AboutInformationPageProps) {
   return (
     <main>
-      <section className="bg-[#062e67] py-20 text-white">
+      <section className="page-hero py-24 text-white md:py-32">
         <div className="max-w-7xl mx-auto px-5">
-          <p className="section-label text-[#efd77f]">{eyebrow}</p>
           <h1 className="text-4xl md:text-6xl mt-3 max-w-4xl">{title}</h1>
           <p className="max-w-3xl mt-5 text-lg leading-8 text-slate-200">{intro}</p>
         </div>

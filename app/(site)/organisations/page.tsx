@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { organisationLinks, orgacoSections } from '../../../lib/organisation-navigation';
 
@@ -7,47 +6,11 @@ import { organisationLinks, orgacoSections } from '../../../lib/organisation-nav
 export default function OrganisationsOverviewPage() {
   return (
     <main>
-<section className="bg-[#062e67] text-white py-20">
+<section className="page-hero py-24 text-white md:py-32">
 <div className="max-w-7xl mx-auto px-5">
 <p className="section-label text-[#e5c24a]">Royal College Union</p>
 <h1 className="text-5xl md:text-6xl mt-3">Organisations</h1>
 <p className="max-w-xl text-slate-200 text-lg mt-5">Groups, associations, clubs and facilities serving the Royal College community.</p>
-</div>
-</section>
-<section className="py-20">
-<div className="max-w-7xl mx-auto px-5 grid lg:grid-cols-[.85fr_1.15fr] gap-14">
-<div>
-<p className="section-label">ORGACO</p>
-<h2 className="text-4xl mt-3">Working together for Royal.</h2>
-<p className="text-slate-600 leading-8 mt-6">ORGACO brings together RCU member groups, associations and clubs. Its members support infrastructure development, service-based projects and social-service initiatives for Royal College.</p>
-<a href="https://rcu.lk/organisations/" className="btn-primary mt-7">Learn about ORGACO →</a>
-</div>
-<div className="grid sm:grid-cols-2 gap-5">
-<article className="border-t-4 border-[#e5b634] bg-[#f5f7fa] p-6">
-<p className="section-label">Organisations</p>
-<h3 className="text-2xl mt-2">ORGACO</h3>
-<p className="text-sm mt-3 text-slate-600">The coordinating body of RCU groups, associations and clubs.</p>
-<a href="https://rcu.lk/organisations/" className="inline-block mt-5 text-sm font-bold text-[#062e67]">Learn more →</a>
-</article>
-<article className="border-t-4 border-[#e5b634] bg-[#f5f7fa] p-6">
-<p className="section-label">Facilities</p>
-<h3 className="text-2xl mt-2">RC Swimming Pool</h3>
-<p className="text-sm mt-3 text-slate-600">A Royal College facility supported by the Union.</p>
-<a href="https://rcu.lk/organisations/" className="inline-block mt-5 text-sm font-bold text-[#062e67]">Learn more →</a>
-</article>
-<article className="border-t-4 border-[#e5b634] bg-[#f5f7fa] p-6">
-<p className="section-label">Facilities</p>
-<h3 className="text-2xl mt-2">JRJ Sports Complex</h3>
-<p className="text-sm mt-3 text-slate-600">Supporting sport and student development at Royal College.</p>
-<a href="https://rcu.lk/organisations/" className="inline-block mt-5 text-sm font-bold text-[#062e67]">Learn more →</a>
-</article>
-<article className="border-t-4 border-[#e5b634] bg-[#f5f7fa] p-6">
-<p className="section-label">Facilities</p>
-<h3 className="text-2xl mt-2">RCU Tennis Club</h3>
-<p className="text-sm mt-3 text-slate-600">A Royal College Union affiliated sporting organisation.</p>
-<a href="https://rcu.lk/organisations/" className="inline-block mt-5 text-sm font-bold text-[#062e67]">Learn more →</a>
-</article>
-</div>
 </div>
 </section>
 <section className="bg-[#f5f7fa] py-20">

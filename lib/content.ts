@@ -5,19 +5,39 @@ import { getPayload } from 'payload';
 
 export type HeroMediaType = 'image' | 'slideshow' | 'video';
 export type Homepage = { _id: string; heroLabel?: string; heroTitle?: string; heroText?: string; heroMediaType?: HeroMediaType; heroImage?: string; heroImages?: string[]; heroVideo?: string };
-export type CmsPost = { _id: string; title: string; excerpt?: string; content?: string; displayOrder?: number; publishedAt?: string; image?: string };
-export type CmsOffer = { _id: string; title: string; partner?: string; summary?: string; image?: string; url?: string; orderRank?: number };
+export type CmsPost = { _id: string; title: string; slug: string; excerpt?: string; content?: string; category?: string; author?: string; seoDescription?: string; displayOrder?: number; publishedAt?: string; image?: string };
+export type CmsOffer = { _id: string; title: string; partner?: string; summary?: string; terms?: string; image?: string; url?: string; expiresAt?: string; orderRank?: number };
 export type CmsGalleryItem = { _id: string; title: string; category?: string; image?: string; orderRank?: number };
 export type CmsEmagazine = { _id: string; title: string; issueDate: string; summary?: string; coverImage: string; readingUrl: string };
-export type CmsEvent = { _id: string; title: string; startDate: string; endDate?: string; location: string; description: string; image?: string; eventUrl?: string };
+export type CmsEvent = { _id: string; title: string; slug: string; startDate: string; startTime?: string; endDate?: string; endTime?: string; location: string; organiser?: string; description: string; image?: string; eventUrl?: string };
 export type CmsInformationSection = { heading: string; description?: string; entries: string[] };
 export type SchoolDevelopmentSociety = { _id: string; paragraphs: string[]; sections: CmsInformationSection[] };
+export type CmsBatchContact = { name: string; role?: string; email?: string; telephone?: string; link?: string; showEmail?: boolean; showTelephone?: boolean };
+export type CmsBatch = { _id: string; year: number; displayName: string; slug: string; introduction?: string; heroImage?: string; contacts: CmsBatchContact[]; gallery: { image: string; alt: string }[]; achievements: { title: string; description?: string }[] };
+export type CmsProject = { _id: string; batch: string; title: string; slug: string; category: 'infrastructure' | 'service' | 'social'; projectYear?: number; summary: string; description?: string; image?: string; gallery: { image: string; alt: string }[] };
+export type CmsVideo = { _id: string; title: string; videoUrl: string; thumbnail?: string; description?: string; publishedAt?: string; orderRank?: number };
+export type CmsOrganisation = { _id: string; name: string; slug: string; description?: string; category: string; url: string; image?: string; orderRank?: number };
+export type CmsSponsor = { _id: string; name: string; logo: string; url: string; orderRank?: number };
+export type CmsContribution = { _id: string; title: string; introduction: string; contactEmail: string; contactTelephone: string };
+export type CmsContentPage = { _id: string; title: string; slug: string; body: string; heroImage?: string; seoDescription?: string; noIndex?: boolean };
 
 type ContentDocument = Record<string, unknown> & { id?: unknown; _id?: unknown };
-type ContentCollection = 'homepage' | 'posts' | 'offers' | 'galleryItems' | 'emagazines' | 'events' | 'schoolDevelopmentSociety';
+type ContentCollection = 'homepage' | 'posts' | 'offers' | 'galleryItems' | 'emagazines' | 'events' | 'schoolDevelopmentSociety' | 'pages' | 'batches' | 'projects' | 'videos' | 'organisations' | 'sponsors' | 'contributions' | 'siteSettings';
 
 function text(value: unknown): string | undefined {
   return typeof value === 'string' ? value : undefined;
+}
+
+function legacySlug(title: string, id: string): string {
+  const readableTitle = title
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 72) || 'news';
+  const stableID = id.replace(/[^a-zA-Z0-9]/g, '').slice(-10) || 'legacy';
+  return `${readableTitle}-${stableID.toLocaleLowerCase()}`;
 }
 
 function number(value: unknown): number | undefined {
@@ -27,6 +47,10 @@ function number(value: unknown): number | undefined {
 function documentID(document: ContentDocument): string {
   const value = document.id ?? document._id;
   return typeof value === 'string' ? value : value?.toString?.() || '';
+}
+
+function relationID(value: unknown): string {
+  return typeof value === 'string' ? value : value && typeof value === 'object' ? documentID(value as ContentDocument) : '';
 }
 
 function safePublicLink(value: unknown): string | undefined {
@@ -77,7 +101,7 @@ function date(value: unknown): string | undefined {
 async function find(collection: ContentCollection, options: Record<string, unknown> = {}): Promise<ContentDocument[]> {
   try {
     const payload = await getPayload({ config });
-    const result = await payload.find({ collection, overrideAccess: true, ...options });
+    const result = await payload.find({ collection: collection as never, overrideAccess: true, draft: false, ...options });
     return result.docs as unknown as ContentDocument[];
   } catch {
     console.error(`Unable to load ${collection} from the CMS.`);
@@ -100,12 +124,14 @@ function homepage(document: ContentDocument): Homepage {
 
 function post(document: ContentDocument): CmsPost | null {
   const title = text(document.title);
-  return title ? { _id: documentID(document), title, excerpt: text(document.excerpt), content: text(document.content), displayOrder: number(document.displayOrder), publishedAt: date(document.publishedAt), image: text(document.image) } : null;
+  const id = documentID(document);
+  const slug = text(document.slug) || (title ? legacySlug(title, id) : undefined);
+  return title && id && slug ? { _id: id, title, slug, excerpt: text(document.excerpt), content: text(document.content), category: text(document.category), author: text(document.author), seoDescription: text(document.seoDescription), displayOrder: number(document.displayOrder), publishedAt: date(document.publishedAt), image: text(document.image) } : null;
 }
 
 function offer(document: ContentDocument): CmsOffer | null {
   const title = text(document.title);
-  return title ? { _id: documentID(document), title, partner: text(document.partner), summary: text(document.summary), image: text(document.image), url: safePublicLink(document.url), orderRank: number(document.orderRank) } : null;
+  return title ? { _id: documentID(document), title, partner: text(document.partner), summary: text(document.summary), terms: text(document.terms), image: text(document.image), url: safePublicLink(document.url), expiresAt: date(document.expiresAt), orderRank: number(document.orderRank) } : null;
 }
 
 function galleryItem(document: ContentDocument): CmsGalleryItem | null {
@@ -124,10 +150,70 @@ function emagazine(document: ContentDocument): CmsEmagazine | null {
 
 function event(document: ContentDocument): CmsEvent | null {
   const title = text(document.title);
+  const slug = text(document.slug);
   const startDate = date(document.startDate);
   const location = text(document.location);
   const description = text(document.description);
-  return title && startDate && location && description ? { _id: documentID(document), title, startDate, endDate: date(document.endDate), location, description, image: text(document.image), eventUrl: safePublicLink(document.eventUrl) } : null;
+  return title && slug && startDate && location && description ? { _id: documentID(document), title, slug, startDate, startTime: text(document.startTime), endDate: date(document.endDate), endTime: text(document.endTime), location, organiser: text(document.organiser), description, image: text(document.image), eventUrl: safePublicLink(document.eventUrl) } : null;
+}
+
+function arrayDocuments(value: unknown): ContentDocument[] {
+  return Array.isArray(value) ? value.filter((item): item is ContentDocument => typeof item === 'object' && item !== null) : [];
+}
+
+function batch(document: ContentDocument): CmsBatch | null {
+  const year = number(document.year);
+  const displayName = text(document.displayName);
+  const slug = text(document.slug);
+  if (!year || !displayName || !slug) return null;
+  const contacts: CmsBatchContact[] = [];
+  arrayDocuments(document.contacts).filter((contact) => contact.approvedForPublicDisplay === true).forEach((contact) => {
+    const name = text(contact.name);
+    if (!name) return;
+    const role = text(contact.role); const email = text(contact.email); const telephone = text(contact.telephone); const link = safePublicLink(contact.link);
+    contacts.push({ name, ...(role ? { role } : {}), ...(email ? { email } : {}), ...(telephone ? { telephone } : {}), ...(link ? { link } : {}), showEmail: contact.showEmail === true, showTelephone: contact.showTelephone === true });
+  });
+  const gallery = arrayDocuments(document.gallery).map((item) => ({ image: safePublicLink(item.image), alt: text(item.alt) })).filter((item): item is { image: string; alt: string } => Boolean(item.image && item.alt));
+  const achievements: { title: string; description?: string }[] = [];
+  arrayDocuments(document.achievements).forEach((item) => { const title = text(item.title); const description = text(item.description); if (title) achievements.push({ title, ...(description ? { description } : {}) }); });
+  return { _id: documentID(document), year, displayName, slug, introduction: text(document.introduction), heroImage: safePublicLink(document.heroImage), contacts, gallery, achievements };
+}
+
+function project(document: ContentDocument): CmsProject | null {
+  const title = text(document.title);
+  const slug = text(document.slug);
+  const summary = text(document.summary);
+  const batchID = relationID(document.batch);
+  const category = text(document.category);
+  if (!title || !slug || !summary || !batchID || !['infrastructure', 'service', 'social'].includes(category || '')) return null;
+  const gallery = arrayDocuments(document.gallery).map((item) => ({ image: safePublicLink(item.image), alt: text(item.alt) })).filter((item): item is { image: string; alt: string } => Boolean(item.image && item.alt));
+  return { _id: documentID(document), batch: batchID, title, slug, summary, category: category as CmsProject['category'], projectYear: number(document.projectYear), description: text(document.description), image: safePublicLink(document.image), gallery };
+}
+
+function video(document: ContentDocument): CmsVideo | null {
+  const title = text(document.title);
+  const videoUrl = safePublicLink(document.videoUrl);
+  return title && videoUrl ? { _id: documentID(document), title, videoUrl, thumbnail: safePublicLink(document.thumbnail), description: text(document.description), publishedAt: date(document.publishedAt), orderRank: number(document.orderRank) } : null;
+}
+
+function organisation(document: ContentDocument): CmsOrganisation | null {
+  const name = text(document.name); const slug = text(document.slug); const category = text(document.category); const url = safePublicLink(document.url);
+  return name && slug && category && url ? { _id: documentID(document), name, slug, category, url, description: text(document.description), image: safePublicLink(document.image), orderRank: number(document.orderRank) } : null;
+}
+
+function sponsor(document: ContentDocument): CmsSponsor | null {
+  const name = text(document.name); const logo = safePublicLink(document.logo); const url = safePublicLink(document.url);
+  return name && logo && url ? { _id: documentID(document), name, logo, url, orderRank: number(document.orderRank) } : null;
+}
+
+function contribution(document: ContentDocument): CmsContribution | null {
+  const title = text(document.title); const introduction = text(document.introduction); const contactEmail = text(document.contactEmail); const contactTelephone = text(document.contactTelephone);
+  return title && introduction && contactEmail && contactTelephone ? { _id: documentID(document), title, introduction, contactEmail, contactTelephone } : null;
+}
+
+function contentPage(document: ContentDocument): CmsContentPage | null {
+  const title = text(document.title); const slug = text(document.slug); const body = text(document.body);
+  return title && slug && body ? { _id: documentID(document), title, slug, body, heroImage: safePublicLink(document.heroImage), seoDescription: text(document.seoDescription), noIndex: document.noIndex === true } : null;
 }
 
 function schoolDevelopmentSociety(document: ContentDocument): SchoolDevelopmentSociety | null {
@@ -148,10 +234,6 @@ export async function getOffers(): Promise<CmsOffer[]> {
   return (await find('offers', { limit: 100, sort: 'orderRank' })).map(offer).filter((item): item is CmsOffer => Boolean(item));
 }
 
-export async function getGalleryItems(): Promise<CmsGalleryItem[]> {
-  return (await find('galleryItems', { limit: 100, sort: 'orderRank' })).map(galleryItem).filter((item): item is CmsGalleryItem => Boolean(item));
-}
-
 export async function getEmagazines(): Promise<CmsEmagazine[]> {
   return (await find('emagazines', { limit: 100, sort: '-issueDate' })).map(emagazine).filter((item): item is CmsEmagazine => Boolean(item));
 }
@@ -163,4 +245,67 @@ export async function getEvents(): Promise<CmsEvent[]> {
 export async function getSchoolDevelopmentSociety(): Promise<SchoolDevelopmentSociety | null> {
   const [document] = await find('schoolDevelopmentSociety', { limit: 1, sort: '-updatedAt' });
   return document ? schoolDevelopmentSociety(document) : null;
+}
+
+export async function getPost(slug: string): Promise<CmsPost | null> {
+  const [document] = await find('posts', { where: { slug: { equals: slug } }, limit: 1 });
+  if (document) return post(document);
+  return (await find('posts', { limit: 100 })).map(post).filter((item): item is CmsPost => item !== null).find((item) => item.slug === slug) || null;
+}
+
+export async function getEvent(slug: string): Promise<CmsEvent | null> {
+  const [document] = await find('events', { where: { slug: { equals: slug } }, limit: 1 });
+  return document ? event(document) : null;
+}
+
+export async function getBatches(): Promise<CmsBatch[]> {
+  return (await find('batches', { limit: 200, sort: 'year' })).map(batch).filter((item): item is CmsBatch => Boolean(item));
+}
+
+export async function getBatch(year: number): Promise<CmsBatch | null> {
+  const [document] = await find('batches', { where: { year: { equals: year } }, limit: 1 });
+  return document ? batch(document) : null;
+}
+
+export async function getProjects(options: { batch?: string; category?: CmsProject['category'] } = {}): Promise<CmsProject[]> {
+  const where: Record<string, unknown> = {};
+  if (options.batch) where.batch = { equals: options.batch };
+  if (options.category) where.category = { equals: options.category };
+  return (await find('projects', { where, limit: 200, sort: '-projectYear' })).map(project).filter((item): item is CmsProject => Boolean(item));
+}
+
+export async function getProject(slug: string): Promise<CmsProject | null> {
+  const [document] = await find('projects', { where: { slug: { equals: slug } }, limit: 1 });
+  return document ? project(document) : null;
+}
+
+export async function getVideos(): Promise<CmsVideo[]> {
+  return (await find('videos', { limit: 100, sort: 'orderRank' })).map(video).filter((item): item is CmsVideo => Boolean(item));
+}
+
+export async function getGalleryItems(): Promise<CmsGalleryItem[]> {
+  return (await find('galleryItems', { limit: 100, sort: 'orderRank' })).map(galleryItem).filter((item): item is CmsGalleryItem => Boolean(item));
+}
+
+export async function getOrganisations(): Promise<CmsOrganisation[]> {
+  return (await find('organisations', { limit: 100, sort: 'orderRank' })).map(organisation).filter((item): item is CmsOrganisation => Boolean(item));
+}
+
+export async function getSponsors(): Promise<CmsSponsor[]> {
+  return (await find('sponsors', { where: { active: { equals: true } }, limit: 100, sort: 'orderRank' })).map(sponsor).filter((item): item is CmsSponsor => Boolean(item));
+}
+
+export async function getContribution(): Promise<CmsContribution | null> {
+  const [document] = await find('contributions', { limit: 1, sort: '-updatedAt' });
+  return document ? contribution(document) : null;
+}
+
+export async function getMemberPortalURL(): Promise<string | undefined> {
+  const [document] = await find('siteSettings', { where: { key: { equals: 'memberPortalUrl' } }, limit: 1 });
+  return document ? safePublicLink(document.value) : undefined;
+}
+
+export async function getContentPage(slug: string): Promise<CmsContentPage | null> {
+  const [document] = await find('pages', { where: { slug: { equals: slug } }, limit: 1 });
+  return document ? contentPage(document) : null;
 }

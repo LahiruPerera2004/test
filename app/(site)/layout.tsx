@@ -20,6 +20,8 @@ const encodeSans = Encode_Sans({
 export const metadata: Metadata = {
   title: 'Royal College Union | Colombo',
   description: 'The Official Alumni Association of the past pupils of Royal College.',
+  metadataBase: new URL(process.env.PAYLOAD_PUBLIC_SERVER_URL || 'https://rcu.lk'),
+  openGraph: { type: 'website', siteName: 'Royal College Union', title: 'Royal College Union | Colombo', description: 'The Official Alumni Association of the past pupils of Royal College.' },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
