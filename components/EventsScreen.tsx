@@ -47,7 +47,7 @@ export function EventsScreen({ events }: { events: CmsEvent[] }) {
 
     <section className="events-content py-14 md:py-20">
       <div className="mx-auto max-w-7xl px-5">
-        <div className="events-search-panel rounded-2xl border p-5 md:flex md:items-end md:justify-between md:gap-8 md:p-7">
+        <div className="events-search-panel rounded-[var(--radius-card)] border p-5 md:flex md:items-end md:justify-between md:gap-8 md:p-7">
           <div>
             <p className="section-label">Find an event</p>
             <h2 className="mt-2 text-3xl text-[#062e67]">Events search and views</h2>

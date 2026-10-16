@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import type { CmsOffer } from '../lib/content';
+import SpotlightCard from './SpotlightCard';
 
 type OffersCarouselProps = {
   offers: CmsOffer[];
@@ -73,12 +74,13 @@ export default function OffersCarousel({ offers }: OffersCarouselProps) {
           const isActive = position === 'active';
 
           return (
-            <article
+            <SpotlightCard
               key={offer._id}
               className={`offer-coverflow-card is-${position}`}
               aria-hidden={!isActive}
               aria-roledescription="slide"
               aria-label={`${index + 1} of ${offers.length}`}
+              spotlightColor="rgba(239, 215, 127, 0.34)"
             >
               {offer.image ? (
                 <img
@@ -119,7 +121,7 @@ export default function OffersCarousel({ offers }: OffersCarouselProps) {
                   </a>
                 )}
               </div>
-            </article>
+            </SpotlightCard>
           );
         })}
       </div>

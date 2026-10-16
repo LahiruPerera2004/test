@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { aboutSections } from '../lib/about-navigation';
-import { organisationLinks, orgacoSections } from '../lib/organisation-navigation';
+import { orgacoSections } from '../lib/organisation-navigation';
 
 const communityLinks = [
   ['Batches', '/batches'], ['Projects', '/projects'],
@@ -14,17 +14,11 @@ const exploreLinks = [
   ['News', '/news'], ['Events', '/events'], ['Media', '/media'], ['Publications', '/publications'], ['Gallery', '/gallery'],
 ] as const;
 
-const footerLinks = [
-  ['Home', '/'],
-  ['History', '/about/history'],
-  ['News', '/news'],
-  ['Events', '/events'],
-  ['Batches', '/batches'],
-  ['Projects', '/projects'],
-  ['Contributions', '/contact'],
-  ['Media & Publications', '/media'],
-  ['Royalty Plus Offers', '/services'],
-  ['Contact', '/contact'],
+const footerSections = [
+  { label: 'About', links: [['Home', '/'], ['History', '/about/history']] },
+  { label: 'Community', links: [['Batches', '/batches'], ['Projects', '/projects'], ['Contributions', '/contact']] },
+  { label: 'Explore', links: [['News', '/news'], ['Events', '/events'], ['Media & Publications', '/media'], ['Royalty Plus Offers', '/services']] },
+  { label: 'Connect', links: [['Contact', '/contact']] },
 ] as const;
 const memberPortalURL = process.env.NEXT_PUBLIC_MEMBER_PORTAL_URL;
 
@@ -111,14 +105,16 @@ export function SiteHeader() {
     <div className={mobile ? 'mobile-menu-section' : 'about-menu-section'}>
       <p className={mobile ? 'mobile-menu-section-label' : 'about-menu-heading'}>ORGACO</p>
       <Link href="/organisations/orgaco" onClick={closeMenus} className={mobile ? 'mobile-submenu-overview' : 'about-menu-link font-bold'}>ORGACO Overview</Link>
-      {orgacoSections.map((section) => <div key={section.label} className="mt-3">
+      {orgacoSections.slice(0, 1).map((section) => <div key={section.label} className="mt-3">
         <p className={mobile ? 'mobile-menu-section-label mobile-menu-section-label--nested' : 'about-menu-heading text-[.58rem]'}>{section.label}</p>
         <div className={mobile ? 'mobile-sub-link-list' : 'mt-1'}>{section.links.slice(1).map((link) => <Link key={link.href} href={link.href} onClick={closeMenus} className={mobile ? 'mobile-sub-link' : 'about-menu-link'}>{link.label}</Link>)}</div>
       </div>)}
     </div>
     <div className={mobile ? 'mobile-menu-section' : 'about-menu-section'}>
-      <p className={mobile ? 'mobile-menu-section-label' : 'about-menu-heading'}>Facilities & clubs</p>
-      <div className={mobile ? 'mobile-sub-link-list' : 'mt-2'}>{organisationLinks.slice(1).map((link) => <Link key={link.href} href={link.href} onClick={closeMenus} target={link.external ? '_blank' : undefined} rel={link.external ? 'noreferrer' : undefined} className={mobile ? 'mobile-sub-link' : 'about-menu-link'}>{link.label}{link.external ? ' ↗' : ''}</Link>)}</div>
+      {orgacoSections.slice(1).map((section) => <div key={section.label} className="mt-3">
+        <p className={mobile ? 'mobile-menu-section-label mobile-menu-section-label--nested' : 'about-menu-heading text-[.58rem]'}>{section.label}</p>
+        <div className={mobile ? 'mobile-sub-link-list' : 'mt-1'}>{section.links.slice(1).map((link) => <Link key={link.href} href={link.href} onClick={closeMenus} className={mobile ? 'mobile-sub-link' : 'about-menu-link'}>{link.label}</Link>)}</div>
+      </div>)}
     </div>
   </>;
   const simpleMenu = (label: string, links: readonly (readonly [string, string])[], mobile = false) => mobile ? (
@@ -232,13 +228,19 @@ export function SiteFooter() {
           </Link>
         </section>
 
-        <nav className="footer-navigation" aria-labelledby="footer-explore-heading">
-          <h2 id="footer-explore-heading" className="footer-heading">Explore</h2>
-          <ul className="footer-links">
-            {footerLinks.map(([label, href]) => (
-              <li key={`${label}-${href}`}><Link className="footer-link" href={href}>{label}</Link></li>
+        <nav className="footer-navigation" aria-labelledby="footer-navigation-heading">
+          <div className="footer-nav-sections">
+            {footerSections.map((section) => (
+              <section key={section.label} className="footer-nav-section" aria-labelledby={`footer-${section.label.toLowerCase()}-heading`}>
+                <h3 id={`footer-${section.label.toLowerCase()}-heading`} className="footer-nav-heading">{section.label}</h3>
+                <ul className="footer-links">
+                  {section.links.map(([label, href]) => (
+                    <li key={`${label}-${href}`}><Link className="footer-link" href={href}>{label}</Link></li>
+                  ))}
+                </ul>
+              </section>
             ))}
-          </ul>
+          </div>
         </nav>
 
         <section className="footer-membership" aria-labelledby="footer-membership-heading">

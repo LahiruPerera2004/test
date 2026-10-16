@@ -27,13 +27,13 @@ export function BatchDirectory({ batches }: { batches: CmsBatch[] }) {
         </label>
         <p className="mt-5 text-sm text-slate-500" aria-live="polite">{visibleBatches.length} {visibleBatches.length === 1 ? 'batch' : 'batches'} found</p>
         {visibleBatches.length ? <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {visibleBatches.map((batch) => <Link key={batch._id} href={`/batches/${batch.year}`} className="group rounded-2xl border border-slate-200 bg-white p-6 transition hover:-translate-y-1 hover:border-[#e5b634] hover:shadow-lg focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#b58b18]">
+          {visibleBatches.map((batch) => <Link key={batch._id} href={`/batches/${batch.year}`} className="group rounded-[var(--radius-card)] border border-slate-200 bg-white p-6 transition hover:-translate-y-1 hover:border-[#e5b634] hover:shadow-lg focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#b58b18]">
             <p className="section-label">Batch</p>
             <h2 className="mt-2 text-3xl text-[#062e67]">{batch.displayName}</h2>
             <p className="mt-3 text-sm text-slate-600">Explore batch contacts, achievements and approved projects.</p>
             <span className="mt-5 inline-block text-sm font-bold text-[#062e67] group-hover:text-[#b58b18]">View batch <span aria-hidden="true">→</span></span>
           </Link>)}
-        </div> : <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-6 py-12 text-center"><h2 className="text-xl text-[#062e67]">No batch matches “{term}”.</h2><p className="mt-2 text-slate-600">Try a four-digit year, or clear the search to browse every available batch.</p></div>}
+        </div> : <div className="mt-6 rounded-[var(--radius-card)] border border-dashed border-slate-300 bg-slate-50 px-6 py-12 text-center"><h2 className="text-xl text-[#062e67]">No batch matches “{term}”.</h2><p className="mt-2 text-slate-600">Try a four-digit year, or clear the search to browse every available batch.</p></div>}
       </div>
       </section>
     </main>

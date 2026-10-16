@@ -54,7 +54,6 @@ export default function HomeScrollStory({ children }: HomeScrollStoryProps) {
         const mobileStoryCards = storiesSection?.querySelectorAll<HTMLElement>('[data-scroll-story-card]') ?? [];
         const storyImages = storiesSection?.querySelectorAll<HTMLElement>('[data-scroll-story-image]') ?? [];
         const storiesDeck = storiesSection?.querySelector<HTMLElement>('.stories-card-deck');
-        const storiesOrb = storiesSection?.querySelector<HTMLElement>('[data-scroll-stories-orb]');
 
         media = gsap.matchMedia();
 
@@ -63,18 +62,6 @@ export default function HomeScrollStory({ children }: HomeScrollStoryProps) {
           scene('[data-scroll-offer-visual]', {
             from: { rotate: 1.2, scale: 0.94, y: 76 },
             to: { rotate: -0.6, scale: 1, y: -28 },
-          });
-          scene('[data-scroll-offer-rings]', {
-            from: { x: 34, y: 70, rotate: -8 },
-            to: { x: -28, y: -84, rotate: 9 },
-          });
-          scene('[data-scroll-offer-stripes]', {
-            from: { xPercent: 10, y: 90, rotate: -7 },
-            to: { xPercent: -12, y: -90, rotate: 6 },
-          });
-          scene('[data-scroll-magazine-orbit]', {
-            from: { x: 76, y: 92, rotate: -13, scale: 0.9 },
-            to: { x: -68, y: -116, rotate: 14, scale: 1.08 },
           });
           scene('[data-scroll-magazine-rays]', {
             from: { xPercent: 12, y: 84, rotate: -8 },
@@ -161,10 +148,10 @@ export default function HomeScrollStory({ children }: HomeScrollStoryProps) {
 
           if (storyImages.length) {
             mobileTimeline.fromTo(storyImages, {
-              yPercent: 5,
+              yPercent: 0,
               scale: 1.07,
             }, {
-              yPercent: -5,
+              yPercent: 0,
               scale: 1.02,
               duration: cardSequenceDuration,
             }, 0);
@@ -203,38 +190,22 @@ export default function HomeScrollStory({ children }: HomeScrollStoryProps) {
 
           if (storyImages.length) {
             tabletTimeline.fromTo(storyImages, {
-              yPercent: 6,
+              yPercent: 0,
               scale: 1.08,
             }, {
-              yPercent: -6,
+              yPercent: 0,
               scale: 1.02,
               duration: 2,
             }, 0);
           }
 
-          if (storiesOrb) {
-            tabletTimeline.fromTo(storiesOrb, {
-              x: 20,
-              y: 30,
-              rotate: -4,
-            }, {
-              x: -18,
-              y: -34,
-              rotate: 4,
-              duration: 2,
-            }, 0);
-          }
         });
 
         // Desktop retains the full immersive story treatment.
         media.add('(min-width: 1024px)', () => {
-          scene('[data-scroll-stories-orb]', {
-            from: { x: 62, y: 92, rotate: -12 },
-            to: { x: -54, y: -104, rotate: 10 },
-          });
           scene('[data-scroll-story-image]', {
-            from: { yPercent: 8, scale: 1.12 },
-            to: { yPercent: -8, scale: 1.03 },
+            from: { yPercent: 0, scale: 1.12 },
+            to: { yPercent: 0, scale: 1.03 },
           });
 
           if (!storiesSection || !storyCards.length) return;

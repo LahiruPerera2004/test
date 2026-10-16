@@ -22,17 +22,17 @@ export default function AboutContent() {
 </section>
 <section className="bg-[#f5f7fa] py-20">
 <div className="max-w-7xl mx-auto px-5 grid md:grid-cols-3 gap-7">
-<Reveal className="bg-white p-8" repeat>
+<Reveal className="rounded-[var(--radius-card)] bg-white p-8" repeat>
 <p className="text-[#e5b634] text-3xl">01</p>
 <h3 className="text-2xl mt-5">Principal</h3>
 <p className="mt-4 leading-7 text-slate-600">The Principal of Royal College serves as the ex officio President of the Union.</p>
 </Reveal>
-<Reveal className="bg-white p-8" delay={0.12} repeat>
+<Reveal className="rounded-[var(--radius-card)] bg-white p-8" delay={0.12} repeat>
 <p className="text-[#e5b634] text-3xl">02</p>
 <h3 className="text-2xl mt-5">Council</h3>
 <p className="mt-4 leading-7 text-slate-600">Nine main office bearers are elected at the AGM and the Council comprises 288 members.</p>
 </Reveal>
-<Reveal className="bg-white p-8" delay={0.24} repeat>
+<Reveal className="rounded-[var(--radius-card)] bg-white p-8" delay={0.24} repeat>
 <p className="text-[#e5b634] text-3xl">03</p>
 <h3 className="text-2xl mt-5">Trust &amp; Finance</h3>
 <p className="mt-4 leading-7 text-slate-600">The RCU Trust and Finance Committee administer funds and endowments responsibly.</p>
@@ -73,7 +73,7 @@ export default function AboutContent() {
 {aboutSections.map((section) => <div key={section.label} className="bg-white p-7 border border-slate-100">
 <h3 className="text-2xl text-[#062e67]">{section.label}</h3>
 <div className="mt-5 grid sm:grid-cols-2 gap-3">
-{section.links.map((item) => <Link key={item.href} href={item.href} target={item.external ? '_blank' : undefined} rel={item.external ? 'noreferrer' : undefined} className="group flex items-center justify-between border border-slate-200 px-4 py-3 text-sm font-bold text-[#062e67] hover:border-[#e5b634] hover:bg-[#fffaf0]">{item.label}<span aria-hidden="true" className="text-[#b58b18]">{item.external ? '↗' : '→'}</span></Link>)}
+{section.links.map((item) => <Link key={item.href} href={item.href} target={item.external ? '_blank' : undefined} rel={item.external ? 'noreferrer' : undefined} className="about-section-link group flex items-center justify-between border border-slate-200 px-4 py-3 text-sm font-bold text-[#062e67] hover:border-[#e5b634] hover:bg-[#fffaf0]">{item.label}<span aria-hidden="true" className="text-[#b58b18]">{item.external ? '↗' : '→'}</span></Link>)}
 </div>
 </div>)}
 </div>

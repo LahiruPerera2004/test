@@ -19,7 +19,7 @@ type AboutInformationPageProps = {
 
 function AboutPageLinks() {
   return (
-    <aside className="bg-[#f5f7fa] p-7 h-fit">
+    <aside className="about-page-links h-fit rounded-[var(--radius-card)] bg-[#f5f7fa] p-7">
       <p className="section-label">Explore About</p>
       <nav className="mt-4 space-y-5" aria-label="About pages">
         {aboutSections.map((section) => (

@@ -22,9 +22,7 @@ export default async function HomeContent() {
 <ParallaxHero image={heroImage} images={heroImages} mediaType={heroMediaType} video={heroVideo}>
 <div className="hero-layout text-white">
 <div className="max-w-2xl">
-<span className="gold-rule">
-</span>
-<p className="mt-5 text-xs uppercase tracking-[.25em] text-[#efd77f] font-bold">{homepage?.heroLabel || 'Welcome · To the official website of the'}</p>
+<p className="mt-5 text-xs uppercase tracking-[.25em] text-[#efd77f] font-bold">{homepage?.heroLabel || 'Welcome To the official website of the'}</p>
 <h1 className="text-5xl md:text-7xl leading-[.98] mt-5">{homepage?.heroTitle || 'Royal College Union'}</h1>
 <p className="text-lg leading-relaxed mt-7 text-slate-200 max-w-xl">{homepage?.heroText || 'The Royal College Union (RCU) is the Official Alumni Association of the past pupils of Royal College and was established in 1891. The Union played its part in no small measure to make Royal College what it is today…'}</p>
 <div className="mt-9 flex flex-wrap gap-3">
@@ -54,7 +52,6 @@ export default async function HomeContent() {
   visual={<OffersCarousel offers={offers} />}
 />
 {posts.length > 0 && <section data-scroll-section="stories" className="home-stories bg-[#f5f7fa] py-20">
-<div aria-hidden="true" data-scroll-stories-orb className="scroll-ornament scroll-ornament--stories-orb" />
 <div data-scroll-stories-content className="max-w-7xl mx-auto px-5">
 <Reveal className="stories-heading flex flex-wrap justify-between items-end mb-10">
 <div>
@@ -84,7 +81,6 @@ export default async function HomeContent() {
 </section>}
 
 {latestEmagazine && <section data-scroll-section="magazine" className="home-magazine py-20">
-<div aria-hidden="true" data-scroll-magazine-orbit className="scroll-ornament scroll-ornament--magazine-orbit" />
 <div aria-hidden="true" data-scroll-magazine-rays className="scroll-ornament scroll-ornament--magazine-rays" />
 <div className="max-w-7xl mx-auto px-5">
 <Reveal className="max-w-2xl">
@@ -108,7 +104,7 @@ export default async function HomeContent() {
 </Reveal>
 </div>
 </section>}
-{sponsors.length > 0 && <section className="bg-[#f5f7fa] py-14"><div className="mx-auto max-w-7xl px-5"><p className="section-label text-center">Community partners</p><div className="mt-7 flex flex-wrap items-center justify-center gap-8">{sponsors.map((sponsor) => <a key={sponsor._id} href={sponsor.url} target="_blank" rel="noreferrer" className="rounded-xl bg-white p-4 shadow-sm transition hover:shadow-md"><img src={sponsor.logo} alt={sponsor.name} className="h-12 w-32 object-contain" /></a>)}</div></div></section>}
+{sponsors.length > 0 && <section className="home-sponsors py-14"><div className="mx-auto max-w-7xl px-5"><p className="section-label text-center">Community partners</p><div className="mt-7 flex flex-wrap items-center justify-center gap-8">{sponsors.map((sponsor) => <a key={sponsor._id} href={sponsor.url} target="_blank" rel="noreferrer" className="rounded-xl bg-white p-4 shadow-sm transition hover:shadow-md"><img src={sponsor.logo} alt={sponsor.name} className="h-12 w-32 object-contain" /></a>)}</div></div></section>}
 </HomeScrollStory>
 </main>
   );
