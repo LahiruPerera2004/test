@@ -46,7 +46,7 @@ export default function SmoothScroll({ children }: SmoothScrollProps) {
       const updateScrollTrigger = () => ScrollTrigger.update();
       const tick = (time: number) => lenis?.raf(time * 1000);
       const syncNavigationScroll = () => {
-        if (document.body.classList.contains('has-open-navigation')) {
+        if (document.body.classList.contains('has-open-navigation') || document.body.classList.contains('has-open-modal')) {
           lenis?.stop();
         } else {
           lenis?.start();

@@ -1,5 +1,7 @@
 import FormResponder from '../../../components/FormResponder';
+import ContactDirectory from '../../../components/ContactDirectory';
 import { getContactDetails, getContribution } from '../../../lib/content';
+import ActionIcon from '../../../components/ActionIcon';
 
 export const dynamic = 'force-dynamic';
 
@@ -9,6 +11,10 @@ export default async function ContactContent() {
   if (!contactDetails) {
     return <main><section className="page-hero py-24 text-white md:py-32"><div className="max-w-7xl mx-auto px-5"><h1 className="text-5xl md:text-6xl">Contact information unavailable</h1></div></section></main>;
   }
+
+  const visibleContacts = contactDetails.contacts.filter((contact) => contact.visibility === 'show');
+  const primaryContactIndex = visibleContacts.findIndex((contact) => /rcu\s+office|general\s+enquir/i.test(contact.title));
+  const openContactIndex = primaryContactIndex >= 0 ? primaryContactIndex : 0;
 
   return (
     <main>
@@ -24,17 +30,12 @@ export default async function ContactContent() {
 <p className="section-label">Get in touch</p>
 <h2 className="text-4xl mt-3">Royal College Union</h2>
 <p className="text-slate-600 leading-8 mt-5">Please do not hesitate to reach out if you have questions, concerns or ideas for how we can work together to create a better community.</p>
-<div className="mt-8 space-y-5 text-sm">
+<div className="mt-8 text-sm">
 {contactDetails.address && <div><p className="font-bold text-[#062e67]">Address</p><p className="text-slate-600 mt-1 whitespace-pre-line">{contactDetails.address}</p></div>}
-{contactDetails.contacts.filter((contact) => contact.visibility === 'show').map((contact) => <div key={[contact.title, contact.details, contact.telephone, contact.email].filter(Boolean).join('-')}>
-<p className="font-bold text-[#062e67]">{contact.title}</p>
-{contact.details && <p className="text-slate-600 mt-1 whitespace-pre-line">{contact.details}</p>}
-{contact.telephone && <a className="text-slate-600 mt-1 block hover:text-[#062e67]" href={'tel:' + contact.telephone.replace(/\s/g, '')}>{contact.telephone}</a>}
-{contact.email && <a className="text-slate-600 mt-1 block hover:text-[#062e67]" href={'mailto:' + contact.email}>{contact.email}</a>}
-</div>)}
 </div>
+{visibleContacts.length > 0 && <ContactDirectory contacts={visibleContacts} initialOpenIndex={openContactIndex} />}
 </div>
-<form data-newsletter className="bg-[#f5f7fa] p-7 md:p-10">
+<form data-newsletter className="self-start bg-[#f5f7fa] p-7 md:p-10">
 <h3 className="text-3xl">Send a message</h3>
 <div className="grid md:grid-cols-2 gap-5 mt-7">
 <label className="text-sm font-bold">Name<input name="name" required className="mt-2 w-full p-3 border border-slate-300 font-normal" type="text" />
@@ -52,7 +53,7 @@ export default async function ContactContent() {
 </textarea>
 </label>
 <label className="sr-only">Leave this field empty<input name="website" tabIndex={-1} autoComplete="off" /></label>
-<button className="btn-primary mt-6" type="submit">Send enquiry →</button>
+<button className="btn-primary mt-6" type="submit">Send Enquiry <ActionIcon name="arrow-right" className="h-4 w-4" /></button>
 <p data-form-response aria-live="polite" className="text-sm font-bold text-[#062e67] mt-4">
 </p>
 </form>

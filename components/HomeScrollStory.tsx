@@ -68,8 +68,8 @@ export default function HomeScrollStory({ children }: HomeScrollStoryProps) {
             to: { xPercent: -10, y: -100, rotate: 7 },
           });
           scene('[data-scroll-magazine-cover]', {
-            from: { y: 68, rotate: -5, scale: 0.92 },
-            to: { y: -42, rotate: 0.5, scale: 1.03 },
+            from: { y: 24, rotate: -5, scale: 0.96 },
+            to: { y: -12, rotate: 2, scale: 1 },
           });
           scene('[data-scroll-magazine-shine]', {
             from: { xPercent: -120, rotate: 12 },

@@ -1,3 +1,4 @@
+import ActionIcon from '../../../components/ActionIcon';
 
 export default function MemberContent() {
   return (
@@ -25,7 +26,7 @@ export default function MemberContent() {
               <p className="section-label">Membership enquiries</p>
               <h2 className="text-3xl mt-3">Apply through the RCU Office</h2>
               <p className="mt-5 leading-7 text-slate-600">Membership applications are handled directly by the RCU Office. This site does not collect passwords or create browser-only member accounts.</p>
-              <a className="btn-primary mt-7" href="mailto:rcu@rcu.lk?subject=RCU%20membership%20enquiry">Contact the RCU Office <span>→</span></a>
+              <a className="btn-primary mt-7" href="mailto:rcu@rcu.lk?subject=RCU%20membership%20enquiry">Contact the RCU Office <ActionIcon name="arrow-right" /></a>
               <p className="mt-5 text-sm text-slate-500">For membership assistance, email rcu@rcu.lk or call (011) 768 0700.</p>
             </div>
           </div>

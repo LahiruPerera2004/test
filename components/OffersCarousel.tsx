@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import type { CmsOffer } from '../lib/content';
 import SpotlightCard from './SpotlightCard';
+import { ArrowLeft, ArrowRight, ExternalLink } from 'lucide-react';
 
 type OffersCarouselProps = {
   offers: CmsOffer[];
@@ -16,22 +17,6 @@ function getCardPosition(index: number, activeIndex: number, total: number): Car
   if (total > 2 && index === (activeIndex - 1 + total) % total) return 'previous';
   if (total > 2 && index === (activeIndex + 1) % total) return 'next';
   return 'hidden';
-}
-
-function ArrowIcon({ direction }: { direction: 'left' | 'right' }) {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24">
-      <path d={direction === 'left' ? 'M15 5 8 12l7 7' : 'm9 5 7 7-7 7'} />
-    </svg>
-  );
-}
-
-function ExternalArrowIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24">
-      <path d="M7 17 17 7M9 7h8v8" />
-    </svg>
-  );
 }
 
 export default function OffersCarousel({ offers }: OffersCarouselProps) {
@@ -97,10 +82,10 @@ export default function OffersCarousel({ offers }: OffersCarouselProps) {
               {isActive && hasMultipleOffers && (
                 <>
                   <button type="button" className="offer-coverflow-card-arrow is-left" onClick={previous} aria-label="Previous offer">
-                    <ArrowIcon direction="left" />
+                    <ArrowLeft aria-hidden="true" />
                   </button>
                   <button type="button" className="offer-coverflow-card-arrow is-right" onClick={next} aria-label="Next offer">
-                    <ArrowIcon direction="right" />
+                    <ArrowRight aria-hidden="true" />
                   </button>
                 </>
               )}
@@ -116,7 +101,7 @@ export default function OffersCarousel({ offers }: OffersCarouselProps) {
                     rel="noreferrer"
                     tabIndex={isActive ? 0 : -1}
                   >
-                    <span className="offer-coverflow-action-icon"><ExternalArrowIcon /></span>
+                    <span className="offer-coverflow-action-icon"><ExternalLink aria-hidden="true" /></span>
                     View offer
                   </a>
                 )}

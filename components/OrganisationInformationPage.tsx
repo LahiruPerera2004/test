@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { organisationLinks, orgacoSections } from '../lib/organisation-navigation';
+import ActionIcon from './ActionIcon';
 
 type InformationSection = {
   heading: string;
@@ -28,7 +29,7 @@ function OrganisationLinks() {
       <div>
         <p className="text-xs font-extrabold uppercase tracking-wider text-[#062e67]">Facilities & clubs</p>
         <div className="mt-2 space-y-2">
-          {organisationLinks.slice(1).map((link) => <Link key={link.href} href={link.href} target={link.external ? '_blank' : undefined} rel={link.external ? 'noreferrer' : undefined} className="block text-sm text-slate-600 hover:text-[#062e67]">{link.label}{link.external ? ' ↗' : ''}</Link>)}
+          {organisationLinks.slice(1).map((link) => <Link key={link.href} href={link.href} target={link.external ? '_blank' : undefined} rel={link.external ? 'noreferrer' : undefined} className="block text-sm text-slate-600 hover:text-[#062e67]">{link.label}{link.external && <> <ActionIcon name="external-link" /></>}</Link>)}
         </div>
       </div>
     </nav>

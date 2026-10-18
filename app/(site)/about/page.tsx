@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { aboutSections } from '../../../lib/about-navigation';
 import Reveal from '../../../components/Reveal';
+import ActionIcon from '../../../components/ActionIcon';
 
 // Public website route.
 
@@ -73,7 +74,7 @@ export default function AboutContent() {
 {aboutSections.map((section) => <div key={section.label} className="bg-white p-7 border border-slate-100">
 <h3 className="text-2xl text-[#062e67]">{section.label}</h3>
 <div className="mt-5 grid sm:grid-cols-2 gap-3">
-{section.links.map((item) => <Link key={item.href} href={item.href} target={item.external ? '_blank' : undefined} rel={item.external ? 'noreferrer' : undefined} className="about-section-link group flex items-center justify-between border border-slate-200 px-4 py-3 text-sm font-bold text-[#062e67] hover:border-[#e5b634] hover:bg-[#fffaf0]">{item.label}<span aria-hidden="true" className="text-[#b58b18]">{item.external ? '↗' : '→'}</span></Link>)}
+{section.links.map((item) => <Link key={item.href} href={item.href} target={item.external ? '_blank' : undefined} rel={item.external ? 'noreferrer' : undefined} className="about-section-link group flex items-center justify-between border border-slate-200 px-4 py-3 text-sm font-bold text-[#062e67] hover:border-[#e5b634] hover:bg-[#fffaf0]">{item.label}<ActionIcon name={item.external ? 'external-link' : 'arrow-right'} className="text-[#b58b18]" /></Link>)}
 </div>
 </div>)}
 </div>
@@ -83,7 +84,7 @@ export default function AboutContent() {
 <div className="max-w-5xl mx-auto px-5 text-center">
 <p className="section-label text-[#e5c24a]">Join the Union</p>
 <h2 className="text-4xl mt-3">Be part of the RCU legacy.</h2>
-<Link className="btn-primary mt-7" href="/member">Join the RCU →</Link>
+<Link className="btn-primary mt-7" href="/member">Join the RCU <ActionIcon name="arrow-right" /></Link>
 </div>
 </section>
 </main>

@@ -3,15 +3,17 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { ChevronDown, Menu, X } from 'lucide-react';
 import { aboutSections } from '../lib/about-navigation';
 import { orgacoSections } from '../lib/organisation-navigation';
+import ActionIcon from './ActionIcon';
 
 const communityLinks = [
   ['Batches', '/batches'], ['Projects', '/projects'],
 ] as const;
 
 const exploreLinks = [
-  ['News', '/news'], ['Events', '/events'], ['Media', '/media'], ['Publications', '/publications'], ['Gallery', '/gallery'],
+  ['News', '/news'], ['Events', '/events'], ['Media', '/media'], ['Publications', '/publications'], ['Gallery', '/gallery'], ['Offers', '/services'],
 ] as const;
 
 const footerSections = [
@@ -21,14 +23,6 @@ const footerSections = [
   { label: 'Connect', links: [['Contact', '/contact']] },
 ] as const;
 const memberPortalURL = process.env.NEXT_PUBLIC_MEMBER_PORTAL_URL;
-
-function MenuIcon() {
-  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>;
-}
-
-function CloseIcon() {
-  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>;
-}
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -95,7 +89,7 @@ export function SiteHeader() {
       <div className={mobile ? 'mobile-sub-link-list' : 'mt-2'}>
         {section.links.map((link) => (
           <Link key={link.href} href={link.href} onClick={closeMenus} target={link.external ? '_blank' : undefined} rel={link.external ? 'noreferrer' : undefined} className={mobile ? 'mobile-sub-link' : 'about-menu-link'}>
-            {link.label}{link.external ? ' ↗' : ''}
+            {link.label}{link.external && <> <ActionIcon name="external-link" /></>}
           </Link>
         ))}
       </div>
@@ -140,7 +134,7 @@ export function SiteHeader() {
             <span className="flex items-center gap-1">
               <Link href="/about" onClick={closeMenus} className={`nav-link ${aboutActive ? 'is-active' : ''}`}>About</Link>
               <button type="button" className={`about-menu-toggle ${aboutOpen ? 'is-open' : ''}`} aria-expanded={aboutOpen} aria-controls="about-navigation" onClick={() => { setAboutOpen((open) => !open); setCommunityOpen(false); setExploreOpen(false); setOrganisationsOpen(false); }} aria-label={aboutOpen ? 'Hide About navigation' : 'Show About navigation'}>
-                <svg className="about-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+                <ChevronDown className="about-menu-chevron" aria-hidden="true" />
               </button>
             </span>
             <div id="about-navigation" className={`about-menu ${aboutOpen ? 'is-open' : ''}`}>
@@ -149,7 +143,7 @@ export function SiteHeader() {
           </div>
           <div className="about-menu-wrap">
             <button type="button" className={`nav-link nav-link--menu ${communityActive ? 'is-active' : ''}`} aria-expanded={communityOpen} aria-controls="community-navigation" onClick={() => { setCommunityOpen((open) => !open); setAboutOpen(false); setExploreOpen(false); setOrganisationsOpen(false); }}>
-              Community <svg className="about-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+              Community <ChevronDown className="about-menu-chevron" aria-hidden="true" />
             </button>
             <div id="community-navigation" className={`about-menu header-menu--compact ${communityOpen ? 'is-open' : ''}`}>
               {simpleMenu('Community', communityLinks)}
@@ -157,7 +151,7 @@ export function SiteHeader() {
           </div>
           <div className="about-menu-wrap">
             <button type="button" className={`nav-link nav-link--menu ${exploreActive ? 'is-active' : ''}`} aria-expanded={exploreOpen} aria-controls="explore-navigation" onClick={() => { setExploreOpen((open) => !open); setAboutOpen(false); setCommunityOpen(false); setOrganisationsOpen(false); }}>
-              Explore <svg className="about-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+              Explore <ChevronDown className="about-menu-chevron" aria-hidden="true" />
             </button>
             <div id="explore-navigation" className={`about-menu header-menu--compact ${exploreOpen ? 'is-open' : ''}`}>
               {simpleMenu('Explore', exploreLinks)}
@@ -167,7 +161,7 @@ export function SiteHeader() {
             <span className="flex items-center gap-1">
               <Link href="/organisations" onClick={closeMenus} className={`nav-link ${organisationsActive ? 'is-active' : ''}`}>Organisations</Link>
               <button type="button" className={`about-menu-toggle ${organisationsOpen ? 'is-open' : ''}`} aria-expanded={organisationsOpen} aria-controls="organisations-navigation" onClick={() => { setOrganisationsOpen((open) => !open); setAboutOpen(false); setCommunityOpen(false); setExploreOpen(false); }} aria-label={organisationsOpen ? 'Hide Organisations navigation' : 'Show Organisations navigation'}>
-                <svg className="about-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+                <ChevronDown className="about-menu-chevron" aria-hidden="true" />
               </button>
             </span>
             <div id="organisations-navigation" className={`about-menu organisation-menu ${organisationsOpen ? 'is-open' : ''}`}>
@@ -175,10 +169,10 @@ export function SiteHeader() {
             </div>
           </div>
           <Link href="/contact" onClick={closeMenus} className={navClass('/contact')}>Contact</Link>
-          {memberPortalURL && <a href={memberPortalURL} target="_blank" rel="noreferrer" className="nav-link">Member Portal <span aria-hidden="true">↗</span></a>}
-          <Link className="btn-primary site-header-join" href="/member">Join the RCU <span>→</span></Link>
+          {memberPortalURL && <a href={memberPortalURL} target="_blank" rel="noreferrer" className="nav-link">Member Portal <ActionIcon name="external-link" /></a>}
+          <Link className="btn-primary site-header-join" href="/member">Join the RCU <ActionIcon name="arrow-right" /></Link>
         </nav>
-        <div className="flex items-center gap-3 lg:hidden"><button ref={mobileMenuToggleRef} aria-expanded={menuOpen} aria-controls="mobile-navigation" className="mobile-menu-toggle" type="button" onClick={() => setMenuOpen((open) => !open)} aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}>{menuOpen ? <CloseIcon /> : <MenuIcon />}</button></div>
+        <div className="flex items-center gap-3 lg:hidden"><button ref={mobileMenuToggleRef} aria-expanded={menuOpen} aria-controls="mobile-navigation" className="mobile-menu-toggle" type="button" onClick={() => setMenuOpen((open) => !open)} aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}>{menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}</button></div>
       </div>
       <nav id="mobile-navigation" className={`mobile-navigation ${menuOpen ? 'is-open' : ''} lg:hidden`} aria-label="Mobile navigation" data-lenis-prevent>
         <div className="mobile-navigation-inner">
@@ -206,8 +200,8 @@ export function SiteHeader() {
           </div>
         </details>
         <Link href="/contact" onClick={closeMenus} className={mobileNavClass('/contact')}>Contact</Link>
-        {memberPortalURL && <a href={memberPortalURL} target="_blank" rel="noreferrer" onClick={closeMenus} className="mobile-nav-link">Member Portal <span aria-hidden="true">↗</span></a>}
-        <Link href="/member" onClick={closeMenus} className="btn-primary site-header-join mobile-join-link">Join the RCU <span>→</span></Link>
+        {memberPortalURL && <a href={memberPortalURL} target="_blank" rel="noreferrer" onClick={closeMenus} className="mobile-nav-link">Member Portal <ActionIcon name="external-link" /></a>}
+        <Link href="/member" onClick={closeMenus} className="btn-primary site-header-join mobile-join-link">Join the RCU <ActionIcon name="arrow-right" /></Link>
         </div>
       </nav>
     </header>
@@ -218,17 +212,17 @@ export function SiteFooter() {
   return (
     <footer className="footer text-white">
       <div className="footer-main max-w-7xl mx-auto px-5">
-        <section className="footer-identity" aria-labelledby="footer-brand-heading">
-          <img className="brand-mark brand-mark--footer" src="https://i0.wp.com/rcu.lk/wp-content/uploads/2023/03/Royal-College-Union-final.png?w=350&ssl=1" alt="Royal College Union" width={350} height={350} />
-          <p className="footer-kicker">Royal College Union · Est. 1891</p>
-          <h2 id="footer-brand-heading" className="sr-only">Royal College Union</h2>
-          <p className="footer-description">The Official Alumni Association of the past pupils of Royal College, bringing generations of Royalists together.</p>
-          <Link className="footer-inline-link" href="/about">
-            Discover the Union <span aria-hidden="true">→</span>
+        <section className="footer-branding" aria-labelledby="footer-brand-heading">
+          <Link href="/" className="footer-logo" aria-label="Royal College Union home">
+            <img className="brand-mark brand-mark--footer" src="https://i0.wp.com/rcu.lk/wp-content/uploads/2023/03/Royal-College-Union-final.png?w=350&ssl=1" alt="Royal College Union" width={350} height={350} />
           </Link>
+          <div className="footer-identity">
+            <h2 id="footer-brand-heading" className="footer-brand-heading">Royal College Union</h2>
+            <p className="footer-description">The Official Alumni Association of the past pupils of Royal College, bringing generations of Royalists together.</p>
+          </div>
         </section>
 
-        <nav className="footer-navigation" aria-labelledby="footer-navigation-heading">
+        <nav className="footer-navigation" aria-label="Footer navigation">
           <div className="footer-nav-sections">
             {footerSections.map((section) => (
               <section key={section.label} className="footer-nav-section" aria-labelledby={`footer-${section.label.toLowerCase()}-heading`}>
@@ -242,20 +236,11 @@ export function SiteFooter() {
             ))}
           </div>
         </nav>
-
-        <section className="footer-membership" aria-labelledby="footer-membership-heading">
-          <p className="footer-kicker">Membership</p>
-          <h2 id="footer-membership-heading">A lifelong Royalist community.</h2>
-          <p>Connect with the College, fellow old boys, and the opportunities of the Royal College Union.</p>
-          <Link className="footer-membership-action" href="/member">
-            Explore membership <span aria-hidden="true">→</span>
-          </Link>
-        </section>
       </div>
       <div className="footer-meta max-w-7xl mx-auto px-5">
         <p>&copy; 2026 Royal College Union</p>
         <address>Rajakeeya Mawatha, Colombo 00700</address>
-        <Link href="/contact">Get in touch <span aria-hidden="true">→</span></Link>
+        <Link href="/contact">Get in touch <ActionIcon name="arrow-right" /></Link>
       </div>
     </footer>
   );

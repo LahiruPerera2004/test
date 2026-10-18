@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import type { CmsBatch } from '../lib/content';
+import ActionIcon from './ActionIcon';
 
 export function BatchDirectory({ batches }: { batches: CmsBatch[] }) {
   const [term, setTerm] = useState('');
@@ -31,7 +32,7 @@ export function BatchDirectory({ batches }: { batches: CmsBatch[] }) {
             <p className="section-label">Batch</p>
             <h2 className="mt-2 text-3xl text-[#062e67]">{batch.displayName}</h2>
             <p className="mt-3 text-sm text-slate-600">Explore batch contacts, achievements and approved projects.</p>
-            <span className="mt-5 inline-block text-sm font-bold text-[#062e67] group-hover:text-[#b58b18]">View batch <span aria-hidden="true">→</span></span>
+            <span className="mt-5 inline-block text-sm font-bold text-[#062e67] group-hover:text-[#b58b18]">View batch <ActionIcon name="arrow-right" /></span>
           </Link>)}
         </div> : <div className="mt-6 rounded-[var(--radius-card)] border border-dashed border-slate-300 bg-slate-50 px-6 py-12 text-center"><h2 className="text-xl text-[#062e67]">No batch matches “{term}”.</h2><p className="mt-2 text-slate-600">Try a four-digit year, or clear the search to browse every available batch.</p></div>}
       </div>
