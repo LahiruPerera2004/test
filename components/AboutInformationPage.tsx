@@ -12,7 +12,6 @@ type DirectorySection = {
 type AboutInformationPageProps = {
   eyebrow: string;
   title: string;
-  intro?: string;
   paragraphs?: readonly string[];
   sections?: readonly DirectorySection[];
   children?: ReactNode;
@@ -40,13 +39,13 @@ function AboutPageLinks() {
   );
 }
 
-export function AboutInformationPage({ title, intro, paragraphs = [], sections = [], children }: AboutInformationPageProps) {
+export function AboutInformationPage({ eyebrow, title, paragraphs = [], sections = [], children }: AboutInformationPageProps) {
   return (
     <main>
       <section className="page-hero py-24 text-white md:py-32">
         <div className="max-w-7xl mx-auto px-5">
+          <p className="section-label text-[#e5c24a]">{eyebrow}</p>
           <h1 className="text-4xl md:text-6xl mt-3 max-w-4xl">{title}</h1>
-          {intro && <p className="max-w-3xl mt-5 text-lg leading-8 text-slate-200">{intro}</p>}
         </div>
       </section>
       <section className="py-16 md:py-20">
@@ -54,7 +53,7 @@ export function AboutInformationPage({ title, intro, paragraphs = [], sections =
           <div>
             {paragraphs.length > 0 && <div className="space-y-5 text-slate-600 leading-8 text-[1.02rem]">{paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div>}
             {children}
-            {sections.length > 0 && <div className="mt-10 grid md:grid-cols-2 gap-5">
+            {sections.length > 0 && <div className="mt-10 grid items-start gap-5 md:grid-cols-2">
               {sections.map((section) => (
                 <section key={section.heading} className="border border-slate-200 bg-white p-6">
                   <h2 className="text-2xl text-[#062e67]">{section.heading}</h2>

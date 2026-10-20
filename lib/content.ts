@@ -7,11 +7,13 @@ export type HeroMediaType = 'image' | 'slideshow' | 'video';
 export type Homepage = { _id: string; heroLabel?: string; heroTitle?: string; heroText?: string; heroMediaType?: HeroMediaType; heroImage?: string; heroImages?: string[]; heroVideo?: string };
 export type CmsPost = { _id: string; title: string; slug: string; excerpt?: string; content?: string; category?: string; author?: string; seoDescription?: string; displayOrder?: number; publishedAt?: string; image?: string };
 export type CmsOffer = { _id: string; title: string; partner?: string; summary?: string; terms?: string; image?: string; url?: string; expiresAt?: string; orderRank?: number };
-export type CmsGalleryItem = { _id: string; title: string; category?: string; image?: string; orderRank?: number };
+export type CmsGalleryFolder = { _id: string; title: string; slug: string; description?: string; coverImage?: string; images: { image: string; alt: string }[]; orderRank?: number };
 export type CmsEmagazine = { _id: string; title: string; issueDate: string; summary?: string; coverImage: string; readingUrl: string };
 export type CmsEvent = { _id: string; title: string; slug: string; startDate: string; startTime?: string; endDate?: string; endTime?: string; location: string; organiser?: string; description: string; image?: string; eventUrl?: string };
 export type CmsInformationSection = { heading: string; description?: string; entries: string[] };
 export type SchoolDevelopmentSociety = { _id: string; paragraphs: string[]; sections: CmsInformationSection[] };
+export type CouncilPageKey = 'office-bearers' | 'age-group-and-appointed-members' | 'statutory-committees' | 'advisory-management-committees';
+export type CmsCouncilPage = { _id: string; paragraphs: string[]; sections: CmsInformationSection[] };
 export type CmsBatchContact = { name: string; role?: string; email?: string; telephone?: string; link?: string; showEmail?: boolean; showTelephone?: boolean };
 export type CmsBatch = { _id: string; year: number; displayName: string; slug: string; introduction?: string; heroImage?: string; contacts: CmsBatchContact[]; gallery: { image: string; alt: string }[]; achievements: { title: string; description?: string }[] };
 export type CmsProject = { _id: string; batch: string; title: string; slug: string; category: 'infrastructure' | 'service' | 'social'; projectYear?: number; summary: string; description?: string; image?: string; gallery: { image: string; alt: string }[] };
@@ -23,7 +25,16 @@ export type CmsContactDetails = { _id: string; address?: string; contacts: { tit
 export type CmsContentPage = { _id: string; title: string; slug: string; body: string; heroImage?: string; seoDescription?: string; noIndex?: boolean };
 
 type ContentDocument = Record<string, unknown> & { id?: unknown; _id?: unknown };
-type ContentCollection = 'homepage' | 'posts' | 'offers' | 'galleryItems' | 'emagazines' | 'events' | 'schoolDevelopmentSociety' | 'pages' | 'batches' | 'projects' | 'videos' | 'organisations' | 'sponsors' | 'contributions' | 'contactDetails' | 'siteSettings';
+type CouncilPageCollection = 'officeBearers' | 'ageGroupAndAppointedMembers' | 'statutoryCommittees' | 'advisoryManagementCommittees';
+type ContentCollection = 'posts' | 'offers' | 'galleryFolders' | 'media' | 'emagazines' | 'events' | 'schoolDevelopmentSociety' | 'pages' | 'batches' | 'projects' | 'videos' | 'organisations' | 'sponsors' | 'contributions' | 'contactDetails' | 'siteSettings' | CouncilPageCollection;
+type ContentGlobal = 'homepage';
+
+const councilPageCollections: Record<CouncilPageKey, CouncilPageCollection> = {
+  'office-bearers': 'officeBearers',
+  'age-group-and-appointed-members': 'ageGroupAndAppointedMembers',
+  'statutory-committees': 'statutoryCommittees',
+  'advisory-management-committees': 'advisoryManagementCommittees',
+};
 
 function text(value: unknown): string | undefined {
   return typeof value === 'string' ? value : undefined;
@@ -110,6 +121,16 @@ async function find(collection: ContentCollection, options: Record<string, unkno
   }
 }
 
+async function findGlobal(global: ContentGlobal): Promise<ContentDocument | null> {
+  try {
+    const payload = await getPayload({ config });
+    return await payload.findGlobal({ slug: global as never, overrideAccess: true, draft: false }) as unknown as ContentDocument;
+  } catch {
+    console.error(`Unable to load ${global} from the CMS.`);
+    return null;
+  }
+}
+
 function homepage(document: ContentDocument): Homepage {
   return {
     _id: documentID(document),
@@ -135,12 +156,6 @@ function offer(document: ContentDocument): CmsOffer | null {
   return title ? { _id: documentID(document), title, partner: text(document.partner), summary: text(document.summary), terms: text(document.terms), image: text(document.image), url: safePublicLink(document.url), expiresAt: date(document.expiresAt), orderRank: number(document.orderRank) } : null;
 }
 
-function galleryItem(document: ContentDocument): CmsGalleryItem | null {
-  const title = text(document.title);
-  const image = text(document.image);
-  return title && image ? { _id: documentID(document), title, category: text(document.category), image, orderRank: number(document.orderRank) } : null;
-}
-
 function emagazine(document: ContentDocument): CmsEmagazine | null {
   const title = text(document.title);
   const issueDate = date(document.issueDate);
@@ -160,6 +175,22 @@ function event(document: ContentDocument): CmsEvent | null {
 
 function arrayDocuments(value: unknown): ContentDocument[] {
   return Array.isArray(value) ? value.filter((item): item is ContentDocument => typeof item === 'object' && item !== null) : [];
+}
+
+function galleryFolder(document: ContentDocument): CmsGalleryFolder | null {
+  const id = documentID(document);
+  const title = text(document.title);
+  const slug = text(document.slug);
+  if (!id || !title || !slug) return null;
+  const images = arrayDocuments(document.images)
+    .map((entry) => {
+      const upload = entry.image as ContentDocument | undefined;
+      const image = upload ? safePublicLink(upload.url) : undefined;
+      const alt = text(entry.alt) || (upload ? text(upload.alt) : undefined) || title;
+      return image ? { image, alt } : null;
+    })
+    .filter((image): image is { image: string; alt: string } => Boolean(image));
+  return { _id: id, title, slug, description: text(document.description), coverImage: images[0]?.image, images, orderRank: number(document.orderRank) };
 }
 
 function batch(document: ContentDocument): CmsBatch | null {
@@ -232,8 +263,15 @@ function schoolDevelopmentSociety(document: ContentDocument): SchoolDevelopmentS
   return id ? { _id: id, paragraphs: textEntries(document.paragraphs), sections: informationSections(document.sections) } : null;
 }
 
+function councilPage(document: ContentDocument): CmsCouncilPage | null {
+  const id = documentID(document);
+  const paragraphs = textEntries(document.paragraphs);
+  const sections = informationSections(document.sections);
+  return id && (paragraphs.length > 0 || sections.length > 0) ? { _id: id, paragraphs, sections } : null;
+}
+
 export async function getHomepage(): Promise<Homepage | null> {
-  const [document] = await find('homepage', { limit: 1, sort: '-updatedAt' });
+  const document = await findGlobal('homepage');
   return document ? homepage(document) : null;
 }
 
@@ -256,6 +294,11 @@ export async function getEvents(): Promise<CmsEvent[]> {
 export async function getSchoolDevelopmentSociety(): Promise<SchoolDevelopmentSociety | null> {
   const [document] = await find('schoolDevelopmentSociety', { limit: 1, sort: '-updatedAt' });
   return document ? schoolDevelopmentSociety(document) : null;
+}
+
+export async function getCouncilPage(screen: CouncilPageKey): Promise<CmsCouncilPage | null> {
+  const [document] = await find(councilPageCollections[screen], { limit: 1, sort: '-updatedAt' });
+  return document ? councilPage(document) : null;
 }
 
 export async function getPost(slug: string): Promise<CmsPost | null> {
@@ -294,8 +337,13 @@ export async function getVideos(): Promise<CmsVideo[]> {
   return (await find('videos', { limit: 100, sort: 'orderRank' })).map(video).filter((item): item is CmsVideo => Boolean(item));
 }
 
-export async function getGalleryItems(): Promise<CmsGalleryItem[]> {
-  return (await find('galleryItems', { limit: 100, sort: 'orderRank' })).map(galleryItem).filter((item): item is CmsGalleryItem => Boolean(item));
+export async function getGalleryFolders(): Promise<CmsGalleryFolder[]> {
+  return (await find('galleryFolders', { limit: 100, sort: 'orderRank', depth: 1 })).map(galleryFolder).filter((folder): folder is CmsGalleryFolder => Boolean(folder));
+}
+
+export async function getGalleryFolder(slug: string): Promise<CmsGalleryFolder | null> {
+  const [document] = await find('galleryFolders', { where: { slug: { equals: slug } }, limit: 1, depth: 1 });
+  return document ? galleryFolder(document) : null;
 }
 
 export async function getOrganisations(): Promise<CmsOrganisation[]> {

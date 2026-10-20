@@ -10,8 +10,8 @@ export default function AboutContent() {
     <main>
 <section className="page-hero py-24 text-white md:py-32">
 <div className="max-w-7xl mx-auto px-5">
+<p className="section-label text-[#e5c24a]">The official alumni association</p>
 <h1 className="text-5xl md:text-6xl mt-3">History &amp; Structure</h1>
-<p className="max-w-xl mt-5 text-lg text-slate-200">The Royal College Union was established on 17 January 1891.</p>
 </div>
 </section>
 <section className="py-20">

@@ -1,6 +1,6 @@
 import { mongooseAdapter } from '@payloadcms/db-mongodb';
 import path from 'path';
-import { buildConfig, type PayloadRequest } from 'payload';
+import { buildConfig, type Field, type PayloadRequest } from 'payload';
 import { fileURLToPath } from 'url';
 import sharp from 'sharp';
 
@@ -142,6 +142,33 @@ const requiredHttpsUrlValidation = (value: unknown) => {
   return optionalHttpsUrlValidation(value);
 };
 
+const councilPageFields = (): Field[] => [
+  {
+    name: 'paragraphs',
+    type: 'array',
+    label: 'Introductory paragraphs',
+    labels: { singular: 'Paragraph', plural: 'Paragraphs' },
+    fields: [{ name: 'text', type: 'textarea', label: 'Paragraph text', required: true }],
+  },
+  {
+    name: 'sections',
+    type: 'array',
+    label: 'Member and committee groups',
+    labels: { singular: 'Group', plural: 'Groups' },
+    fields: [
+      { name: 'heading', type: 'text', label: 'Group heading', required: true },
+      { name: 'description', type: 'textarea', label: 'Optional description' },
+      {
+        name: 'entries',
+        type: 'array',
+        label: 'Members or entries',
+        labels: { singular: 'Entry', plural: 'Entries' },
+        fields: [{ name: 'text', type: 'text', label: 'Member name, role or entry', required: true }],
+      },
+    ],
+  },
+];
+
 export default buildConfig({
   admin: {
     user: 'users',
@@ -161,44 +188,14 @@ export default buildConfig({
       throw new Error('Email delivery is not configured.');
     },
   }),
-  maxDepth: 0,
+  maxDepth: 1,
   serverURL,
   telemetry: false,
-  collections: [
-    {
-      slug: 'users',
-      auth: {
-        cookies: { sameSite: 'Strict', secure: process.env.NODE_ENV === 'production' },
-        lockTime: 30 * 60 * 1000,
-        maxLoginAttempts: 5,
-        removeTokenFromResponses: true,
-        tokenExpiration: 60 * 60,
-        useAPIKey: false,
-      },
-      admin: { useAsTitle: 'email', group: 'Administration' },
-      access: { create: isSuperAdmin, delete: isSuperAdmin, read: isSuperAdmin, update: isSuperAdmin, admin: canAccessAdmin, unlock: isSuperAdmin },
-      fields: [
-        { name: 'name', type: 'text', required: true },
-        {
-          name: 'role', type: 'select', required: true, defaultValue: 'super_admin',
-          options: [
-            { label: 'Super Admin', value: 'super_admin' },
-            { label: 'Legacy Administrator (upgrade to Super Admin)', value: 'admin' },
-            { label: 'Content Editor', value: 'content_editor' },
-            { label: 'Batch Editor', value: 'batch_editor' },
-          ],
-        },
-        {
-          name: 'assignedBatches', type: 'relationship', relationTo: 'batches', hasMany: true,
-          admin: { condition: (_data, siblingData) => siblingData?.role === 'batch_editor', description: 'Batch Editors can only access these batches and their projects.' },
-        },
-        { name: 'active', type: 'checkbox', defaultValue: true, admin: { description: 'Disable inactive editor accounts without deleting their audit history.' } },
-      ],
-    },
+  globals: [
     {
       slug: 'homepage',
-      labels: { singular: 'Homepage', plural: 'Homepage' },
-      admin: { useAsTitle: 'heroTitle', group: 'Website content', description: 'Edit the content shown in the main homepage hero.' },
+      label: 'Homepage',
+      admin: { group: 'Home', description: 'Edit the content shown in the main homepage hero.' },
       access: editorialAccess,
       fields: [
         { name: 'heroLabel', type: 'text', label: 'Hero eyebrow', admin: { description: 'Short text above the main heading.' } },
@@ -250,10 +247,78 @@ export default buildConfig({
         },
       ],
     },
+  ],
+  collections: [
+    {
+      slug: 'users',
+      auth: {
+        cookies: { sameSite: 'Strict', secure: process.env.NODE_ENV === 'production' },
+        lockTime: 30 * 60 * 1000,
+        maxLoginAttempts: 5,
+        removeTokenFromResponses: true,
+        tokenExpiration: 60 * 60,
+        useAPIKey: false,
+      },
+      admin: { useAsTitle: 'email', group: 'Administration' },
+      access: { create: isSuperAdmin, delete: isSuperAdmin, read: isSuperAdmin, update: isSuperAdmin, admin: canAccessAdmin, unlock: isSuperAdmin },
+      fields: [
+        { name: 'name', type: 'text', required: true },
+        {
+          name: 'role', type: 'select', required: true, defaultValue: 'super_admin',
+          options: [
+            { label: 'Super Admin', value: 'super_admin' },
+            { label: 'Legacy Administrator (upgrade to Super Admin)', value: 'admin' },
+            { label: 'Content Editor', value: 'content_editor' },
+            { label: 'Batch Editor', value: 'batch_editor' },
+          ],
+        },
+        {
+          name: 'assignedBatches', type: 'relationship', relationTo: 'batches', hasMany: true,
+          admin: { condition: (_data, siblingData) => siblingData?.role === 'batch_editor', description: 'Batch Editors can only access these batches and their projects.' },
+        },
+        { name: 'active', type: 'checkbox', defaultValue: true, admin: { description: 'Disable inactive editor accounts without deleting their audit history.' } },
+      ],
+    },
+    {
+      slug: 'officeBearers',
+      dbName: 'officeBearers',
+      labels: { singular: 'Office Bearers page', plural: 'Office Bearers' },
+      admin: { group: 'About', defaultColumns: ['_status', 'updatedAt'], description: 'Edit the Office Bearers page.' },
+      access: editorialAccess,
+      versions: { drafts: true, maxPerDoc: 50 },
+      fields: councilPageFields(),
+    },
+    {
+      slug: 'ageGroupAndAppointedMembers',
+      dbName: 'ageGroupAndAppointedMembers',
+      labels: { singular: 'Age Group & Appointed Members page', plural: 'Age Group & Appointed Members' },
+      admin: { group: 'About', defaultColumns: ['_status', 'updatedAt'], description: 'Edit the Age Group & Appointed Members page.' },
+      access: editorialAccess,
+      versions: { drafts: true, maxPerDoc: 50 },
+      fields: councilPageFields(),
+    },
+    {
+      slug: 'statutoryCommittees',
+      dbName: 'statutoryCommittees',
+      labels: { singular: 'Statutory Committees page', plural: 'Statutory Committees' },
+      admin: { group: 'About', defaultColumns: ['_status', 'updatedAt'], description: 'Edit the Statutory Committees page.' },
+      access: editorialAccess,
+      versions: { drafts: true, maxPerDoc: 50 },
+      fields: councilPageFields(),
+    },
+    {
+      slug: 'advisoryManagementCommittees',
+      dbName: 'advisoryManagementCommittees',
+      labels: { singular: 'Advisory & Management Committees page', plural: 'Advisory & Management Committees' },
+      admin: { group: 'About', defaultColumns: ['_status', 'updatedAt'], description: 'Edit the Advisory & Management Committees page.' },
+      access: editorialAccess,
+      versions: { drafts: true, maxPerDoc: 50 },
+      fields: councilPageFields(),
+    },
     {
       slug: 'posts',
       labels: { singular: 'News story', plural: 'News stories' },
-      admin: { useAsTitle: 'title', group: 'Website content', defaultColumns: ['title', 'displayOrder', 'publishedAt', 'updatedAt'], description: 'Stories displayed on the News page and homepage.' },
+      admin: { useAsTitle: 'title', group: 'Explore', defaultColumns: ['title', 'displayOrder', 'publishedAt', 'updatedAt'], description: 'Stories displayed on the News page and homepage.' },
       access: editorialAccess,
       versions: { drafts: true, maxPerDoc: 50 },
       fields: [
@@ -272,7 +337,7 @@ export default buildConfig({
     {
       slug: 'offers',
       labels: { singular: 'Royalty Plus offer', plural: 'Royalty Plus offers' },
-      admin: { useAsTitle: 'title', group: 'Website content', defaultColumns: ['title', 'partner', 'orderRank'], description: 'Member offers displayed in the Royalty Plus section.' },
+      admin: { useAsTitle: 'title', group: 'Explore', defaultColumns: ['title', 'partner', 'orderRank'], description: 'Member offers displayed in the Royalty Plus section.' },
       access: editorialAccess,
       versions: { drafts: true, maxPerDoc: 50 },
       fields: [
@@ -287,20 +352,47 @@ export default buildConfig({
       ],
     },
     {
-      slug: 'galleryItems',
-      admin: { useAsTitle: 'title', group: 'Website content', defaultColumns: ['title', 'category', 'orderRank'] },
+      slug: 'galleryFolders',
+      labels: { singular: 'Gallery folder', plural: 'Gallery folders' },
+      admin: { useAsTitle: 'title', group: 'Explore', defaultColumns: ['title', 'slug', 'orderRank', 'updatedAt'], description: 'Create a folder, then add the images that should appear inside it.' },
       access: editorialAccess,
       fields: [
         { name: 'title', type: 'text', required: true },
-        { name: 'category', type: 'select', options: ['RCU', 'ORGACO', 'Projects'] },
-        { name: 'image', type: 'text', label: 'Image URL', required: true, validate: requiredHttpsUrlValidation, admin: { description: 'Paste a full HTTPS image URL.' } },
-        { name: 'orderRank', type: 'number', label: 'Display order', defaultValue: 0 },
+        { name: 'slug', type: 'text', required: true, unique: true, admin: { description: 'Used in the public gallery URL, for example founders-day-2026.' } },
+        { name: 'description', type: 'textarea', label: 'Folder description' },
+        {
+          name: 'images',
+          type: 'array',
+          required: true,
+          minRows: 1,
+          labels: { singular: 'Image', plural: 'Images' },
+          admin: { description: 'Upload or select each image, then drag rows to set the display order.' },
+          fields: [
+            { name: 'image', type: 'upload', relationTo: 'media', required: true },
+            { name: 'alt', type: 'text', label: 'Image description', admin: { description: 'Describe the image for visitors using screen readers.' } },
+          ],
+        },
+        { name: 'orderRank', type: 'number', label: 'Display order', defaultValue: 0, admin: { description: 'Lower numbers appear first in the Gallery.' } },
+      ],
+    },
+    {
+      slug: 'media',
+      labels: { singular: 'Gallery upload', plural: 'Gallery uploads' },
+      admin: { useAsTitle: 'alt', group: false, defaultColumns: ['alt', 'filename', 'updatedAt'], description: 'Managed through Gallery folders.' },
+      access: editorialAccess,
+      upload: {
+        staticDir: path.resolve(dirname, 'media'),
+        mimeTypes: ['image/*'],
+        displayPreview: true,
+      },
+      fields: [
+        { name: 'alt', type: 'text', label: 'Image description', required: true, admin: { description: 'Describe the image for visitors using screen readers.' } },
       ],
     },
     {
       slug: 'emagazines',
       labels: { singular: 'SERVE eMagazine', plural: 'SERVE eMagazines' },
-      admin: { useAsTitle: 'title', group: 'Website content', defaultColumns: ['title', 'issueDate', 'updatedAt'], description: 'Magazine editions for the homepage feature and SERVE archive.' },
+      admin: { useAsTitle: 'title', group: 'Explore', defaultColumns: ['title', 'issueDate', 'updatedAt'], description: 'Magazine editions for the homepage feature and SERVE archive.' },
       access: editorialAccess,
       fields: [
         { name: 'title', type: 'text', label: 'Edition title', required: true, admin: { description: 'For example, “SERVE June 2026 Edition”.' } },
@@ -313,7 +405,7 @@ export default buildConfig({
     {
       slug: 'events',
       labels: { singular: 'Event', plural: 'Events' },
-      admin: { useAsTitle: 'title', group: 'Website content', defaultColumns: ['title', 'startDate', 'endDate', 'updatedAt'], description: 'Events are automatically separated into upcoming and past on the public Events page.' },
+      admin: { useAsTitle: 'title', group: 'Explore', defaultColumns: ['title', 'startDate', 'endDate', 'updatedAt'], description: 'Events are automatically separated into upcoming and past on the public Events page.' },
       access: editorialAccess,
       versions: { drafts: true, maxPerDoc: 50 },
       fields: [
@@ -333,7 +425,7 @@ export default buildConfig({
     {
       slug: 'pages',
       labels: { singular: 'Content page', plural: 'Content pages' },
-      admin: { useAsTitle: 'title', group: 'Website content', defaultColumns: ['title', 'slug', '_status', 'updatedAt'] },
+      admin: { useAsTitle: 'title', group: 'About', defaultColumns: ['title', 'slug', '_status', 'updatedAt'] },
       access: editorialAccess,
       versions: { drafts: true, maxPerDoc: 50 },
       fields: [
@@ -401,7 +493,7 @@ export default buildConfig({
     {
       slug: 'organisations',
       labels: { singular: 'Organisation or facility', plural: 'Organisations and facilities' },
-      admin: { useAsTitle: 'name', group: 'Community', defaultColumns: ['name', 'category', 'orderRank'] },
+      admin: { useAsTitle: 'name', group: 'Organisations', defaultColumns: ['name', 'category', 'orderRank'] },
       access: editorialAccess,
       fields: [
         { name: 'name', type: 'text', required: true },
@@ -416,7 +508,7 @@ export default buildConfig({
     {
       slug: 'sponsors',
       labels: { singular: 'Sponsor or partner', plural: 'Sponsors and partners' },
-      admin: { useAsTitle: 'name', group: 'Website content', defaultColumns: ['name', 'active', 'orderRank'] },
+      admin: { useAsTitle: 'name', group: 'Home', defaultColumns: ['name', 'active', 'orderRank'] },
       access: editorialAccess,
       fields: [
         { name: 'name', type: 'text', required: true },
@@ -429,7 +521,7 @@ export default buildConfig({
     {
       slug: 'videos',
       labels: { singular: 'Video', plural: 'Video gallery' },
-      admin: { useAsTitle: 'title', group: 'Website content', defaultColumns: ['title', 'publishedAt', 'orderRank'] },
+      admin: { useAsTitle: 'title', group: 'Explore', defaultColumns: ['title', 'publishedAt', 'orderRank'] },
       access: editorialAccess,
       fields: [
         { name: 'title', type: 'text', required: true },
@@ -443,7 +535,7 @@ export default buildConfig({
     {
       slug: 'contributions',
       labels: { singular: 'Contribution information', plural: 'Contribution information' },
-      admin: { useAsTitle: 'title', group: 'Website content' },
+      admin: { useAsTitle: 'title', group: 'Community' },
       access: editorialAccess,
       fields: [
         { name: 'title', type: 'text', required: true },
@@ -456,7 +548,7 @@ export default buildConfig({
     {
       slug: 'contactDetails',
       labels: { singular: 'Contact details', plural: 'Contact details' },
-      admin: { group: 'Website content' },
+      admin: { group: 'Contact' },
       access: editorialAccess,
       fields: [
         { name: 'address', type: 'textarea' },
@@ -526,7 +618,7 @@ export default buildConfig({
     {
       slug: 'schoolDevelopmentSociety',
       labels: { singular: 'School Development Society page', plural: 'School Development Society page' },
-      admin: { group: 'Website content', description: 'Edit the committee and member content shown on the School Development Society page.' },
+      admin: { group: 'About', description: 'Edit the committee and member content shown on the School Development Society page.' },
       access: editorialAccess,
       fields: [
         {

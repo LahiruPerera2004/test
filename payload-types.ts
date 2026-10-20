@@ -68,10 +68,14 @@ export interface Config {
   blocks: {};
   collections: {
     users: User;
-    homepage: Homepage;
+    officeBearers: OfficeBearer;
+    ageGroupAndAppointedMembers: AgeGroupAndAppointedMember;
+    statutoryCommittees: StatutoryCommittee;
+    advisoryManagementCommittees: AdvisoryManagementCommittee;
     posts: Post;
     offers: Offer;
-    galleryItems: GalleryItem;
+    galleryFolders: GalleryFolder;
+    media: Media;
     emagazines: Emagazine;
     events: Event;
     pages: Page;
@@ -94,10 +98,14 @@ export interface Config {
   collectionsJoins: {};
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
-    homepage: HomepageSelect<false> | HomepageSelect<true>;
+    officeBearers: OfficeBearersSelect<false> | OfficeBearersSelect<true>;
+    ageGroupAndAppointedMembers: AgeGroupAndAppointedMembersSelect<false> | AgeGroupAndAppointedMembersSelect<true>;
+    statutoryCommittees: StatutoryCommitteesSelect<false> | StatutoryCommitteesSelect<true>;
+    advisoryManagementCommittees: AdvisoryManagementCommitteesSelect<false> | AdvisoryManagementCommitteesSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
     offers: OffersSelect<false> | OffersSelect<true>;
-    galleryItems: GalleryItemsSelect<false> | GalleryItemsSelect<true>;
+    galleryFolders: GalleryFoldersSelect<false> | GalleryFoldersSelect<true>;
+    media: MediaSelect<false> | MediaSelect<true>;
     emagazines: EmagazinesSelect<false> | EmagazinesSelect<true>;
     events: EventsSelect<false> | EventsSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
@@ -121,8 +129,12 @@ export interface Config {
     defaultIDType: string;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    homepage: Homepage;
+  };
+  globalsSelect: {
+    homepage: HomepageSelect<false> | HomepageSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
@@ -243,42 +255,128 @@ export interface Batch {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Edit the content shown in the main homepage hero.
+ * Edit the Office Bearers page.
  *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "homepage".
+ * via the `definition` "officeBearers".
  */
-export interface Homepage {
+export interface OfficeBearer {
   id: string;
-  /**
-   * Short text above the main heading.
-   */
-  heroLabel?: string | null;
-  heroTitle: string;
-  heroText?: string | null;
-  /**
-   * Choose the media that appears behind the homepage hero content.
-   */
-  heroMediaType: 'image' | 'slideshow' | 'video';
-  /**
-   * Enter an HTTPS URL or a site path such as /images/hero.jpg. Used for the static image choice and as the video fallback poster.
-   */
-  heroImage?: string | null;
-  /**
-   * Add at least two HTTPS image URLs or site paths such as /images/hero-1.jpg. They crossfade automatically on the homepage.
-   */
-  heroImages?:
+  paragraphs?:
     | {
-        image: string;
+        text: string;
         id?: string | null;
       }[]
     | null;
-  /**
-   * Enter an HTTPS MP4 URL or a site path such as /videos/hero.mp4. Desktop playback is disabled when reduced motion is preferred.
-   */
-  heroVideo?: string | null;
+  sections?:
+    | {
+        heading: string;
+        description?: string | null;
+        entries?:
+          | {
+              text: string;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt: string;
   createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Edit the Age Group & Appointed Members page.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ageGroupAndAppointedMembers".
+ */
+export interface AgeGroupAndAppointedMember {
+  id: string;
+  paragraphs?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  sections?:
+    | {
+        heading: string;
+        description?: string | null;
+        entries?:
+          | {
+              text: string;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Edit the Statutory Committees page.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "statutoryCommittees".
+ */
+export interface StatutoryCommittee {
+  id: string;
+  paragraphs?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  sections?:
+    | {
+        heading: string;
+        description?: string | null;
+        entries?:
+          | {
+              text: string;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Edit the Advisory & Management Committees page.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "advisoryManagementCommittees".
+ */
+export interface AdvisoryManagementCommittee {
+  id: string;
+  paragraphs?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  sections?:
+    | {
+        heading: string;
+        description?: string | null;
+        entries?:
+          | {
+              text: string;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * Stories displayed on the News page and homepage.
@@ -341,20 +439,60 @@ export interface Offer {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Create a folder, then add the images that should appear inside it.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "galleryItems".
+ * via the `definition` "galleryFolders".
  */
-export interface GalleryItem {
+export interface GalleryFolder {
   id: string;
   title: string;
-  category?: ('RCU' | 'ORGACO' | 'Projects') | null;
   /**
-   * Paste a full HTTPS image URL.
+   * Used in the public gallery URL, for example founders-day-2026.
    */
-  image: string;
+  slug: string;
+  description?: string | null;
+  /**
+   * Upload or select each image, then drag rows to set the display order.
+   */
+  images: {
+    image: string | Media;
+    /**
+     * Describe the image for visitors using screen readers.
+     */
+    alt?: string | null;
+    id?: string | null;
+  }[];
+  /**
+   * Lower numbers appear first in the Gallery.
+   */
   orderRank?: number | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * Managed through Gallery folders.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media".
+ */
+export interface Media {
+  id: string;
+  /**
+   * Describe the image for visitors using screen readers.
+   */
+  alt: string;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
 }
 /**
  * Magazine editions for the homepage feature and SERVE archive.
@@ -656,8 +794,20 @@ export interface PayloadLockedDocument {
         value: string | User;
       } | null)
     | ({
-        relationTo: 'homepage';
-        value: string | Homepage;
+        relationTo: 'officeBearers';
+        value: string | OfficeBearer;
+      } | null)
+    | ({
+        relationTo: 'ageGroupAndAppointedMembers';
+        value: string | AgeGroupAndAppointedMember;
+      } | null)
+    | ({
+        relationTo: 'statutoryCommittees';
+        value: string | StatutoryCommittee;
+      } | null)
+    | ({
+        relationTo: 'advisoryManagementCommittees';
+        value: string | AdvisoryManagementCommittee;
       } | null)
     | ({
         relationTo: 'posts';
@@ -668,8 +818,12 @@ export interface PayloadLockedDocument {
         value: string | Offer;
       } | null)
     | ({
-        relationTo: 'galleryItems';
-        value: string | GalleryItem;
+        relationTo: 'galleryFolders';
+        value: string | GalleryFolder;
+      } | null)
+    | ({
+        relationTo: 'media';
+        value: string | Media;
       } | null)
     | ({
         relationTo: 'emagazines';
@@ -798,23 +952,115 @@ export interface UsersSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "homepage_select".
+ * via the `definition` "officeBearers_select".
  */
-export interface HomepageSelect<T extends boolean = true> {
-  heroLabel?: T;
-  heroTitle?: T;
-  heroText?: T;
-  heroMediaType?: T;
-  heroImage?: T;
-  heroImages?:
+export interface OfficeBearersSelect<T extends boolean = true> {
+  paragraphs?:
     | T
     | {
-        image?: T;
+        text?: T;
         id?: T;
       };
-  heroVideo?: T;
+  sections?:
+    | T
+    | {
+        heading?: T;
+        description?: T;
+        entries?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ageGroupAndAppointedMembers_select".
+ */
+export interface AgeGroupAndAppointedMembersSelect<T extends boolean = true> {
+  paragraphs?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  sections?:
+    | T
+    | {
+        heading?: T;
+        description?: T;
+        entries?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "statutoryCommittees_select".
+ */
+export interface StatutoryCommitteesSelect<T extends boolean = true> {
+  paragraphs?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  sections?:
+    | T
+    | {
+        heading?: T;
+        description?: T;
+        entries?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "advisoryManagementCommittees_select".
+ */
+export interface AdvisoryManagementCommitteesSelect<T extends boolean = true> {
+  paragraphs?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  sections?:
+    | T
+    | {
+        heading?: T;
+        description?: T;
+        entries?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -854,15 +1100,40 @@ export interface OffersSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "galleryItems_select".
+ * via the `definition` "galleryFolders_select".
  */
-export interface GalleryItemsSelect<T extends boolean = true> {
+export interface GalleryFoldersSelect<T extends boolean = true> {
   title?: T;
-  category?: T;
-  image?: T;
+  slug?: T;
+  description?: T;
+  images?:
+    | T
+    | {
+        image?: T;
+        alt?: T;
+        id?: T;
+      };
   orderRank?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media_select".
+ */
+export interface MediaSelect<T extends boolean = true> {
+  alt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1165,6 +1436,65 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * Edit the content shown in the main homepage hero.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "homepage".
+ */
+export interface Homepage {
+  id: string;
+  /**
+   * Short text above the main heading.
+   */
+  heroLabel?: string | null;
+  heroTitle: string;
+  heroText?: string | null;
+  /**
+   * Choose the media that appears behind the homepage hero content.
+   */
+  heroMediaType: 'image' | 'slideshow' | 'video';
+  /**
+   * Enter an HTTPS URL or a site path such as /images/hero.jpg. Used for the static image choice and as the video fallback poster.
+   */
+  heroImage?: string | null;
+  /**
+   * Add at least two HTTPS image URLs or site paths such as /images/hero-1.jpg. They crossfade automatically on the homepage.
+   */
+  heroImages?:
+    | {
+        image: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Enter an HTTPS MP4 URL or a site path such as /videos/hero.mp4. Desktop playback is disabled when reduced motion is preferred.
+   */
+  heroVideo?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "homepage_select".
+ */
+export interface HomepageSelect<T extends boolean = true> {
+  heroLabel?: T;
+  heroTitle?: T;
+  heroText?: T;
+  heroMediaType?: T;
+  heroImage?: T;
+  heroImages?:
+    | T
+    | {
+        image?: T;
+        id?: T;
+      };
+  heroVideo?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

@@ -9,8 +9,8 @@ export default function OrganisationsOverviewPage() {
     <main>
 <section className="page-hero py-24 text-white md:py-32">
 <div className="max-w-7xl mx-auto px-5">
+<p className="section-label text-[#e5c24a]">Royal College Union</p>
 <h1 className="text-5xl md:text-6xl mt-3">Organisations</h1>
-<p className="max-w-xl text-slate-200 text-lg mt-5">Groups, associations, clubs and facilities serving the Royal College community.</p>
 </div>
 </section>
 <section className="bg-[#f5f7fa] py-20">

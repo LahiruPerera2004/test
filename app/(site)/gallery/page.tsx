@@ -1,14 +1,59 @@
-import { getGalleryItems } from '../../../lib/content';
+import Link from "next/link";
+import { getGalleryFolders } from "../../../lib/content";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 export default async function GalleryContent() {
-  const items = await getGalleryItems();
+  const folders = await getGalleryFolders();
 
   return (
     <main>
-      <section className="page-hero py-24 text-white md:py-32"><div className="mx-auto max-w-7xl px-5"><h1 className="mt-3 text-5xl md:text-6xl">Image Gallery</h1><p className="mt-5 max-w-2xl text-lg leading-8 text-slate-200">Photographs from the Royal College Union, ORGACO and approved community projects.</p></div></section>
-      <section className="py-16"><div className="mx-auto max-w-7xl px-5">{items.length ? <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">{items.map((item) => <figure key={item._id} className="overflow-hidden rounded-[var(--radius-card)] bg-slate-100">{item.image && <img src={item.image} alt={item.title} className="aspect-square w-full object-cover" />}<figcaption className="p-4"><p className="section-label">{item.category || 'RCU'}</p><h2 className="mt-1 text-lg text-[#062e67]">{item.title}</h2></figcaption></figure>)}</div> : <p className="text-slate-600">The image gallery will be published when approved images are supplied by RCU.</p>}</div></section>
+      <section className="page-hero py-24 text-white md:py-32">
+        <div className="mx-auto max-w-7xl px-5">
+          <p className="section-label text-[#e5c24a]">Explore</p>
+          <h1 className="mt-3 text-5xl md:text-6xl">Gallery</h1>
+        </div>
+      </section>
+      <section className="py-16">
+        <div className="mx-auto max-w-7xl px-5">
+          {folders.length ? (
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {folders.map((folder) => (
+                <Link
+                  key={folder._id}
+                  href={`/gallery/${folder.slug}`}
+                  className="group overflow-hidden rounded-[var(--radius-card)] border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:border-[#e5b634] hover:shadow-xl focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-[#b58b18]"
+                >
+                  {folder.coverImage ? (
+                    <img
+                      src={folder.coverImage}
+                      alt=""
+                      className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-105"
+                    />
+                  ) : (
+                    <div className="flex aspect-[4/3] items-end bg-gradient-to-br from-[#062e67] via-[#0a5a98] to-[#75c9f3] p-6 text-white">
+                      <span className="section-label text-[#efd77f]">Gallery folder</span>
+                    </div>
+                  )}
+                  <div className="p-5">
+                    <p className="section-label">Gallery folder</p>
+                    <h2 className="mt-2 text-2xl text-[#062e67]">{folder.title}</h2>
+                    {folder.description && <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-600">{folder.description}</p>}
+                    <p className="mt-4 text-sm font-bold text-[#b58b18]">{folder.images.length} {folder.images.length === 1 ? "image" : "images"}</p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          ) : null}
+
+          {!folders.length ? (
+            <p className="text-slate-600">
+              The image gallery will be published when approved images are
+              supplied by RCU.
+            </p>
+          ) : null}
+        </div>
+      </section>
     </main>
   );
 }

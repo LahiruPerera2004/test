@@ -16,8 +16,8 @@ export function BatchDirectory({ batches }: { batches: CmsBatch[] }) {
     <main>
       <section className="page-hero py-24 text-white md:py-32">
         <div className="mx-auto max-w-7xl px-5">
+          <p className="section-label text-[#e5c24a]">Community</p>
           <h1 className="mt-3 text-5xl md:text-6xl">Batch Directory</h1>
-          <p className="mt-5 max-w-2xl text-lg leading-8 text-slate-200">Find Royalists by year and discover the people and projects that keep each batch connected.</p>
         </div>
       </section>
       <section className="py-16 md:py-20">

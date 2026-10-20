@@ -39,10 +39,10 @@ export function EventsScreen({ events }: { events: CmsEvent[] }) {
   }, [query, view]);
 
   return <main>
-    <section className="events-hero py-24 text-white md:py-32">
+    <section className="page-hero py-24 text-white md:py-32">
       <div className="mx-auto max-w-7xl px-5">
+        <p className="section-label text-[#e5c24a]">Explore</p>
         <h1 className="mt-3 text-5xl md:text-6xl">Events</h1>
-        <p className="mt-5 max-w-2xl text-lg leading-8 text-slate-200">Discover the occasions, traditions and community gatherings that bring the Royal College family together.</p>
       </div>
     </section>
 

@@ -12,8 +12,8 @@ export default async function NewsContent() {
     <main>
       <section className="page-hero py-24 text-white md:py-32">
         <div className="max-w-7xl mx-auto px-5">
+          <p className="section-label text-[#e5c24a]">Explore</p>
           <h1 className="text-5xl md:text-6xl mt-3">RCU News</h1>
-          <p className="max-w-xl text-slate-200 mt-4">Stay updated with the latest stories and announcements from the Royal College community.</p>
         </div>
       </section>
       <section className="py-20">

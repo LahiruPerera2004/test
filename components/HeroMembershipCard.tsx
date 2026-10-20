@@ -29,7 +29,6 @@ export default function HeroMembershipCard() {
       onPointerMove={handlePointerMove}
       onPointerLeave={resetTilt}
     >
-      <p className="hero-membership-eyebrow">Membership</p>
       <h2>Join the RCU</h2>
       <p className="hero-membership-intro">Stay connected to a lifelong Royalist community and the causes that shape Royal College.</p>
       <ul className="hero-membership-benefits">

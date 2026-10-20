@@ -4,7 +4,6 @@ export default function StructurePage() {
   return <AboutInformationPage
     eyebrow="Royal College Union"
     title="Structure"
-    intro="A modern alumni association, built to support Royal College with clear stewardship and sustained service."
     paragraphs={[
       'The RCU is headed by the Principal of Royal College, who serves as its ex officio President. The Secretary leads the Union’s day-to-day administration, supported by the elected office bearers and Council.',
       'The Council comprises 288 members. The Union also has Emeritus Vice Presidents, Vice Presidents appointed with the concurrence of the Council, and ten Trustees selected for their distinction and experience in finance and public or private-sector service.',

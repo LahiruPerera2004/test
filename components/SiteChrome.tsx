@@ -13,13 +13,13 @@ const communityLinks = [
 ] as const;
 
 const exploreLinks = [
-  ['News', '/news'], ['Events', '/events'], ['Media', '/media'], ['Publications', '/publications'], ['Gallery', '/gallery'], ['Offers', '/services'],
+  ['News', '/news'], ['Events', '/events'], ['Publications', '/publications'], ['Gallery', '/gallery'], ['Offers', '/services'],
 ] as const;
 
 const footerSections = [
   { label: 'About', links: [['Home', '/'], ['History', '/about/history']] },
   { label: 'Community', links: [['Batches', '/batches'], ['Projects', '/projects'], ['Contributions', '/contact']] },
-  { label: 'Explore', links: [['News', '/news'], ['Events', '/events'], ['Media & Publications', '/media'], ['Royalty Plus Offers', '/services']] },
+  { label: 'Explore', links: [['News', '/news'], ['Events', '/events'], ['Publications', '/publications'], ['Gallery', '/gallery'], ['Royalty Plus Offers', '/services']] },
   { label: 'Connect', links: [['Contact', '/contact']] },
 ] as const;
 const memberPortalURL = process.env.NEXT_PUBLIC_MEMBER_PORTAL_URL;
@@ -126,12 +126,12 @@ export function SiteHeader() {
 
   return (
     <header className="site-header site-header--scrolled">
-      <div className="site-header-inner max-w-7xl mx-auto px-5 h-20 flex items-center justify-between gap-4">
+      <div className="site-header-inner max-w-7xl mx-auto px-5 h-16 flex items-center justify-between gap-4">
         <Link href="/" className="site-brand" aria-label="Royal College Union home"><img className="brand-mark brand-mark--header" src="https://i0.wp.com/rcu.lk/wp-content/uploads/2023/03/Royal-College-Union-final.png?w=350&ssl=1" alt="" width={350} height={350} /></Link>
         <nav ref={desktopNavRef} className="hidden lg:flex items-center gap-7" aria-label="Primary navigation">
           <Link href="/" onClick={closeMenus} className={navClass('/')}>Home</Link>
           <div className="about-menu-wrap">
-            <span className="flex items-center gap-1">
+            <span className="flex min-h-11 items-center gap-1">
               <Link href="/about" onClick={closeMenus} className={`nav-link ${aboutActive ? 'is-active' : ''}`}>About</Link>
               <button type="button" className={`about-menu-toggle ${aboutOpen ? 'is-open' : ''}`} aria-expanded={aboutOpen} aria-controls="about-navigation" onClick={() => { setAboutOpen((open) => !open); setCommunityOpen(false); setExploreOpen(false); setOrganisationsOpen(false); }} aria-label={aboutOpen ? 'Hide About navigation' : 'Show About navigation'}>
                 <ChevronDown className="about-menu-chevron" aria-hidden="true" />
@@ -158,7 +158,7 @@ export function SiteHeader() {
             </div>
           </div>
           <div className="organisation-menu-wrap">
-            <span className="flex items-center gap-1">
+            <span className="flex min-h-11 items-center gap-1">
               <Link href="/organisations" onClick={closeMenus} className={`nav-link ${organisationsActive ? 'is-active' : ''}`}>Organisations</Link>
               <button type="button" className={`about-menu-toggle ${organisationsOpen ? 'is-open' : ''}`} aria-expanded={organisationsOpen} aria-controls="organisations-navigation" onClick={() => { setOrganisationsOpen((open) => !open); setAboutOpen(false); setCommunityOpen(false); setExploreOpen(false); }} aria-label={organisationsOpen ? 'Hide Organisations navigation' : 'Show Organisations navigation'}>
                 <ChevronDown className="about-menu-chevron" aria-hidden="true" />

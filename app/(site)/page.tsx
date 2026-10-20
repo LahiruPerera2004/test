@@ -24,7 +24,7 @@ export default async function HomeContent() {
 <ParallaxHero image={heroImage} images={heroImages} mediaType={heroMediaType} video={heroVideo}>
 <div className="hero-layout text-white">
 <div className="max-w-2xl">
-<p className="mt-5 text-xs uppercase tracking-[.25em] text-[#efd77f] font-bold">{homepage?.heroLabel || 'Welcome To the official website of the'}</p>
+<p className="home-hero-label mt-5 text-sm text-[#efd77f] font-bold">{homepage?.heroLabel || 'Welcome To the official website of the'}</p>
 <h1 className="text-5xl md:text-7xl leading-[.98] mt-5">{homepage?.heroTitle || 'Royal College Union'}</h1>
 <p className="text-lg leading-relaxed mt-7 text-slate-200 max-w-xl">{homepage?.heroText || 'The Royal College Union (RCU) is the Official Alumni Association of the past pupils of Royal College and was established in 1891. The Union played its part in no small measure to make Royal College what it is today…'}</p>
 <div className="mt-9 flex flex-wrap gap-3">

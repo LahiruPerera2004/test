@@ -3,6 +3,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import type Lenis from 'lenis';
+import PageScrollEffects from './PageScrollEffects';
 import ScrollRibbonBackground from './ScrollRibbonBackground';
 
 type SmoothScrollProps = {
@@ -236,6 +237,7 @@ export default function SmoothScroll({ children }: SmoothScrollProps) {
     <div ref={stageRef} className="site-scroll-stage">
       <ScrollRibbonBackground className="scroll-ribbon--viewport" />
       {children}
+      <PageScrollEffects />
     </div>
   );
 }
