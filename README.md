@@ -1,7 +1,3 @@
-# Royal College Union
-
-A responsive Next.js and TypeScript front end for the Royal College Union (RCU), the Official Alumni Association of the past pupils of Royal College.
-
 ## Run locally
 
 This is now a Next.js project. Install dependencies and start the development
