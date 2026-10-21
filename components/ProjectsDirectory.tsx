@@ -106,7 +106,7 @@ export function ProjectsDirectory({
               {visibleProjects.map((project) => (
                 <Link
                   key={project._id}
-                  href={`/projects/${project.slug}`}
+                  href={`/projects/${encodeURIComponent(project.slug)}`}
                   className="overflow-hidden rounded-[var(--radius-card)] border border-slate-200 bg-white transition hover:-translate-y-1 hover:border-[#e5b634] hover:shadow-lg focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#b58b18]"
                 >
                   {project.image && (

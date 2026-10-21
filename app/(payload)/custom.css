@@ -1,1 +1,164 @@
 /* Payload admin styling is provided by @payloadcms/next/css. */
+
+.workflow-review-actions {
+  display: grid;
+  gap: 0.35rem;
+  margin-right: 0.75rem;
+  max-width: 34rem;
+}
+
+.workflow-review-actions label {
+  color: var(--theme-elevation-800);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.workflow-review-actions__controls {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.workflow-review-actions input {
+  background: var(--theme-input-bg);
+  border: 1px solid var(--theme-elevation-250);
+  border-radius: 4px;
+  color: var(--theme-text);
+  min-height: 2.5rem;
+  padding: 0.5rem 0.65rem;
+  width: min(20rem, 45vw);
+}
+
+.workflow-review-actions input:focus-visible,
+.workflow-notifications__toggle:focus-visible,
+.workflow-notifications__panel button:focus-visible {
+  outline: 2px solid var(--theme-success-500);
+  outline-offset: 2px;
+}
+
+.workflow-review-actions p {
+  color: var(--theme-error-500);
+  font-size: 0.75rem;
+  margin: 0;
+}
+
+.workflow-notifications {
+  margin-left: auto;
+  position: relative;
+}
+
+.workflow-notifications__toggle {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  color: var(--theme-elevation-800);
+  cursor: pointer;
+  display: inline-flex;
+  height: 2.75rem;
+  justify-content: center;
+  position: relative;
+  width: 2.75rem;
+}
+
+.workflow-notifications__toggle:hover {
+  background: var(--theme-elevation-100);
+}
+
+.workflow-notifications__count {
+  align-items: center;
+  background: var(--theme-error-500);
+  border: 2px solid var(--theme-bg);
+  border-radius: 999px;
+  color: white;
+  display: flex;
+  font-size: 0.65rem;
+  font-weight: 700;
+  height: 1.2rem;
+  justify-content: center;
+  min-width: 1.2rem;
+  padding: 0 0.2rem;
+  position: absolute;
+  right: 0.1rem;
+  top: 0.1rem;
+}
+
+.workflow-notifications__panel {
+  background: var(--theme-bg);
+  border: 1px solid var(--theme-elevation-200);
+  border-radius: 0.5rem;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.16);
+  color: var(--theme-text);
+  max-height: min(32rem, 70vh);
+  overflow: auto;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.4rem);
+  width: min(25rem, calc(100vw - 2rem));
+  z-index: 30;
+}
+
+.workflow-notifications__panel header {
+  align-items: baseline;
+  border-bottom: 1px solid var(--theme-elevation-150);
+  display: flex;
+  justify-content: space-between;
+  padding: 0.9rem 1rem;
+}
+
+.workflow-notifications__panel header span,
+.workflow-notifications__panel li span {
+  color: var(--theme-elevation-600);
+  font-size: 0.78rem;
+}
+
+.workflow-notifications__panel ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.workflow-notifications__panel li + li {
+  border-top: 1px solid var(--theme-elevation-100);
+}
+
+.workflow-notifications__panel li button {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.9rem 1rem;
+  text-align: left;
+  width: 100%;
+}
+
+.workflow-notifications__panel li button:hover {
+  background: var(--theme-elevation-50);
+}
+
+.workflow-notifications__panel > p {
+  align-items: center;
+  color: var(--theme-elevation-600);
+  display: flex;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 1rem;
+}
+
+@media (max-width: 700px) {
+  .workflow-review-actions {
+    margin: 0 0 0.75rem;
+    max-width: none;
+    width: 100%;
+  }
+
+  .workflow-review-actions__controls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .workflow-review-actions input {
+    width: 100%;
+  }
+}

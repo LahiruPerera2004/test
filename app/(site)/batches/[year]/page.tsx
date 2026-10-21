@@ -60,7 +60,7 @@ export default async function BatchPage({
                 {projects.map((project) => (
                   <Link
                     key={project._id}
-                    href={`/projects/${project.slug}`}
+                    href={`/projects/${encodeURIComponent(project.slug)}`}
                     className="rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-[#e5b634] hover:shadow-lg"
                   >
                     <p className="section-label">{project.category}</p>

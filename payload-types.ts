@@ -89,6 +89,7 @@ export interface Config {
     siteSettings: SiteSetting;
     auditLogs: AuditLog;
     enquiries: Enquiry;
+    notifications: Notification;
     schoolDevelopmentSociety: SchoolDevelopmentSociety;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -119,6 +120,7 @@ export interface Config {
     siteSettings: SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     auditLogs: AuditLogsSelect<false> | AuditLogsSelect<true>;
     enquiries: EnquiriesSelect<false> | EnquiriesSelect<true>;
+    notifications: NotificationsSelect<false> | NotificationsSelect<true>;
     schoolDevelopmentSociety: SchoolDevelopmentSocietySelect<false> | SchoolDevelopmentSocietySelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -246,10 +248,14 @@ export interface Batch {
       }[]
     | null;
   /**
-   * Batch Editors submit as Pending review. Only Super Admins may set Published.
+   * Use the editorial actions above to save, submit, review, or publish this content.
    */
-  reviewStatus: 'draft' | 'pending_review' | 'published' | 'changes_requested';
+  reviewStatus: 'draft' | 'pending_review' | 'approved' | 'published' | 'changes_requested';
+  /**
+   * Shown when changes are requested.
+   */
   reviewNote?: string | null;
+  workflowOwner?: (string | null) | User;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -281,6 +287,15 @@ export interface OfficeBearer {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Use the editorial actions above to save, submit, review, or publish this content.
+   */
+  reviewStatus: 'draft' | 'pending_review' | 'approved' | 'published' | 'changes_requested';
+  /**
+   * Shown when changes are requested.
+   */
+  reviewNote?: string | null;
+  workflowOwner?: (string | null) | User;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -312,6 +327,15 @@ export interface AgeGroupAndAppointedMember {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Use the editorial actions above to save, submit, review, or publish this content.
+   */
+  reviewStatus: 'draft' | 'pending_review' | 'approved' | 'published' | 'changes_requested';
+  /**
+   * Shown when changes are requested.
+   */
+  reviewNote?: string | null;
+  workflowOwner?: (string | null) | User;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -343,6 +367,15 @@ export interface StatutoryCommittee {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Use the editorial actions above to save, submit, review, or publish this content.
+   */
+  reviewStatus: 'draft' | 'pending_review' | 'approved' | 'published' | 'changes_requested';
+  /**
+   * Shown when changes are requested.
+   */
+  reviewNote?: string | null;
+  workflowOwner?: (string | null) | User;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -374,6 +407,15 @@ export interface AdvisoryManagementCommittee {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Use the editorial actions above to save, submit, review, or publish this content.
+   */
+  reviewStatus: 'draft' | 'pending_review' | 'approved' | 'published' | 'changes_requested';
+  /**
+   * Shown when changes are requested.
+   */
+  reviewNote?: string | null;
+  workflowOwner?: (string | null) | User;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -408,6 +450,15 @@ export interface Post {
    * Paste a full HTTPS image URL.
    */
   image?: string | null;
+  /**
+   * Use the editorial actions above to save, submit, review, or publish this content.
+   */
+  reviewStatus: 'draft' | 'pending_review' | 'approved' | 'published' | 'changes_requested';
+  /**
+   * Shown when changes are requested.
+   */
+  reviewNote?: string | null;
+  workflowOwner?: (string | null) | User;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -434,6 +485,15 @@ export interface Offer {
    * Lower numbers appear first.
    */
   orderRank?: number | null;
+  /**
+   * Use the editorial actions above to save, submit, review, or publish this content.
+   */
+  reviewStatus: 'draft' | 'pending_review' | 'approved' | 'published' | 'changes_requested';
+  /**
+   * Shown when changes are requested.
+   */
+  reviewNote?: string | null;
+  workflowOwner?: (string | null) | User;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -467,8 +527,18 @@ export interface GalleryFolder {
    * Lower numbers appear first in the Gallery.
    */
   orderRank?: number | null;
+  /**
+   * Use the editorial actions above to save, submit, review, or publish this content.
+   */
+  reviewStatus: 'draft' | 'pending_review' | 'approved' | 'published' | 'changes_requested';
+  /**
+   * Shown when changes are requested.
+   */
+  reviewNote?: string | null;
+  workflowOwner?: (string | null) | User;
   updatedAt: string;
   createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * Managed through Gallery folders.
@@ -522,8 +592,18 @@ export interface Emagazine {
    * Paste the PDF or FlipHTML5 HTTPS URL.
    */
   readingUrl: string;
+  /**
+   * Use the editorial actions above to save, submit, review, or publish this content.
+   */
+  reviewStatus: 'draft' | 'pending_review' | 'approved' | 'published' | 'changes_requested';
+  /**
+   * Shown when changes are requested.
+   */
+  reviewNote?: string | null;
+  workflowOwner?: (string | null) | User;
   updatedAt: string;
   createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * Events are automatically separated into upcoming and past on the public Events page.
@@ -556,6 +636,15 @@ export interface Event {
    * Optional HTTPS URL for registration or event details.
    */
   eventUrl?: string | null;
+  /**
+   * Use the editorial actions above to save, submit, review, or publish this content.
+   */
+  reviewStatus: 'draft' | 'pending_review' | 'approved' | 'published' | 'changes_requested';
+  /**
+   * Shown when changes are requested.
+   */
+  reviewNote?: string | null;
+  workflowOwner?: (string | null) | User;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -575,6 +664,15 @@ export interface Page {
   heroImage?: string | null;
   seoDescription?: string | null;
   noIndex?: boolean | null;
+  /**
+   * Use the editorial actions above to save, submit, review, or publish this content.
+   */
+  reviewStatus: 'draft' | 'pending_review' | 'approved' | 'published' | 'changes_requested';
+  /**
+   * Shown when changes are requested.
+   */
+  reviewNote?: string | null;
+  workflowOwner?: (string | null) | User;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -600,8 +698,15 @@ export interface Project {
         id?: string | null;
       }[]
     | null;
-  reviewStatus: 'draft' | 'pending_review' | 'published' | 'changes_requested';
+  /**
+   * Use the editorial actions above to save, submit, review, or publish this content.
+   */
+  reviewStatus: 'draft' | 'pending_review' | 'approved' | 'published' | 'changes_requested';
+  /**
+   * Shown when changes are requested.
+   */
   reviewNote?: string | null;
+  workflowOwner?: (string | null) | User;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -619,8 +724,18 @@ export interface Organisation {
   url?: string | null;
   image?: string | null;
   orderRank?: number | null;
+  /**
+   * Use the editorial actions above to save, submit, review, or publish this content.
+   */
+  reviewStatus: 'draft' | 'pending_review' | 'approved' | 'published' | 'changes_requested';
+  /**
+   * Shown when changes are requested.
+   */
+  reviewNote?: string | null;
+  workflowOwner?: (string | null) | User;
   updatedAt: string;
   createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -633,8 +748,18 @@ export interface Sponsor {
   url?: string | null;
   active?: boolean | null;
   orderRank?: number | null;
+  /**
+   * Use the editorial actions above to save, submit, review, or publish this content.
+   */
+  reviewStatus: 'draft' | 'pending_review' | 'approved' | 'published' | 'changes_requested';
+  /**
+   * Shown when changes are requested.
+   */
+  reviewNote?: string | null;
+  workflowOwner?: (string | null) | User;
   updatedAt: string;
   createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -648,8 +773,18 @@ export interface Video {
   description?: string | null;
   publishedAt?: string | null;
   orderRank?: number | null;
+  /**
+   * Use the editorial actions above to save, submit, review, or publish this content.
+   */
+  reviewStatus: 'draft' | 'pending_review' | 'approved' | 'published' | 'changes_requested';
+  /**
+   * Shown when changes are requested.
+   */
+  reviewNote?: string | null;
+  workflowOwner?: (string | null) | User;
   updatedAt: string;
   createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -665,8 +800,18 @@ export interface Contribution {
    * Reserved for the future P02 payment integration. Leave blank in P01.
    */
   futureDonationUrl?: string | null;
+  /**
+   * Use the editorial actions above to save, submit, review, or publish this content.
+   */
+  reviewStatus: 'draft' | 'pending_review' | 'approved' | 'published' | 'changes_requested';
+  /**
+   * Shown when changes are requested.
+   */
+  reviewNote?: string | null;
+  workflowOwner?: (string | null) | User;
   updatedAt: string;
   createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -691,8 +836,18 @@ export interface ContactDetail {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Use the editorial actions above to save, submit, review, or publish this content.
+   */
+  reviewStatus: 'draft' | 'pending_review' | 'approved' | 'published' | 'changes_requested';
+  /**
+   * Shown when changes are requested.
+   */
+  reviewNote?: string | null;
+  workflowOwner?: (string | null) | User;
   updatedAt: string;
   createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -736,6 +891,21 @@ export interface Enquiry {
   createdAt: string;
 }
 /**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "notifications".
+ */
+export interface Notification {
+  id: string;
+  recipient: string | User;
+  event: 'submitted' | 'approved' | 'changes_requested' | 'published';
+  title: string;
+  message: string;
+  href: string;
+  readAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Edit the committee and member content shown on the School Development Society page.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -762,8 +932,18 @@ export interface SchoolDevelopmentSociety {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Use the editorial actions above to save, submit, review, or publish this content.
+   */
+  reviewStatus: 'draft' | 'pending_review' | 'approved' | 'published' | 'changes_requested';
+  /**
+   * Shown when changes are requested.
+   */
+  reviewNote?: string | null;
+  workflowOwner?: (string | null) | User;
   updatedAt: string;
   createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -878,6 +1058,10 @@ export interface PayloadLockedDocument {
         value: string | Enquiry;
       } | null)
     | ({
+        relationTo: 'notifications';
+        value: string | Notification;
+      } | null)
+    | ({
         relationTo: 'schoolDevelopmentSociety';
         value: string | SchoolDevelopmentSociety;
       } | null);
@@ -974,6 +1158,9 @@ export interface OfficeBearersSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  reviewStatus?: T;
+  reviewNote?: T;
+  workflowOwner?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -1002,6 +1189,9 @@ export interface AgeGroupAndAppointedMembersSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  reviewStatus?: T;
+  reviewNote?: T;
+  workflowOwner?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -1030,6 +1220,9 @@ export interface StatutoryCommitteesSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  reviewStatus?: T;
+  reviewNote?: T;
+  workflowOwner?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -1058,6 +1251,9 @@ export interface AdvisoryManagementCommitteesSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  reviewStatus?: T;
+  reviewNote?: T;
+  workflowOwner?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -1077,6 +1273,9 @@ export interface PostsSelect<T extends boolean = true> {
   displayOrder?: T;
   publishedAt?: T;
   image?: T;
+  reviewStatus?: T;
+  reviewNote?: T;
+  workflowOwner?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -1094,6 +1293,9 @@ export interface OffersSelect<T extends boolean = true> {
   url?: T;
   expiresAt?: T;
   orderRank?: T;
+  reviewStatus?: T;
+  reviewNote?: T;
+  workflowOwner?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -1114,8 +1316,12 @@ export interface GalleryFoldersSelect<T extends boolean = true> {
         id?: T;
       };
   orderRank?: T;
+  reviewStatus?: T;
+  reviewNote?: T;
+  workflowOwner?: T;
   updatedAt?: T;
   createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1145,8 +1351,12 @@ export interface EmagazinesSelect<T extends boolean = true> {
   summary?: T;
   coverImage?: T;
   readingUrl?: T;
+  reviewStatus?: T;
+  reviewNote?: T;
+  workflowOwner?: T;
   updatedAt?: T;
   createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1164,6 +1374,9 @@ export interface EventsSelect<T extends boolean = true> {
   description?: T;
   image?: T;
   eventUrl?: T;
+  reviewStatus?: T;
+  reviewNote?: T;
+  workflowOwner?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -1179,6 +1392,9 @@ export interface PagesSelect<T extends boolean = true> {
   heroImage?: T;
   seoDescription?: T;
   noIndex?: T;
+  reviewStatus?: T;
+  reviewNote?: T;
+  workflowOwner?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -1222,6 +1438,7 @@ export interface BatchesSelect<T extends boolean = true> {
       };
   reviewStatus?: T;
   reviewNote?: T;
+  workflowOwner?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -1248,6 +1465,7 @@ export interface ProjectsSelect<T extends boolean = true> {
       };
   reviewStatus?: T;
   reviewNote?: T;
+  workflowOwner?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -1264,8 +1482,12 @@ export interface OrganisationsSelect<T extends boolean = true> {
   url?: T;
   image?: T;
   orderRank?: T;
+  reviewStatus?: T;
+  reviewNote?: T;
+  workflowOwner?: T;
   updatedAt?: T;
   createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1277,8 +1499,12 @@ export interface SponsorsSelect<T extends boolean = true> {
   url?: T;
   active?: T;
   orderRank?: T;
+  reviewStatus?: T;
+  reviewNote?: T;
+  workflowOwner?: T;
   updatedAt?: T;
   createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1291,8 +1517,12 @@ export interface VideosSelect<T extends boolean = true> {
   description?: T;
   publishedAt?: T;
   orderRank?: T;
+  reviewStatus?: T;
+  reviewNote?: T;
+  workflowOwner?: T;
   updatedAt?: T;
   createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1304,8 +1534,12 @@ export interface ContributionsSelect<T extends boolean = true> {
   contactEmail?: T;
   contactTelephone?: T;
   futureDonationUrl?: T;
+  reviewStatus?: T;
+  reviewNote?: T;
+  workflowOwner?: T;
   updatedAt?: T;
   createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1329,8 +1563,12 @@ export interface ContactDetailsSelect<T extends boolean = true> {
         name?: T;
         id?: T;
       };
+  reviewStatus?: T;
+  reviewNote?: T;
+  workflowOwner?: T;
   updatedAt?: T;
   createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1372,6 +1610,20 @@ export interface EnquiriesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "notifications_select".
+ */
+export interface NotificationsSelect<T extends boolean = true> {
+  recipient?: T;
+  event?: T;
+  title?: T;
+  message?: T;
+  href?: T;
+  readAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "schoolDevelopmentSociety_select".
  */
 export interface SchoolDevelopmentSocietySelect<T extends boolean = true> {
@@ -1394,8 +1646,12 @@ export interface SchoolDevelopmentSocietySelect<T extends boolean = true> {
             };
         id?: T;
       };
+  reviewStatus?: T;
+  reviewNote?: T;
+  workflowOwner?: T;
   updatedAt?: T;
   createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1472,6 +1728,16 @@ export interface Homepage {
    * Enter an HTTPS MP4 URL or a site path such as /videos/hero.mp4. Desktop playback is disabled when reduced motion is preferred.
    */
   heroVideo?: string | null;
+  /**
+   * Use the editorial actions above to save, submit, review, or publish this content.
+   */
+  reviewStatus: 'draft' | 'pending_review' | 'approved' | 'published' | 'changes_requested';
+  /**
+   * Shown when changes are requested.
+   */
+  reviewNote?: string | null;
+  workflowOwner?: (string | null) | User;
+  _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1492,6 +1758,10 @@ export interface HomepageSelect<T extends boolean = true> {
         id?: T;
       };
   heroVideo?: T;
+  reviewStatus?: T;
+  reviewNote?: T;
+  workflowOwner?: T;
+  _status?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

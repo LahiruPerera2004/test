@@ -15,6 +15,9 @@ npm run dev
 Open `http://localhost:3000`. Each route now follows the official App Router
 convention, for example `app/about/page.tsx` for `/about`.
 
+Before publishing a change, run `npm.cmd run typecheck` to verify the TypeScript
+codebase.
+
 On Windows PowerShell, use `npm.cmd` (for example, `npm.cmd run dev`) if your
 execution policy blocks the `npm.ps1` shim.
 
