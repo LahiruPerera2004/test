@@ -37,6 +37,7 @@ export function ProjectsDirectory({
         );
       }
     };
+
     selectCategoryFromHash();
     window.addEventListener("hashchange", selectCategoryFromHash);
     return () =>

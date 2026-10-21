@@ -886,7 +886,7 @@ export interface Enquiry {
   email: string;
   department?: string | null;
   message: string;
-  status?: ('new' | 'in_progress' | 'resolved') | null;
+  status: 'new' | 'in_progress' | 'resolved';
   updatedAt: string;
   createdAt: string;
 }

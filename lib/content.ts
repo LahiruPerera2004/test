@@ -1,5 +1,6 @@
 import "server-only";
 
+import { createHmac } from "node:crypto";
 import config from "../payload.config";
 import { getPayload } from "payload";
 
@@ -212,6 +213,24 @@ const councilPageCollections: Record<CouncilPageKey, CouncilPageCollection> = {
   "advisory-management-committees": "advisoryManagementCommittees",
 };
 
+const workflowCollections = new Set<ContentCollection>([
+  "posts",
+  "offers",
+  "galleryFolders",
+  "emagazines",
+  "events",
+  "schoolDevelopmentSociety",
+  "pages",
+  "batches",
+  "projects",
+  "videos",
+  "organisations",
+  "sponsors",
+  "contributions",
+  "contactDetails",
+  ...Object.values(councilPageCollections),
+]);
+
 function text(value: unknown): string | undefined {
   return typeof value === "string" ? value : undefined;
 }
@@ -225,7 +244,7 @@ function legacySlug(title: string, id: string): string {
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-+|-+$/g, "")
       .slice(0, 72) || "news";
-  const stableID = id.replace(/[^a-zA-Z0-9]/g, "").slice(-10) || "legacy";
+  const stableID = publicID(id).slice(0, 12) || "legacy";
   return `${readableTitle}-${stableID.toLocaleLowerCase()}`;
 }
 
@@ -240,22 +259,37 @@ function documentID(document: ContentDocument): string {
   return typeof value === "string" ? value : value?.toString?.() || "";
 }
 
-function relationID(value: unknown): string {
-  return typeof value === "string"
-    ? value
-    : value && typeof value === "object"
-      ? documentID(value as ContentDocument)
-      : "";
+function publicID(value: string): string {
+  const secret = process.env.PAYLOAD_SECRET;
+  if (!secret || !value) return "";
+  return createHmac("sha256", secret).update(value).digest("base64url").slice(0, 20);
+}
+
+function documentPublicID(document: ContentDocument, preferred?: string): string {
+  return preferred || publicID(documentID(document));
+}
+
+function relationPublicID(value: unknown): string {
+  if (!value || typeof value !== "object") return "";
+  const document = value as ContentDocument;
+  return text(document.slug) || String(number(document.year) || "");
 }
 
 function safePublicLink(value: unknown): string | undefined {
   const candidate = text(value);
   if (!candidate) return undefined;
+  if (
+    candidate.length > 2048 ||
+    /[\u0000-\u001f\u007f\\]/u.test(candidate)
+  )
+    return undefined;
   if (candidate.startsWith("/"))
     return candidate.startsWith("//") ? undefined : candidate;
   try {
     const url = new URL(candidate);
-    return url.protocol === "https:" ? url.toString() : undefined;
+    return url.protocol === "https:" && !url.username && !url.password
+      ? url.toString()
+      : undefined;
   } catch {
     return undefined;
   }
@@ -308,11 +342,19 @@ async function find(
 ): Promise<ContentDocument[]> {
   try {
     const payload = await getPayload({ config });
+    const suppliedWhere =
+      options.where && typeof options.where === "object"
+        ? (options.where as Record<string, unknown>)
+        : {};
+    const where = workflowCollections.has(collection)
+      ? publishedWhere(suppliedWhere)
+      : suppliedWhere;
     const result = await payload.find({
       collection: collection as never,
       overrideAccess: true,
       draft: false,
       ...options,
+      ...(Object.keys(where).length ? { where: where as never } : {}),
     });
     return result.docs as unknown as ContentDocument[];
   } catch {
@@ -326,11 +368,12 @@ async function findGlobal(
 ): Promise<ContentDocument | null> {
   try {
     const payload = await getPayload({ config });
-    return (await payload.findGlobal({
+    const document = (await payload.findGlobal({
       slug: global as never,
       overrideAccess: true,
       draft: false,
     })) as unknown as ContentDocument;
+    return document.reviewStatus === "published" ? document : null;
   } catch {
     console.error(`Unable to load ${global} from the CMS.`);
     return null;
@@ -339,7 +382,7 @@ async function findGlobal(
 
 function homepage(document: ContentDocument): Homepage {
   return {
-    _id: documentID(document),
+    _id: "homepage",
     heroLabel: text(document.heroLabel),
     heroTitle: text(document.heroTitle),
     heroText: text(document.heroText),
@@ -357,7 +400,7 @@ function post(document: ContentDocument): CmsPost | null {
     text(document.slug) || (title ? legacySlug(title, id) : undefined);
   return title && id && slug
     ? {
-        _id: id,
+        _id: slug,
         title,
         slug,
         excerpt: text(document.excerpt),
@@ -367,7 +410,7 @@ function post(document: ContentDocument): CmsPost | null {
         seoDescription: text(document.seoDescription),
         displayOrder: number(document.displayOrder),
         publishedAt: date(document.publishedAt),
-        image: text(document.image),
+        image: safePublicLink(document.image),
       }
     : null;
 }
@@ -376,12 +419,12 @@ function offer(document: ContentDocument): CmsOffer | null {
   const title = text(document.title);
   return title
     ? {
-        _id: documentID(document),
+        _id: documentPublicID(document),
         title,
         partner: text(document.partner),
         summary: text(document.summary),
         terms: text(document.terms),
-        image: text(document.image),
+        image: safePublicLink(document.image),
         url: safePublicLink(document.url),
         expiresAt: date(document.expiresAt),
         orderRank: number(document.orderRank),
@@ -392,11 +435,11 @@ function offer(document: ContentDocument): CmsOffer | null {
 function emagazine(document: ContentDocument): CmsEmagazine | null {
   const title = text(document.title);
   const issueDate = date(document.issueDate);
-  const coverImage = text(document.coverImage);
+  const coverImage = safePublicLink(document.coverImage);
   const readingUrl = safePublicLink(document.readingUrl);
   return title && issueDate && coverImage && readingUrl
     ? {
-        _id: documentID(document),
+        _id: documentPublicID(document, `${issueDate}:${title}`),
         title,
         issueDate,
         summary: text(document.summary),
@@ -414,7 +457,7 @@ function event(document: ContentDocument): CmsEvent | null {
   const description = text(document.description);
   return title && slug && startDate && location && description
     ? {
-        _id: documentID(document),
+        _id: slug,
         title,
         slug,
         startDate,
@@ -424,7 +467,7 @@ function event(document: ContentDocument): CmsEvent | null {
         location,
         organiser: text(document.organiser),
         description,
-        image: text(document.image),
+        image: safePublicLink(document.image),
         eventUrl: safePublicLink(document.eventUrl),
       }
     : null;
@@ -454,7 +497,7 @@ function galleryFolder(document: ContentDocument): CmsGalleryFolder | null {
     })
     .filter((image): image is { image: string; alt: string } => Boolean(image));
   return {
-    _id: id,
+    _id: slug,
     title,
     slug,
     description: text(document.description),
@@ -502,7 +545,7 @@ function batch(document: ContentDocument): CmsBatch | null {
       achievements.push({ title, ...(description ? { description } : {}) });
   });
   return {
-    _id: documentID(document),
+    _id: slug,
     year,
     displayName,
     slug,
@@ -518,7 +561,7 @@ function project(document: ContentDocument): CmsProject | null {
   const title = text(document.title);
   const slug = text(document.slug);
   const summary = text(document.summary);
-  const batchID = relationID(document.batch);
+  const batchID = relationPublicID(document.batch);
   const category = text(document.category);
   if (
     !title ||
@@ -534,7 +577,7 @@ function project(document: ContentDocument): CmsProject | null {
       Boolean(item.image && item.alt),
     );
   return {
-    _id: documentID(document),
+    _id: slug,
     batch: batchID,
     title,
     slug,
@@ -552,7 +595,7 @@ function video(document: ContentDocument): CmsVideo | null {
   const videoUrl = safePublicLink(document.videoUrl);
   return title && videoUrl
     ? {
-        _id: documentID(document),
+        _id: documentPublicID(document, title),
         title,
         videoUrl,
         thumbnail: safePublicLink(document.thumbnail),
@@ -570,7 +613,7 @@ function organisation(document: ContentDocument): CmsOrganisation | null {
   const url = safePublicLink(document.url);
   return name && slug && category && url
     ? {
-        _id: documentID(document),
+        _id: slug,
         name,
         slug,
         category,
@@ -588,7 +631,7 @@ function sponsor(document: ContentDocument): CmsSponsor | null {
   const url = safePublicLink(document.url);
   return name && logo && url
     ? {
-        _id: documentID(document),
+        _id: documentPublicID(document),
         name,
         logo,
         url,
@@ -604,7 +647,7 @@ function contribution(document: ContentDocument): CmsContribution | null {
   const contactTelephone = text(document.contactTelephone);
   return title && introduction && contactEmail && contactTelephone
     ? {
-        _id: documentID(document),
+        _id: "contributions",
         title,
         introduction,
         contactEmail,
@@ -636,7 +679,7 @@ function contactDetails(document: ContentDocument): CmsContactDetails | null {
     .map((department) => text(department.name))
     .filter((department): department is string => Boolean(department));
   return {
-    _id: documentID(document),
+    _id: "contact-details",
     address: text(document.address),
     contacts,
     enquiryDepartments,
@@ -649,7 +692,7 @@ function contentPage(document: ContentDocument): CmsContentPage | null {
   const body = text(document.body);
   return title && slug && body
     ? {
-        _id: documentID(document),
+        _id: slug,
         title,
         slug,
         body,
@@ -679,13 +722,20 @@ function decodedRouteSegment(value: string): string {
   }
 }
 
+function publicSlug(value: string): string | null {
+  const decoded = decodedRouteSegment(value).normalize("NFKC").toLowerCase();
+  return decoded.length <= 100 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(decoded)
+    ? decoded
+    : null;
+}
+
 function schoolDevelopmentSociety(
   document: ContentDocument,
 ): SchoolDevelopmentSociety | null {
   const id = documentID(document);
   return id
     ? {
-        _id: id,
+        _id: "school-development-society",
         paragraphs: textEntries(document.paragraphs),
         sections: informationSections(document.sections),
       }
@@ -697,7 +747,7 @@ function councilPage(document: ContentDocument): CmsCouncilPage | null {
   const paragraphs = textEntries(document.paragraphs);
   const sections = informationSections(document.sections);
   return id && (paragraphs.length > 0 || sections.length > 0)
-    ? { _id: id, paragraphs, sections }
+    ? { _id: documentPublicID(document), paragraphs, sections }
     : null;
 }
 
@@ -749,8 +799,10 @@ export async function getCouncilPage(
 }
 
 export async function getPost(slug: string): Promise<CmsPost | null> {
+  const validatedSlug = publicSlug(slug);
+  if (!validatedSlug) return null;
   const [document] = await find("posts", {
-    where: { slug: { equals: slug } },
+    where: { slug: { equals: validatedSlug } },
     limit: 1,
   });
   if (document) return post(document);
@@ -758,13 +810,15 @@ export async function getPost(slug: string): Promise<CmsPost | null> {
     (await find("posts", { limit: 100 }))
       .map(post)
       .filter((item): item is CmsPost => item !== null)
-      .find((item) => item.slug === slug) || null
+      .find((item) => item.slug === validatedSlug) || null
   );
 }
 
 export async function getEvent(slug: string): Promise<CmsEvent | null> {
+  const validatedSlug = publicSlug(slug);
+  if (!validatedSlug) return null;
   const [document] = await find("events", {
-    where: { slug: { equals: slug } },
+    where: { slug: { equals: validatedSlug } },
     limit: 1,
   });
   return document ? event(document) : null;
@@ -777,6 +831,7 @@ export async function getBatches(): Promise<CmsBatch[]> {
 }
 
 export async function getBatch(year: number): Promise<CmsBatch | null> {
+  if (!Number.isInteger(year) || year < 1800 || year > 2100) return null;
   const [document] = await find("batches", {
     where: { year: { equals: year } },
     limit: 1,
@@ -788,25 +843,31 @@ export async function getProjects(
   options: { batch?: string; category?: CmsProject["category"] } = {},
 ): Promise<CmsProject[]> {
   const where: Record<string, unknown> = {};
-  if (options.batch) where.batch = { equals: options.batch };
   if (options.category) where.category = { equals: options.category };
-  return (
+  const projects = (
     await find("projects", {
-      where: publishedWhere(where),
+      where,
       limit: 200,
       sort: "-projectYear",
+      depth: 1,
     })
   )
     .map(project)
     .filter((item): item is CmsProject => Boolean(item));
+  return options.batch
+    ? projects.filter((item) => item.batch === options.batch)
+    : projects;
 }
 
 export async function getProject(slug: string): Promise<CmsProject | null> {
+  const validatedSlug = publicSlug(slug);
+  if (!validatedSlug) return null;
   const [document] = await find("projects", {
-    where: publishedWhere({
-      slug: { equals: decodedRouteSegment(slug) },
-    }),
+    where: {
+      slug: { equals: validatedSlug },
+    },
     limit: 1,
+    depth: 1,
   });
   return document ? project(document) : null;
 }
@@ -828,8 +889,10 @@ export async function getGalleryFolders(): Promise<CmsGalleryFolder[]> {
 export async function getGalleryFolder(
   slug: string,
 ): Promise<CmsGalleryFolder | null> {
+  const validatedSlug = publicSlug(slug);
+  if (!validatedSlug) return null;
   const [document] = await find("galleryFolders", {
-    where: { slug: { equals: slug } },
+    where: { slug: { equals: validatedSlug } },
     limit: 1,
     depth: 1,
   });
@@ -881,8 +944,10 @@ export async function getMemberPortalURL(): Promise<string | undefined> {
 export async function getContentPage(
   slug: string,
 ): Promise<CmsContentPage | null> {
+  const validatedSlug = publicSlug(slug);
+  if (!validatedSlug) return null;
   const [document] = await find("pages", {
-    where: { slug: { equals: slug } },
+    where: { slug: { equals: validatedSlug } },
     limit: 1,
   });
   return document ? contentPage(document) : null;

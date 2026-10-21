@@ -17,6 +17,9 @@ const serverURL = process.env.PAYLOAD_PUBLIC_SERVER_URL;
 
 if (!mongoURL) throw new Error("MONGODB_URI must be configured.");
 if (!payloadSecret) throw new Error("PAYLOAD_SECRET must be configured.");
+if (!/^mongodb(?:\+srv)?:\/\//u.test(mongoURL)) {
+  throw new Error("MONGODB_URI must use the mongodb or mongodb+srv protocol.");
+}
 if (process.env.NODE_ENV === "production" && payloadSecret.length < 32) {
   throw new Error(
     "PAYLOAD_SECRET must be at least 32 characters long in production.",
@@ -26,6 +29,8 @@ if (process.env.NODE_ENV === "production" && payloadSecret.length < 32) {
 if (serverURL) {
   const parsedServerURL = new URL(serverURL);
   if (
+    parsedServerURL.username ||
+    parsedServerURL.password ||
     parsedServerURL.pathname !== "/" ||
     parsedServerURL.search ||
     parsedServerURL.hash
@@ -34,12 +39,16 @@ if (serverURL) {
       "PAYLOAD_PUBLIC_SERVER_URL must be an origin without a path, query, or fragment.",
     );
   }
+  if (process.env.NODE_ENV === "production" && parsedServerURL.protocol !== "https:") {
+    throw new Error("PAYLOAD_PUBLIC_SERVER_URL must use HTTPS in production.");
+  }
 }
 
 type CmsRole = "admin" | "super_admin" | "content_editor" | "batch_editor";
 type CmsUser = {
   id?: string;
   role?: CmsRole;
+  active?: boolean;
   assignedBatches?: Array<
     string | { id?: string | null; _id?: string | null } | null
   >;
@@ -47,7 +56,10 @@ type CmsUser = {
 type WorkflowStatus =
   "draft" | "pending_review" | "approved" | "published" | "changes_requested";
 
-const currentUser = (req: PayloadRequest) => req.user as CmsUser | null;
+const currentUser = (req: PayloadRequest) => {
+  const user = req.user as CmsUser | null;
+  return user?.active === false ? null : user;
+};
 const isAdministrator = ({ req }: { req: PayloadRequest }) => {
   const role = currentUser(req)?.role;
   return role === "super_admin" || role === "admin";
@@ -320,6 +332,9 @@ const enforceUserRoleBoundary = ({
   }
   return data;
 };
+const preventInactiveLogin = ({ user }: { user: CmsUser }) => {
+  if (user.active === false) throw new Error("Unable to log in.");
+};
 const documentTitle = (doc: Record<string, unknown>) => {
   for (const key of ["title", "displayName", "name", "slug"]) {
     if (typeof doc[key] === "string" && doc[key].trim())
@@ -494,13 +509,62 @@ const recordGlobalWorkflowNotifications = async ({
 function isSafePublicLink(value: unknown): value is string {
   if (typeof value !== "string" || !value.trim()) return false;
   const link = value.trim();
+  if (link.length > 2048 || /[\u0000-\u001f\u007f\\]/u.test(link)) return false;
   if (link.startsWith("/")) return !link.startsWith("//");
   try {
-    return new URL(link).protocol === "https:";
+    const url = new URL(link);
+    return url.protocol === "https:" && !url.username && !url.password;
   } catch {
     return false;
   }
 }
+
+const slugValidation = (value: unknown) =>
+  (typeof value === "string" &&
+    value.length <= 100 &&
+    /^[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(value)) ||
+  "Use lowercase letters, numbers, and single hyphens only (maximum 100 characters).";
+const optionalTimeValidation = (value: unknown) =>
+  value === undefined ||
+  value === null ||
+  value === "" ||
+  (typeof value === "string" && /^(?:[01]\d|2[0-3]):[0-5]\d$/u.test(value)) ||
+  "Enter a 24-hour time in HH:MM format.";
+const optionalTelephoneValidation = (value: unknown) => {
+  if (value === undefined || value === null || value === "") return true;
+  if (typeof value !== "string" || value.length > 40 || !/^[+()\d .-]+$/u.test(value)) {
+    return "Enter a valid telephone number.";
+  }
+  const digits = value.replace(/\D/g, "").length;
+  return (digits >= 7 && digits <= 20) || "Enter a valid telephone number.";
+};
+const requiredTelephoneValidation = (value: unknown) =>
+  (typeof value === "string" && value.trim() && optionalTelephoneValidation(value)) ||
+  "Enter a valid telephone number.";
+
+const validateMediaUpload = async ({
+  data,
+  req,
+}: {
+  data?: Record<string, unknown>;
+  req: PayloadRequest;
+}) => {
+  const file = req.file;
+  if (!file) return data;
+  if (file.size > 10 * 1024 * 1024) {
+    throw new Error("Images must be 10 MB or smaller.");
+  }
+
+  const source = file.tempFilePath || file.data;
+  const metadata = await sharp(source, { limitInputPixels: 40_000_000 }).metadata();
+  if (!metadata.width || !metadata.height) {
+    throw new Error("The uploaded file is not a valid image.");
+  }
+  if (metadata.width > 12_000 || metadata.height > 12_000) {
+    throw new Error("Images cannot exceed 12,000 pixels on either side.");
+  }
+  return data;
+};
 
 const safeLinkValidation = (value: unknown) =>
   isSafePublicLink(value) || "Enter a site-relative path or HTTPS URL.";
@@ -720,9 +784,12 @@ export default buildConfig({
         admin: canAccessAdmin,
         unlock: isAdministrator,
       },
-      hooks: { beforeChange: [enforceUserRoleBoundary] },
+      hooks: {
+        beforeChange: [enforceUserRoleBoundary],
+        beforeLogin: [preventInactiveLogin],
+      },
       fields: [
-        { name: "name", type: "text", required: true },
+        { name: "name", type: "text", required: true, maxLength: 120 },
         {
           name: "role",
           type: "select",
@@ -870,18 +937,22 @@ export default buildConfig({
           type: "text",
           label: "Story headline",
           required: true,
+          maxLength: 200,
         },
         {
           name: "slug",
           type: "text",
           required: true,
           unique: true,
+          maxLength: 100,
+          validate: slugValidation,
           admin: { description: "Public URL segment, e.g. founders-day-2026." },
         },
         {
           name: "excerpt",
           type: "textarea",
           label: "Short summary",
+          maxLength: 500,
           admin: { description: "Used on news cards." },
         },
         { name: "content", type: "textarea", label: "Full story" },
@@ -890,7 +961,7 @@ export default buildConfig({
           type: "select",
           options: ["Notice", "Achievement", "Obituary", "Story", "General"],
         },
-        { name: "author", type: "text", label: "Author or source" },
+        { name: "author", type: "text", label: "Author or source", maxLength: 160 },
         {
           name: "seoDescription",
           type: "textarea",
@@ -932,9 +1003,9 @@ export default buildConfig({
         afterChange: [recordWorkflowNotifications],
       },
       fields: [
-        { name: "title", type: "text", label: "Offer title", required: true },
-        { name: "partner", type: "text", label: "Partner name" },
-        { name: "summary", type: "textarea", label: "Offer summary" },
+        { name: "title", type: "text", label: "Offer title", required: true, maxLength: 200 },
+        { name: "partner", type: "text", label: "Partner name", maxLength: 160 },
+        { name: "summary", type: "textarea", label: "Offer summary", maxLength: 1000 },
         { name: "terms", type: "textarea", label: "Offer terms" },
         {
           name: "image",
@@ -984,12 +1055,14 @@ export default buildConfig({
         afterChange: [recordWorkflowNotifications],
       },
       fields: [
-        { name: "title", type: "text", required: true },
+        { name: "title", type: "text", required: true, maxLength: 200 },
         {
           name: "slug",
           type: "text",
           required: true,
           unique: true,
+          maxLength: 100,
+          validate: slugValidation,
           admin: {
             description:
               "Used in the public gallery URL, for example founders-day-2026.",
@@ -1044,10 +1117,13 @@ export default buildConfig({
         description: "Managed through Gallery folders.",
       },
       access: editorialAccess,
+      hooks: { beforeValidate: [validateMediaUpload] },
       upload: {
         staticDir: path.resolve(dirname, "media"),
-        mimeTypes: ["image/*"],
+        mimeTypes: ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"],
         displayPreview: true,
+        pasteURL: false,
+        withMetadata: false,
       },
       fields: [
         {
@@ -1055,6 +1131,7 @@ export default buildConfig({
           type: "text",
           label: "Image description",
           required: true,
+          maxLength: 300,
           admin: {
             description:
               "Describe the image for visitors using screen readers.",
@@ -1085,6 +1162,7 @@ export default buildConfig({
           type: "text",
           label: "Edition title",
           required: true,
+          maxLength: 200,
           admin: { description: "For example, “SERVE June 2026 Edition”." },
         },
         {
@@ -1148,8 +1226,8 @@ export default buildConfig({
         afterChange: [recordWorkflowNotifications],
       },
       fields: [
-        { name: "title", type: "text", label: "Event name", required: true },
-        { name: "slug", type: "text", required: true, unique: true },
+        { name: "title", type: "text", label: "Event name", required: true, maxLength: 200 },
+        { name: "slug", type: "text", required: true, unique: true, maxLength: 100, validate: slugValidation },
         {
           name: "startDate",
           type: "date",
@@ -1160,6 +1238,8 @@ export default buildConfig({
           name: "startTime",
           type: "text",
           label: "Start time",
+          maxLength: 5,
+          validate: optionalTimeValidation,
           admin: { description: "For example, 18:30." },
         },
         {
@@ -1168,14 +1248,15 @@ export default buildConfig({
           label: "Event end date",
           admin: { description: "Leave empty for a one-day event." },
         },
-        { name: "endTime", type: "text", label: "End time" },
+        { name: "endTime", type: "text", label: "End time", maxLength: 5, validate: optionalTimeValidation },
         {
           name: "location",
           type: "text",
           label: "Venue or location",
           required: true,
+          maxLength: 300,
         },
-        { name: "organiser", type: "text", label: "Organiser" },
+        { name: "organiser", type: "text", label: "Organiser", maxLength: 200 },
         {
           name: "description",
           type: "textarea",
@@ -1224,12 +1305,14 @@ export default buildConfig({
         afterChange: [recordWorkflowNotifications],
       },
       fields: [
-        { name: "title", type: "text", required: true },
+        { name: "title", type: "text", required: true, maxLength: 200 },
         {
           name: "slug",
           type: "text",
           required: true,
           unique: true,
+          maxLength: 100,
+          validate: slugValidation,
           admin: { description: "Public page URL segment." },
         },
         { name: "body", type: "textarea", required: true },
@@ -1281,12 +1364,15 @@ export default buildConfig({
           type: "text",
           required: true,
           label: "Public batch name",
+          maxLength: 120,
         },
         {
           name: "slug",
           type: "text",
           required: true,
           unique: true,
+          maxLength: 100,
+          validate: slugValidation,
           admin: { description: "Use the batch year, for example 1998." },
         },
         { name: "introduction", type: "textarea" },
@@ -1301,10 +1387,10 @@ export default buildConfig({
           label: "Approved public contacts",
           labels: { singular: "Contact", plural: "Contacts" },
           fields: [
-            { name: "name", type: "text", required: true },
-            { name: "role", type: "text" },
+            { name: "name", type: "text", required: true, maxLength: 120 },
+            { name: "role", type: "text", maxLength: 120 },
             { name: "email", type: "email" },
-            { name: "telephone", type: "text" },
+            { name: "telephone", type: "text", maxLength: 40, validate: optionalTelephoneValidation },
             {
               name: "link",
               type: "text",
@@ -1335,7 +1421,7 @@ export default buildConfig({
               required: true,
               validate: requiredHeroMediaValidation,
             },
-            { name: "alt", type: "text", required: true },
+            { name: "alt", type: "text", required: true, maxLength: 300 },
           ],
         },
         {
@@ -1386,8 +1472,8 @@ export default buildConfig({
           relationTo: "batches",
           required: true,
         },
-        { name: "title", type: "text", required: true },
-        { name: "slug", type: "text", required: true, unique: true },
+        { name: "title", type: "text", required: true, maxLength: 200 },
+        { name: "slug", type: "text", required: true, unique: true, maxLength: 100, validate: slugValidation },
         {
           name: "category",
           type: "select",
@@ -1399,7 +1485,7 @@ export default buildConfig({
           ],
         },
         { name: "projectYear", type: "number", min: 1800, max: 2100 },
-        { name: "summary", type: "textarea", required: true },
+        { name: "summary", type: "textarea", required: true, maxLength: 1000 },
         { name: "description", type: "textarea" },
         { name: "image", type: "text", validate: optionalHeroMediaValidation },
         {
@@ -1413,7 +1499,7 @@ export default buildConfig({
               required: true,
               validate: requiredHeroMediaValidation,
             },
-            { name: "alt", type: "text", required: true },
+            { name: "alt", type: "text", required: true, maxLength: 300 },
           ],
         },
         ...workflowFields(),
@@ -1438,8 +1524,8 @@ export default buildConfig({
         afterChange: [recordWorkflowNotifications],
       },
       fields: [
-        { name: "name", type: "text", required: true },
-        { name: "slug", type: "text", required: true, unique: true },
+        { name: "name", type: "text", required: true, maxLength: 200 },
+        { name: "slug", type: "text", required: true, unique: true, maxLength: 100, validate: slugValidation },
         { name: "description", type: "textarea" },
         {
           name: "category",
@@ -1472,7 +1558,7 @@ export default buildConfig({
         afterChange: [recordWorkflowNotifications],
       },
       fields: [
-        { name: "name", type: "text", required: true },
+        { name: "name", type: "text", required: true, maxLength: 200 },
         {
           name: "logo",
           type: "text",
@@ -1501,7 +1587,7 @@ export default buildConfig({
         afterChange: [recordWorkflowNotifications],
       },
       fields: [
-        { name: "title", type: "text", required: true },
+        { name: "title", type: "text", required: true, maxLength: 200 },
         {
           name: "videoUrl",
           type: "text",
@@ -1538,10 +1624,10 @@ export default buildConfig({
         afterChange: [recordWorkflowNotifications],
       },
       fields: [
-        { name: "title", type: "text", required: true },
-        { name: "introduction", type: "textarea", required: true },
+        { name: "title", type: "text", required: true, maxLength: 200 },
+        { name: "introduction", type: "textarea", required: true, maxLength: 3000 },
         { name: "contactEmail", type: "email", required: true },
-        { name: "contactTelephone", type: "text", required: true },
+        { name: "contactTelephone", type: "text", required: true, maxLength: 40, validate: requiredTelephoneValidation },
         {
           name: "futureDonationUrl",
           type: "text",
@@ -1569,16 +1655,16 @@ export default buildConfig({
         afterChange: [recordWorkflowNotifications],
       },
       fields: [
-        { name: "address", type: "textarea" },
+        { name: "address", type: "textarea", maxLength: 1000 },
         {
           name: "contacts",
           type: "array",
           label: "Public contact entries",
           labels: { singular: "Contact entry", plural: "Contact entries" },
           fields: [
-            { name: "title", type: "text", required: true },
-            { name: "details", type: "textarea" },
-            { name: "telephone", type: "text" },
+            { name: "title", type: "text", required: true, maxLength: 160 },
+            { name: "details", type: "textarea", maxLength: 1000 },
+            { name: "telephone", type: "text", maxLength: 40, validate: optionalTelephoneValidation },
             { name: "email", type: "email" },
             {
               name: "visibility",
@@ -1597,7 +1683,7 @@ export default buildConfig({
           type: "array",
           label: "Enquiry form departments",
           labels: { singular: "Department", plural: "Departments" },
-          fields: [{ name: "name", type: "text", required: true }],
+          fields: [{ name: "name", type: "text", required: true, maxLength: 120 }],
         },
         ...workflowFields(),
       ],
@@ -1648,8 +1734,8 @@ export default buildConfig({
           required: true,
           options: ["batch", "project"],
         },
-        { name: "entityID", type: "text", required: true },
-        { name: "action", type: "text", required: true },
+        { name: "entityID", type: "text", required: true, maxLength: 120 },
+        { name: "action", type: "text", required: true, maxLength: 80 },
         { name: "performedBy", type: "relationship", relationTo: "users" },
         { name: "previousStatus", type: "text" },
         { name: "nextStatus", type: "text" },
@@ -1671,14 +1757,15 @@ export default buildConfig({
         admin: isSiteEditor,
       },
       fields: [
-        { name: "name", type: "text", required: true },
-        { name: "telephone", type: "text", required: true },
+        { name: "name", type: "text", required: true, maxLength: 120 },
+        { name: "telephone", type: "text", required: true, maxLength: 40, validate: requiredTelephoneValidation },
         { name: "email", type: "email", required: true },
-        { name: "department", type: "text" },
-        { name: "message", type: "textarea", required: true },
+        { name: "department", type: "text", maxLength: 120 },
+        { name: "message", type: "textarea", required: true, minLength: 10, maxLength: 5000 },
         {
           name: "status",
           type: "select",
+          required: true,
           defaultValue: "new",
           options: ["new", "in_progress", "resolved"],
         },

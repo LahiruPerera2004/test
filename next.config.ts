@@ -13,10 +13,16 @@ const securityHeaders = [
     : []),
 ];
 
+const privateRouteHeaders = [
+  { key: 'Cache-Control', value: 'no-store, max-age=0' },
+  { key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' },
+];
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   experimental: {
     globalNotFound: true,
+    taint: true,
   },
   images: {
     remotePatterns: [
@@ -29,7 +35,13 @@ const nextConfig: NextConfig = {
     ],
   },
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }];
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      { source: '/admin/:path*', headers: privateRouteHeaders },
+      { source: '/api/:path*', headers: privateRouteHeaders },
+      { source: '/graphql/:path*', headers: privateRouteHeaders },
+      { source: '/graphql-playground/:path*', headers: privateRouteHeaders },
+    ];
   },
 };
 

@@ -215,7 +215,7 @@ main :is(section.border.bg-white,div.border.bg-white,figure.bg-slate-100) { bord
 .auth-tab { flex:1; padding:1rem; border-bottom:2px solid transparent; color:var(--text-muted); font-size:.72rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase; }.auth-tab.is-active { color:var(--royal); border-color:var(--gold); background:var(--surface-soft); }.auth-tab:focus-visible { outline:3px solid var(--gold); outline-offset:-3px; }
 .member-avatar { width:76px; height:76px; display:grid; place-items:center; border-radius:50%; color:var(--gold); background:var(--royal-dark); border:2px solid var(--gold); font:700 1.45rem var(--font-encode-sans),var(--font-poppins),Arial,sans-serif; box-shadow:0 12px 30px var(--shadow); }
 
-.section-label { color:#b78a12; font-size:.7rem; font-weight:800; letter-spacing:.17em; text-transform:uppercase; }
+.section-label { color:#b78a12; font-size:.7rem; font-weight:800; text-transform:uppercase; }
 .contact-directory-list { overflow:hidden; border:1px solid var(--border); border-radius:var(--radius-card); background:var(--surface); }
 .contact-directory-item + .contact-directory-item { border-top:1px solid var(--border); }
 .contact-directory-toggle { display:flex; width:100%; min-height:3.5rem; align-items:center; justify-content:space-between; gap:1rem; border:0; padding:.8rem 1rem; background:transparent; color:var(--royal); cursor:pointer; font:800 .88rem var(--font-poppins),Arial,sans-serif; text-align:left; }
