@@ -559,7 +559,8 @@ function batch(document: ContentDocument): CmsBatch | null {
 
 function project(document: ContentDocument): CmsProject | null {
   const title = text(document.title);
-  const slug = text(document.slug);
+  const storedSlug = text(document.slug);
+  const slug = storedSlug ? projectSlug(storedSlug) : null;
   const summary = text(document.summary);
   const batchID = relationPublicID(document.batch);
   const category = text(document.category);
@@ -729,6 +730,19 @@ function publicSlug(value: string): string | null {
     : null;
 }
 
+function projectSlug(value: string): string | null {
+  const normalized = decodedRouteSegment(value)
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 100)
+    .replace(/-+$/g, "");
+
+  return normalized ? publicSlug(normalized) : null;
+}
+
 function schoolDevelopmentSociety(
   document: ContentDocument,
 ): SchoolDevelopmentSociety | null {
@@ -860,7 +874,7 @@ export async function getProjects(
 }
 
 export async function getProject(slug: string): Promise<CmsProject | null> {
-  const validatedSlug = publicSlug(slug);
+  const validatedSlug = projectSlug(slug);
   if (!validatedSlug) return null;
   const [document] = await find("projects", {
     where: {
@@ -869,7 +883,14 @@ export async function getProject(slug: string): Promise<CmsProject | null> {
     limit: 1,
     depth: 1,
   });
-  return document ? project(document) : null;
+  if (document) return project(document);
+
+  return (
+    (await find("projects", { limit: 200, depth: 1 }))
+      .map(project)
+      .filter((item): item is CmsProject => item !== null)
+      .find((item) => item.slug === validatedSlug) || null
+  );
 }
 
 export async function getVideos(): Promise<CmsVideo[]> {
