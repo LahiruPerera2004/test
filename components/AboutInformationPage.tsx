@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { aboutSections } from '../lib/about-navigation';
 import ActionIcon from './ActionIcon';
+import PageHeroBackground from './PageHeroBackground';
 
 type DirectorySection = {
   heading: string;
@@ -19,7 +20,7 @@ type AboutInformationPageProps = {
 
 function AboutPageLinks() {
   return (
-    <aside className="about-page-links h-fit rounded-[var(--radius-card)] bg-[#f5f7fa] p-7">
+    <aside className="information-page-links h-fit rounded-[var(--radius-card)] bg-[#f5f7fa] p-7">
       <p className="section-label">Explore About</p>
       <nav className="mt-4 space-y-5 md:max-lg:grid md:max-lg:grid-cols-2 md:max-lg:gap-7 md:max-lg:space-y-0" aria-label="About pages">
         {aboutSections.map((section) => (
@@ -43,6 +44,7 @@ export function AboutInformationPage({ eyebrow, title, paragraphs = [], sections
   return (
     <main>
       <section className="page-hero py-24 text-white md:py-32">
+        <PageHeroBackground />
         <div className="max-w-7xl mx-auto px-5">
           <p className="section-label text-[#e5c24a]">{eyebrow}</p>
           <h1 className="text-4xl md:text-6xl mt-3 max-w-4xl">{title}</h1>

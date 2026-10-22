@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import type { CmsEvent } from '../lib/content';
 import ActionIcon from './ActionIcon';
+import PageHeroBackground from './PageHeroBackground';
 
 const dateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -40,6 +41,7 @@ export function EventsScreen({ events }: { events: CmsEvent[] }) {
 
   return <main>
     <section className="page-hero py-24 text-white md:py-32">
+      <PageHeroBackground />
       <div className="mx-auto max-w-7xl px-5">
         <p className="section-label text-[#e5c24a]">Explore</p>
         <h1 className="mt-3 text-5xl md:text-6xl">Events</h1>

@@ -4,6 +4,7 @@ import {
   orgacoSections,
 } from "../lib/organisation-navigation";
 import ActionIcon from "./ActionIcon";
+import PageHeroBackground from "./PageHeroBackground";
 
 type InformationSection = {
   heading: string;
@@ -20,9 +21,12 @@ type OrganisationInformationPageProps = {
 
 function OrganisationLinks() {
   return (
-    <aside className="bg-[#f5f7fa] p-7 h-fit">
+    <aside className="information-page-links h-fit rounded-[var(--radius-card)] bg-[#f5f7fa] p-7">
       <p className="section-label">Explore Organisations</p>
-      <nav className="mt-4 space-y-5" aria-label="Organisation pages">
+      <nav
+        className="mt-4 space-y-5 md:max-lg:grid md:max-lg:grid-cols-3 md:max-lg:gap-7 md:max-lg:space-y-0"
+        aria-label="Organisation pages"
+      >
         {orgacoSections.map((section) => (
           <div key={section.label}>
             <p className="text-xs font-extrabold uppercase tracking-wider text-[#062e67]">
@@ -79,6 +83,7 @@ export function OrganisationInformationPage({
   return (
     <main>
       <section className="page-hero py-24 text-white md:py-32">
+        <PageHeroBackground />
         <div className="max-w-7xl mx-auto px-5">
           <p className="section-label text-[#e5c24a]">{eyebrow}</p>
           <h1 className="text-4xl md:text-6xl mt-3 max-w-4xl">{title}</h1>
@@ -95,7 +100,7 @@ export function OrganisationInformationPage({
               </div>
             )}
             {sections.length > 0 && (
-              <div className="mt-10 grid md:grid-cols-2 gap-5">
+              <div className="mt-10 grid items-start gap-5 md:grid-cols-2">
                 {sections.map((section) => (
                   <section
                     key={section.heading}

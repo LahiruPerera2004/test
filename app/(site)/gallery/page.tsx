@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getGalleryFolders } from "../../../lib/content";
+import PageHeroBackground from "../../../components/PageHeroBackground";
 
 export const dynamic = "force-dynamic";
 
@@ -9,6 +10,7 @@ export default async function GalleryContent() {
   return (
     <main>
       <section className="page-hero py-24 text-white md:py-32">
+        <PageHeroBackground />
         <div className="mx-auto max-w-7xl px-5">
           <p className="section-label text-[#e5c24a]">Explore</p>
           <h1 className="mt-3 text-5xl md:text-6xl">Gallery</h1>

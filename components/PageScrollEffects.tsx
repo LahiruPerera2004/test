@@ -93,7 +93,7 @@ export default function PageScrollEffects() {
         };
 
         const heroCopy = stage.querySelectorAll<HTMLElement>(
-          '.page-hero > div > *, .events-hero > div > *',
+          '.page-hero > div:not(.page-hero-web-shell) > *, .events-hero > div > *, .detail-hero > div > *',
         );
         heroCopy.forEach((element, index) => {
           reveal(element, { autoAlpha: 0, filter: 'blur(6px)', y: 26 }, {
@@ -104,7 +104,7 @@ export default function PageScrollEffects() {
         });
 
         const sections = Array.from(stage.querySelectorAll<HTMLElement>('main section, main > article'))
-          .filter((section) => !section.matches('.page-hero, .events-hero, .hero--parallax, [data-scroll-section]'));
+          .filter((section) => !section.matches('.page-hero, .events-hero, .hero--parallax, .detail-hero, [data-scroll-section]'));
 
         sections.forEach((section, index) => {
           const content = section.tagName === 'ARTICLE'
@@ -121,7 +121,7 @@ export default function PageScrollEffects() {
           'main [class*="grid"] > article, main [class*="grid"] > a, main [class*="grid"] > figure',
         )).filter((card) => (
           !card.matches('.news-card, [data-scroll-story-card]')
-          && !card.closest('[data-scroll-section], [role="dialog"]')
+          && !card.closest('.detail-hero, [data-scroll-section], [role="dialog"]')
         ));
 
         cards.forEach((card, index) => {

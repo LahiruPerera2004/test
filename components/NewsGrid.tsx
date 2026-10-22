@@ -83,7 +83,7 @@ function NewsCard({ post, index }: { post: CmsPost; index: number }) {
 
 export function NewsGrid({ posts }: { posts: CmsPost[] }) {
   return (
-    <div className="grid gap-7 md:grid-cols-3">
+    <div className="grid gap-7 md:grid-cols-2 lg:grid-cols-3">
       {posts.map((post, index) => (
         <NewsCard key={post._id} post={post} index={index} />
       ))}

@@ -2,6 +2,8 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ActionIcon from "../../../../components/ActionIcon";
+import DetailHeroWaves from "../../../../components/DetailHeroWaves";
+import ProjectGallery from "../../../../components/ProjectGallery";
 import { getBatches, getProject } from "../../../../lib/content";
 
 export const dynamic = "force-dynamic";
@@ -51,8 +53,10 @@ export default async function ProjectPage({
 
   return (
     <main>
-      <section className="overflow-hidden bg-[#062e67] text-white">
-        <div className="mx-auto max-w-7xl px-5 pb-14 pt-28 md:pb-20 md:pt-32">
+      <section className="detail-hero overflow-hidden text-white">
+        <DetailHeroWaves idPrefix="project" />
+
+        <div className="detail-hero-content relative z-[2] mx-auto max-w-7xl px-5">
           <Link
             href="/projects"
             className="inline-flex min-h-11 items-center text-sm font-bold text-[#efd77f] transition hover:text-white focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-[#efd77f]"
@@ -66,16 +70,16 @@ export default async function ProjectPage({
           >
             <div>
               <p className="section-label text-[#efd77f]">{projectCategory}</p>
-              <h1 className="mt-4 max-w-3xl text-4xl leading-tight md:text-6xl">
+              <h1 className="mt-4 max-w-3xl text-4xl leading-tight md:text-5xl">
                 {project.title}
               </h1>
-              <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-100 md:text-xl">
+              <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-100 md:text-lg">
                 {project.summary}
               </p>
             </div>
 
             {project.image && (
-              <figure className="relative overflow-hidden rounded-[var(--radius-card)] border border-white/15 bg-white/10 shadow-2xl">
+              <figure className="relative mx-auto w-full max-w-md overflow-hidden rounded-[var(--radius-card)] border border-white/15 bg-white/10 shadow-2xl lg:mx-0 lg:justify-self-end">
                 <img
                   src={project.image}
                   alt={`Cover image for ${project.title}`}
@@ -141,21 +145,10 @@ export default async function ProjectPage({
         <section className="border-t border-slate-200 bg-slate-50 py-14 md:py-20">
           <div className="mx-auto max-w-7xl px-5">
             <p className="section-label">Project gallery</p>
-            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {galleryImages.map((image) => (
-                <figure
-                  key={image.image}
-                  className="overflow-hidden rounded-[var(--radius-card)] bg-slate-200"
-                >
-                  <img
-                    src={image.image}
-                    alt={image.alt || `${project.title} project image`}
-                    loading="lazy"
-                    className="aspect-[4/3] w-full object-cover"
-                  />
-                </figure>
-              ))}
-            </div>
+            <ProjectGallery
+              images={galleryImages}
+              projectTitle={project.title}
+            />
           </div>
         </section>
       )}

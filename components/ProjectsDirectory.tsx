@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { CmsBatch, CmsProject } from "../lib/content";
 import ActionIcon from "./ActionIcon";
+import PageHeroBackground from "./PageHeroBackground";
 
 const labels = {
   all: "All projects",
@@ -58,6 +59,7 @@ export function ProjectsDirectory({
   return (
     <main>
       <section className="page-hero py-24 text-white md:py-32">
+        <PageHeroBackground />
         <div className="mx-auto max-w-7xl px-5">
           <p className="section-label text-[#e5c24a]">Community</p>
           <h1 className="mt-3 text-5xl md:text-6xl">Projects</h1>
@@ -65,39 +67,47 @@ export function ProjectsDirectory({
       </section>
       <section id="project-directory" className="scroll-mt-24 py-16">
         <div className="mx-auto max-w-7xl px-5">
-          <div
-            className="flex flex-wrap gap-2"
-            aria-label="Project category filter"
-          >
-            {Object.entries(labels).map(([value, label]) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={category === value}
-                onClick={() => setCategory(value as keyof typeof labels)}
-                className={`rounded-full border px-4 py-2 text-sm font-bold transition focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#b58b18] ${category === value ? "border-[#062e67] bg-[#062e67] text-white" : "border-slate-300 bg-white text-[#062e67]"}`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <label className="mt-5 block max-w-sm">
-            <span className="text-sm font-bold text-[#062e67]">
-              Filter by batch
-            </span>
-            <select
-              value={batch}
-              onChange={(event) => setBatch(event.target.value)}
-              className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3"
+          <div className="flex items-end justify-between gap-2 md:gap-8">
+            <div
+              className="grid min-w-0 flex-1 grid-cols-2 gap-1.5 md:flex md:flex-wrap md:gap-2"
+              aria-label="Project category filter"
             >
-              <option value="">All batches</option>
-              {batches.map((item) => (
-                <option value={item._id} key={item._id}>
-                  {item.displayName}
-                </option>
-              ))}
-            </select>
-          </label>
+              {Object.entries(labels).map(([value, label]) => {
+                const categoryValue = value as keyof typeof labels;
+
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-label={label}
+                    aria-pressed={category === value}
+                    onClick={() => setCategory(categoryValue)}
+                    className={`min-h-11 min-w-0 rounded-xl border px-2 py-2 text-[0.68rem] font-bold leading-tight transition focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#b58b18] md:rounded-full md:px-4 md:text-sm ${category === value ? "border-[#062e67] bg-[#062e67] text-white" : "border-slate-300 bg-white text-[#062e67]"}`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <label className="block w-28 flex-none md:w-72">
+              <span className="text-[0.65rem] font-bold text-[#062e67] md:text-sm">
+                Filter by batch
+              </span>
+              <select
+                value={batch}
+                onChange={(event) => setBatch(event.target.value)}
+                className="mt-1.5 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-xs md:mt-2 md:rounded-xl md:px-4 md:py-3 md:text-base"
+              >
+                <option value="">All batches</option>
+                {batches.map((item) => (
+                  <option value={item._id} key={item._id}>
+                    {item.displayName}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
           <p className="mt-6 text-sm text-slate-500" aria-live="polite">
             {visibleProjects.length}{" "}
             {visibleProjects.length === 1 ? "project" : "projects"} found

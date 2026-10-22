@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getBatch, getProjects } from "../../../../lib/content";
+import PageHeroBackground from "../../../../components/PageHeroBackground";
 
 export const dynamic = "force-dynamic";
 
@@ -46,6 +47,7 @@ export default async function BatchPage({
             : undefined
         }
       >
+        <PageHeroBackground />
         <div className="mx-auto max-w-7xl px-5">
           <h1 className="mt-3 text-5xl md:text-6xl">{batch.displayName}</h1>
         </div>

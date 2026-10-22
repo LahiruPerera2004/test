@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import type { CmsBatch } from '../lib/content';
 import ActionIcon from './ActionIcon';
+import PageHeroBackground from './PageHeroBackground';
 
 export function BatchDirectory({ batches }: { batches: CmsBatch[] }) {
   const [term, setTerm] = useState('');
@@ -15,6 +16,7 @@ export function BatchDirectory({ batches }: { batches: CmsBatch[] }) {
   return (
     <main>
       <section className="page-hero py-24 text-white md:py-32">
+        <PageHeroBackground />
         <div className="mx-auto max-w-7xl px-5">
           <p className="section-label text-[#e5c24a]">Community</p>
           <h1 className="mt-3 text-5xl md:text-6xl">Batch Directory</h1>

@@ -181,6 +181,30 @@ export default function SmoothScroll({ children }: SmoothScrollProps) {
           });
         });
 
+        const detailHeroes = stage.querySelectorAll<HTMLElement>('.detail-hero');
+        detailHeroes.forEach((hero) => {
+          const waves = hero.querySelector<SVGSVGElement>('.detail-hero-waves');
+          if (!waves) return;
+
+          gsap.fromTo(waves, {
+            xPercent: -1.5,
+            yPercent: -5,
+            scale: 1.02,
+          }, {
+            xPercent: 2,
+            yPercent: 15,
+            scale: 1.075,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: hero,
+              start: 'top top',
+              end: 'bottom top',
+              scrub: 1.1,
+              invalidateOnRefresh: true,
+            },
+          });
+        });
+
         if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
           const cleanups = Array.from(pageHeroes).map((hero) => {
             const onPointerMove = (event: PointerEvent) => {

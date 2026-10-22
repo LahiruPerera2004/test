@@ -1,5 +1,6 @@
 import { getEmagazines } from "../../../lib/content";
 import ActionIcon from "../../../components/ActionIcon";
+import PageHeroBackground from "../../../components/PageHeroBackground";
 
 export const metadata = {
   title: "SERVE eMagazine | Royal College Union",
@@ -12,6 +13,7 @@ export default async function PublicationsPage() {
   return (
     <main>
       <section className="page-hero py-24 text-white md:py-32">
+        <PageHeroBackground />
         <div className="mx-auto max-w-7xl px-5">
           <p className="section-label text-[#e5c24a]">Explore</p>
           <h1 className="mt-3 text-5xl md:text-6xl">SERVE eMagazine</h1>

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { aboutSections } from '../../../lib/about-navigation';
 import Reveal from '../../../components/Reveal';
 import ActionIcon from '../../../components/ActionIcon';
+import PageHeroBackground from '../../../components/PageHeroBackground';
 
 // Public website route.
 
@@ -9,6 +10,7 @@ export default function AboutContent() {
   return (
     <main>
 <section className="page-hero py-24 text-white md:py-32">
+<PageHeroBackground />
 <div className="max-w-7xl mx-auto px-5">
 <p className="section-label text-[#e5c24a]">The official alumni association</p>
 <h1 className="text-5xl md:text-6xl mt-3">History &amp; Structure</h1>

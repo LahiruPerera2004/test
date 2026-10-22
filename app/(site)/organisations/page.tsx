@@ -4,6 +4,7 @@ import {
   orgacoSections,
 } from "../../../lib/organisation-navigation";
 import ActionIcon from "../../../components/ActionIcon";
+import PageHeroBackground from "../../../components/PageHeroBackground";
 
 // Public website route.
 
@@ -11,6 +12,7 @@ export default function OrganisationsOverviewPage() {
   return (
     <main>
       <section className="page-hero py-24 text-white md:py-32">
+        <PageHeroBackground />
         <div className="max-w-7xl mx-auto px-5">
           <p className="section-label text-[#e5c24a]">Royal College Union</p>
           <h1 className="text-5xl md:text-6xl mt-3">Organisations</h1>

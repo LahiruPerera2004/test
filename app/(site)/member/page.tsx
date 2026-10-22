@@ -1,9 +1,11 @@
 import ActionIcon from '../../../components/ActionIcon';
+import PageHeroBackground from '../../../components/PageHeroBackground';
 
 export default function MemberContent() {
   return (
     <main>
       <section className="page-hero py-24 text-white md:py-32">
+        <PageHeroBackground />
         <div className="max-w-7xl mx-auto px-5">
           <h1 className="text-5xl md:text-6xl mt-3">Join the RCU</h1>
         </div>

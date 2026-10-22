@@ -2,6 +2,7 @@ import FormResponder from '../../../components/FormResponder';
 import ContactDirectory from '../../../components/ContactDirectory';
 import { getContactDetails, getContribution } from '../../../lib/content';
 import ActionIcon from '../../../components/ActionIcon';
+import PageHeroBackground from '../../../components/PageHeroBackground';
 
 export const dynamic = 'force-dynamic';
 
@@ -9,7 +10,7 @@ export default async function ContactContent() {
   const [contactDetails, contribution] = await Promise.all([getContactDetails(), getContribution()]);
 
   if (!contactDetails) {
-    return <main><section className="page-hero py-24 text-white md:py-32"><div className="max-w-7xl mx-auto px-5"><p className="section-label text-[#e5c24a]">Get in touch</p><h1 className="text-5xl md:text-6xl">Contact information unavailable</h1></div></section></main>;
+    return <main><section className="page-hero py-24 text-white md:py-32"><PageHeroBackground /><div className="max-w-7xl mx-auto px-5"><p className="section-label text-[#e5c24a]">Get in touch</p><h1 className="text-5xl md:text-6xl">Contact information unavailable</h1></div></section></main>;
   }
 
   const visibleContacts = contactDetails.contacts.filter((contact) => contact.visibility === 'show');
@@ -19,6 +20,7 @@ export default async function ContactContent() {
   return (
     <main>
 <section className="page-hero py-24 text-white md:py-32">
+<PageHeroBackground />
 <div className="max-w-7xl mx-auto px-5">
 <p className="section-label text-[#e5c24a]">Get in touch</p>
 <h1 className="text-5xl md:text-6xl mt-3">Contact Us</h1>

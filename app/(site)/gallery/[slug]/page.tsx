@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getGalleryFolder } from "../../../../lib/content";
+import PageHeroBackground from "../../../../components/PageHeroBackground";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +14,7 @@ export default async function GalleryFolderPage({ params }: { params: Promise<{ 
   return (
     <main>
       <section className="page-hero py-24 text-white md:py-32">
+        <PageHeroBackground />
         <div className="mx-auto max-w-7xl px-5">
           <h1 className="mt-3 text-5xl md:text-6xl">{folder.title}</h1>
         </div>
