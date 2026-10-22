@@ -108,11 +108,13 @@ export default async function HomeContent() {
         <OfferScrollScene
           copy={
             <>
-              <p className="section-label">Member benefits</p>
-              <h2 className="text-4xl mt-2">RCU Royalty Plus Offers</h2>
+              <div className="w-full min-w-0 md:w-auto md:flex-1 lg:max-w-5xl">
+                <p className="section-label">Member benefits</p>
+                <h2 className="mt-2 text-4xl">RCU Royalty Plus Offers</h2>
+              </div>
               <Link
                 href="/services"
-                className="mt-5 inline-flex text-sm font-bold text-[#062e67] border-b-2 border-[#e5b634] pb-1"
+                className="mt-5 inline-flex shrink-0 border-b-2 border-[#e5b634] pb-1 text-sm font-bold text-[#062e67] md:ml-auto md:mt-0"
               >
                 Explore more offers <ActionIcon name="arrow-right" />
               </Link>
@@ -126,8 +128,8 @@ export default async function HomeContent() {
             className="home-stories bg-[#f5f7fa] py-20"
           >
             <div data-scroll-stories-content className="max-w-7xl mx-auto px-5">
-              <Reveal className="stories-heading flex flex-wrap justify-between items-end mb-10">
-                <div>
+              <Reveal className="stories-heading mb-10 flex flex-wrap items-end justify-between gap-5">
+                <div className="min-w-0 flex-1 lg:max-w-5xl">
                   <p className="section-label">News</p>
                   <h2 className="text-4xl mt-2">
                     Insights, Updates, and Perspectives from the Royal College
@@ -136,7 +138,7 @@ export default async function HomeContent() {
                 </div>
                 <Link
                   href="/news"
-                  className="mt-5 inline-flex text-sm font-bold text-[#062e67] border-b-2 border-[#e5b634] pb-1"
+                  className="stories-heading-link ml-auto mt-5 inline-flex shrink-0 border-b-2 border-[#e5b634] pb-1 text-sm font-bold text-[#062e67] md:mt-0"
                 >
                   View all news <ActionIcon name="arrow-right" />
                 </Link>
