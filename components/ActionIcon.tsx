@@ -1,10 +1,11 @@
-import { ArrowDown, ArrowLeft, ArrowRight, ChevronDown, ExternalLink, Menu, Sparkles, X } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, ExternalLink, Menu, Sparkles, X } from 'lucide-react';
 import type { SVGProps } from 'react';
 
 const icons = {
   'arrow-down': ArrowDown,
   'arrow-left': ArrowLeft,
   'arrow-right': ArrowRight,
+  'arrow-up-right': ArrowUpRight,
   'chevron-down': ChevronDown,
   'external-link': ExternalLink,
   menu: Menu,

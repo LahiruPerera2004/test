@@ -7,6 +7,9 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      maxWidth: {
+        '7xl': 'var(--site-container-max)',
+      },
       fontFamily: {
         sans: ['var(--font-poppins)', 'Arial', 'sans-serif'],
         serif: ['var(--font-poppins)', 'Arial', 'sans-serif'],

@@ -63,7 +63,7 @@ export default function ParallaxHero({ image, images = [], mediaType = 'image', 
         )}
         {shouldPlayVideo && <video className="hero-video" autoPlay muted loop playsInline preload="metadata" poster={image} aria-hidden="true" tabIndex={-1}><source src={video} type="video/mp4" /></video>}
       </motion.div>
-      <div className="hero-content max-w-7xl mx-auto px-5 w-full">{children}</div>
+      <div className="hero-content mx-auto w-full px-5">{children}</div>
     </section>
   );
 }

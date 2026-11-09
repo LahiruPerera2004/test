@@ -1,4 +1,5 @@
 import Link from "next/link";
+import HomeEditorialShowcase from "../../components/HomeEditorialShowcase";
 import HomeScrollStory from "../../components/HomeScrollStory";
 import HeroMembershipCard from "../../components/HeroMembershipCard";
 import OfferScrollScene from "../../components/OfferScrollScene";
@@ -15,26 +16,9 @@ import {
   getProjects,
   getSponsors,
   type CmsEvent,
-  type CmsProject,
 } from "../../lib/content";
 
 export const dynamic = "force-dynamic";
-
-const eventDateFormatter = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-});
-
-function formatEventDate(event: CmsEvent) {
-  const start = new Date(event.startDate);
-  if (!event.endDate) return eventDateFormatter.format(start);
-
-  const end = new Date(event.endDate);
-  return start.getMonth() === end.getMonth()
-    ? `${start.toLocaleDateString("en-GB", { day: "numeric" })}–${eventDateFormatter.format(end)}`
-    : `${eventDateFormatter.format(start)} – ${eventDateFormatter.format(end)}`;
-}
 
 function isUpcomingEvent(event: CmsEvent) {
   const end = new Date(event.endDate || event.startDate);
@@ -42,11 +26,19 @@ function isUpcomingEvent(event: CmsEvent) {
   return end >= new Date();
 }
 
-const projectCategoryLabels: Record<CmsProject["category"], string> = {
-  infrastructure: "Infrastructure",
-  service: "Service project",
-  social: "Social service",
-};
+function splitHeroTitle(title: string) {
+  const words = title.trim().split(/\s+/);
+
+  if (words.length < 2) {
+    return { lead: title, accent: "" };
+  }
+
+  const accentStart = Math.max(1, Math.ceil(words.length * 0.6));
+  return {
+    lead: words.slice(0, accentStart).join(" "),
+    accent: words.slice(accentStart).join(" "),
+  };
+}
 
 export default async function HomeContent() {
   const [homepage, offers, posts, emagazines, events, projects, sponsors] =
@@ -63,16 +55,17 @@ export default async function HomeContent() {
   const heroVideo = homepage?.heroVideo;
   const heroMediaType = homepage?.heroMediaType;
   const heroImages = homepage?.heroImages;
+  const heroTitle = homepage?.heroTitle || "Royal College Union";
+  const heroTitleParts = splitHeroTitle(heroTitle);
   const latestEmagazine = emagazines[0];
-  const upcomingEvents = events
+  const featuredEvent = events
     .filter(isUpcomingEvent)
     .sort(
       (first, second) =>
         new Date(first.startDate).getTime() -
         new Date(second.startDate).getTime(),
-    )
-    .slice(0, 3);
-  const featuredProjects = projects.slice(0, 3);
+    )[0];
+  const featuredProject = projects[0];
 
   return (
     <main className="home-main">
@@ -84,21 +77,24 @@ export default async function HomeContent() {
           video={heroVideo}
         >
           <div className="hero-layout text-white">
-            <div className="max-w-2xl">
-              <p className="home-hero-label mt-5 text-sm text-[#efd77f] font-bold">
+            <div className="home-hero-copy">
+              <p className="home-hero-label">
                 {homepage?.heroLabel ||
                   "Welcome To the official website of the"}
               </p>
-              <h1 className="text-5xl md:text-7xl leading-[.98] mt-5">
-                {homepage?.heroTitle || "Royal College Union"}
+              <h1 className="home-hero-title">
+                <span>{heroTitleParts.lead}</span>
+                {heroTitleParts.accent && (
+                  <strong>{heroTitleParts.accent}</strong>
+                )}
               </h1>
-              <p className="text-lg leading-relaxed mt-7 text-slate-200 max-w-xl">
+              <p className="home-hero-description">
                 {homepage?.heroText ||
                   "The Royal College Union (RCU) is the Official Alumni Association of the past pupils of Royal College and was established in 1891. The Union played its part in no small measure to make Royal College what it is today…"}
               </p>
-              <div className="mt-9 flex flex-wrap gap-3">
-                <Link className="btn-primary" href="/about">
-                  Read more <ActionIcon name="arrow-right" />
+              <div className="home-hero-actions">
+                <Link className="home-hero-cta" href="/about">
+                  Discover the Union <ActionIcon name="arrow-right" />
                 </Link>
               </div>
             </div>
@@ -110,7 +106,10 @@ export default async function HomeContent() {
             <>
               <div className="w-full min-w-0 md:w-auto md:flex-1 lg:max-w-5xl">
                 <p className="section-label">Member benefits</p>
-                <h2 className="mt-2 text-4xl">RCU Royalty Plus Offers</h2>
+                <h2 className="home-section-heading home-section-heading--single-line mt-2">
+                  <span>RCU Royalty Plus</span>{" "}
+                  <strong>Offers</strong>
+                </h2>
               </div>
               <Link
                 href="/services"
@@ -131,9 +130,9 @@ export default async function HomeContent() {
               <Reveal className="stories-heading mb-10 flex flex-wrap items-end justify-between gap-5">
                 <div className="min-w-0 flex-1 lg:max-w-5xl">
                   <p className="section-label">News</p>
-                  <h2 className="text-4xl mt-2">
-                    Insights, Updates, and Perspectives from the Royal College
-                    Community.
+                  <h2 className="home-section-heading home-section-heading--single-line mt-2">
+                    <span>Royal Stories.</span>{" "}
+                    <strong>Bold Perspectives.</strong>
                   </h2>
                 </div>
                 <Link
@@ -200,191 +199,11 @@ export default async function HomeContent() {
           </section>
         )}
 
-        {latestEmagazine && (
-          <section
-            data-scroll-section="magazine"
-            className="home-magazine py-20"
-          >
-            <div
-              aria-hidden="true"
-              data-scroll-magazine-rays
-              className="scroll-ornament scroll-ornament--magazine-rays"
-            />
-            <div className="max-w-7xl mx-auto px-5">
-              <Reveal className="max-w-2xl">
-                <p className="section-label">RCU &amp; ORGACO</p>
-                <h2 className="text-4xl mt-2">SERVE eMagazine</h2>
-              </Reveal>
-              <Reveal delay={0.08} className="emagazine-feature mt-10">
-                <a
-                  className="emagazine-cover"
-                  href={latestEmagazine.readingUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={`Read ${latestEmagazine.title}`}
-                >
-                  <span className="emagazine-cover-motion">
-                    <img
-                      data-scroll-magazine-cover
-                      src={latestEmagazine.coverImage}
-                      alt={`${latestEmagazine.title} cover`}
-                    />
-                  </span>
-                  <span
-                    aria-hidden="true"
-                    data-scroll-magazine-shine
-                    className="magazine-cover-shine"
-                  />
-                </a>
-                <div className="emagazine-copy">
-                  <p className="section-label">
-                    Latest edition ·{" "}
-                    {new Intl.DateTimeFormat("en-GB", {
-                      month: "long",
-                      year: "numeric",
-                    }).format(new Date(latestEmagazine.issueDate))}
-                  </p>
-                  <h3 className="text-4xl md:text-5xl leading-tight mt-3">
-                    {latestEmagazine.title}
-                  </h3>
-                  {latestEmagazine.summary && (
-                    <p className="mt-6 max-w-xl leading-8 text-slate-600">
-                      {latestEmagazine.summary}
-                    </p>
-                  )}
-                  <div className="mt-8 flex flex-wrap items-center gap-5">
-                    <a
-                      className="btn-primary"
-                      href={latestEmagazine.readingUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      View latest magazine <ActionIcon name="external-link" />
-                    </a>
-                    <Link
-                      href="/publications"
-                      className="emagazine-archive-link"
-                    >
-                      View all editions <ActionIcon name="arrow-right" />
-                    </Link>
-                  </div>
-                </div>
-              </Reveal>
-            </div>
-          </section>
-        )}
-
-        {upcomingEvents.length > 0 && (
-          <section data-scroll-section="events" className="home-events py-20">
-            <div className="mx-auto max-w-7xl px-5">
-              <Reveal className="mb-10 flex flex-wrap items-end justify-between gap-5">
-                <div>
-                  <p className="section-label">Coming up</p>
-                  <h2 className="mt-2 text-4xl">Upcoming events</h2>
-                </div>
-                <Link
-                  href="/events"
-                  className="inline-flex border-b-2 border-[#e5b634] pb-1 text-sm font-bold text-[#062e67]"
-                >
-                  View all events <ActionIcon name="arrow-right" />
-                </Link>
-              </Reveal>
-
-              <div className="grid gap-5 md:grid-cols-3">
-                {upcomingEvents.map((event) => (
-                  <article
-                    key={event._id}
-                    className="events-card overflow-hidden border transition hover:-translate-y-1 hover:border-[#e5b634] hover:shadow-xl"
-                  >
-                    {event.image && (
-                      <img
-                        className="h-48 w-full object-cover"
-                        src={event.image}
-                        alt={event.title}
-                      />
-                    )}
-                    <div className="p-6">
-                      <p className="text-sm font-extrabold uppercase tracking-[.12em] text-[#b58b18]">
-                        {formatEventDate(event)}
-                      </p>
-                      <h3 className="events-heading mt-4 text-2xl leading-tight">
-                        {event.title}
-                      </h3>
-                      <p className="mt-3 text-sm font-bold text-slate-500">
-                        {event.location}
-                      </p>
-                      <p className="mt-4 line-clamp-3 leading-7 text-slate-600">
-                        {event.description}
-                      </p>
-                      <Link
-                        className="mt-5 inline-flex text-sm font-bold text-[#062e67] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#b58b18]"
-                        href={`/events/${event.slug}`}
-                      >
-                        Event details
-                        <ActionIcon name="arrow-right" className="ml-2" />
-                      </Link>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </div>
-          </section>
-        )}
-
-        {featuredProjects.length > 0 && (
-          <section
-            data-scroll-section="projects"
-            className="home-projects py-20"
-          >
-            <div className="mx-auto max-w-7xl px-5">
-              <Reveal className="mb-10 flex flex-wrap items-end justify-between gap-5">
-                <div>
-                  <p className="section-label">Community impact</p>
-                  <h2 className="mt-2 text-4xl">Projects</h2>
-                </div>
-                <Link
-                  href="/projects"
-                  className="inline-flex border-b-2 border-[#e5b634] pb-1 text-sm font-bold text-[#062e67]"
-                >
-                  View all projects <ActionIcon name="arrow-right" />
-                </Link>
-              </Reveal>
-
-              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {featuredProjects.map((project) => (
-                  <Link
-                    key={project._id}
-                    href={`/projects/${encodeURIComponent(project.slug)}`}
-                    className="overflow-hidden rounded-[var(--radius-card)] border border-slate-200 bg-white transition hover:-translate-y-1 hover:border-[#e5b634] hover:shadow-lg focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#b58b18]"
-                  >
-                    {project.image && (
-                      <img
-                        src={project.image}
-                        alt=""
-                        className="h-48 w-full object-cover"
-                      />
-                    )}
-                    <div className="p-6">
-                      <p className="section-label">
-                        {projectCategoryLabels[project.category]}
-                        {project.projectYear && ` · ${project.projectYear}`}
-                      </p>
-                      <h3 className="mt-3 text-2xl text-[#062e67]">
-                        {project.title}
-                      </h3>
-                      <p className="mt-3 line-clamp-3 leading-7 text-slate-600">
-                        {project.summary}
-                      </p>
-                      <span className="mt-5 inline-block text-sm font-bold text-[#062e67]">
-                        View project <ActionIcon name="arrow-right" />
-                      </span>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </section>
-        )}
+        <HomeEditorialShowcase
+          event={featuredEvent}
+          publication={latestEmagazine}
+          project={featuredProject}
+        />
 
         {sponsors.length > 0 && (
           <section className="home-sponsors py-14">
