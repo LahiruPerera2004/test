@@ -92,7 +92,7 @@ export default function HomeEditorialShowcase({
               id="home-events-title"
               className="home-section-heading home-editorial-title"
             >
-              <span>Conversations</span>
+              <span>Conversations</span>{" "}
               <strong>that move our community.</strong>
             </h2>
             <p className="home-editorial-intro">
@@ -132,7 +132,7 @@ export default function HomeEditorialShowcase({
               id="home-publications-title"
               className="home-section-heading home-editorial-title"
             >
-              <span>Insight for</span>
+              <span>Insight for</span>{" "}
               <strong>the next generation.</strong>
             </h2>
             <p className="home-editorial-intro">
@@ -189,7 +189,7 @@ export default function HomeEditorialShowcase({
               id="home-projects-title"
               className="home-section-heading home-editorial-title"
             >
-              <span>Purpose that</span>
+              <span>Purpose that</span>{" "}
               <strong>builds tomorrow.</strong>
             </h2>
             <p className="home-editorial-intro">

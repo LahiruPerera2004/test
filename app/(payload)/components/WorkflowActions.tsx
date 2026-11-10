@@ -50,7 +50,11 @@ function useEditorialSubmit() {
 
       await submit({
         action,
-        method: operation === "update" || Boolean(id) ? "PATCH" : "POST",
+        method: globalSlug
+          ? "POST"
+          : operation === "update" || Boolean(id)
+            ? "PATCH"
+            : "POST",
         overrides,
         skipValidation: options.skipValidation,
       });

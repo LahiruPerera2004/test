@@ -54,6 +54,7 @@ export function SiteHeader() {
   const [aboutOpen, setAboutOpen] = useState(false);
   const [exploreOpen, setExploreOpen] = useState(false);
   const [organisationsOpen, setOrganisationsOpen] = useState(false);
+  const [overDarkHero, setOverDarkHero] = useState(true);
   useEffect(() => {
     const closeOnOutsidePress = (event: PointerEvent) => {
       if (
@@ -92,6 +93,42 @@ export function SiteHeader() {
     setAboutOpen(false);
     setExploreOpen(false);
     setOrganisationsOpen(false);
+  }, [pathname]);
+  useEffect(() => {
+    const darkHeroes = Array.from(
+      document.querySelectorAll<HTMLElement>(
+        ".hero--parallax, .page-hero, .events-hero, .detail-hero, .emagazine-archive-hero",
+      ),
+    );
+    let animationFrame = 0;
+
+    const updateHeaderContrast = () => {
+      animationFrame = 0;
+      const header = document.querySelector<HTMLElement>(".site-header");
+      const headerBounds = header?.getBoundingClientRect();
+      const sampleY = headerBounds
+        ? headerBounds.top + headerBounds.height / 2
+        : 32;
+      setOverDarkHero(
+        darkHeroes.some((hero) => {
+          const bounds = hero.getBoundingClientRect();
+          return bounds.top <= sampleY && bounds.bottom >= sampleY;
+        }),
+      );
+    };
+    const scheduleUpdate = () => {
+      if (!animationFrame)
+        animationFrame = requestAnimationFrame(updateHeaderContrast);
+    };
+
+    updateHeaderContrast();
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate);
+    return () => {
+      if (animationFrame) cancelAnimationFrame(animationFrame);
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
+    };
   }, [pathname]);
   const navClass = (href: string, mobile = false) =>
     `${mobile ? "block " : ""}nav-link ${pathname === href ? "is-active" : ""}`;
@@ -255,7 +292,9 @@ export function SiteHeader() {
     );
 
   return (
-    <header className="site-header site-header--scrolled">
+    <header
+      className={`site-header site-header--scrolled${overDarkHero ? " site-header--over-dark" : ""}`}
+    >
       <svg
         className="liquid-glass-filter-defs"
         xmlns="http://www.w3.org/2000/svg"

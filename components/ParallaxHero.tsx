@@ -46,7 +46,6 @@ export default function ParallaxHero({ image, images = [], mediaType = 'image', 
         className="hero-media"
         style={{
           backgroundImage: !hasSlideshow && image ? `url("${image}")` : undefined,
-          scale: shouldReduceMotion ? 1 : 1.08,
           y: shouldReduceMotion ? 0 : y,
         }}
       >

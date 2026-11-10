@@ -68,7 +68,7 @@ export default async function NewsArticlePage({
             </div>
 
             {post.image && (
-              <figure className="relative mx-auto w-full max-w-md overflow-hidden rounded-[var(--radius-card)] border border-white/15 bg-white/10 shadow-2xl lg:mx-0 lg:justify-self-end">
+              <figure className="relative mx-auto w-full max-w-md overflow-hidden rounded-[var(--radius-card)] border border-white/15 bg-[#0a315d] shadow-2xl lg:mx-0 lg:justify-self-end">
                 <img
                   src={post.image}
                   alt={`Cover image for ${post.title}`}
