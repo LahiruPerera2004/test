@@ -14,16 +14,8 @@ type ParallaxHeroProps = {
 export default function ParallaxHero({ image, images = [], mediaType = 'image', video, children }: ParallaxHeroProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const shouldReduceMotion = useReducedMotion();
-  const [desktopViewport, setDesktopViewport] = useState(false);
   const [activeSlide, setActiveSlide] = useState(0);
   const [playingVideo, setPlayingVideo] = useState<string>();
-  useEffect(() => {
-    const media = window.matchMedia('(min-width: 768px)');
-    const updateViewport = () => setDesktopViewport(media.matches);
-    updateViewport();
-    media.addEventListener('change', updateViewport);
-    return () => media.removeEventListener('change', updateViewport);
-  }, []);
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ['start start', 'end start'],
@@ -31,7 +23,7 @@ export default function ParallaxHero({ image, images = [], mediaType = 'image', 
   const parallaxOffset = useTransform(scrollYProgress, [0, 1], ['0%', '14%']);
   const y = useSpring(parallaxOffset, { damping: 32, stiffness: 105, mass: 0.42 });
   const hasSlideshow = mediaType === 'slideshow' && images.length > 0;
-  const shouldPlayVideo = mediaType === 'video' && Boolean(video) && desktopViewport && !shouldReduceMotion;
+  const shouldPlayVideo = mediaType === 'video' && Boolean(video) && !shouldReduceMotion;
 
   useEffect(() => {
     setActiveSlide(0);

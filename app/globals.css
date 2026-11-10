@@ -303,7 +303,7 @@ body { padding-top:0; }
 .hero-membership-benefits .action-icon { color:#e5b634; line-height:1.2; }
 .hero-membership-link { display:inline-flex; gap:.5rem; align-items:center; margin-top:1.5rem; border-bottom:2px solid #e5b634; padding-bottom:.35rem; color:#fff; font-size:.82rem; font-weight:800; transition:color .2s ease,transform .2s ease; }
 .hero-membership-link:hover,.hero-membership-link:focus-visible { color:#efd77f; transform:translateX(3px); }
-@media (min-width:1024px) { .hero-layout { grid-template-columns:minmax(0,1.55fr) minmax(19rem,.45fr); gap:clamp(2.5rem,5vw,5.5rem); } .hero-membership { justify-self:end; } }
+@media (min-width:1200px) { .hero-layout { grid-template-columns:minmax(0,1.55fr) minmax(19rem,.45fr); gap:clamp(2.5rem,5vw,5.5rem); } .hero-membership { justify-self:end; } }
 .site-scroll-stage { position:relative; isolation:isolate; min-height:100vh; }
 .site-scroll-stage main > section:first-child:not(.hero--parallax):not(.not-found-shell) { --page-hero-shift:-20px; position:relative; z-index:2; isolation:isolate; overflow:hidden; }
 .site-scroll-stage main > section:first-child:not(.hero--parallax):not(.not-found-shell)::after { content:''; position:absolute; z-index:1; inset:-18%; pointer-events:none; background:radial-gradient(ellipse at 78% 45%,rgba(36,157,242,.2),transparent 42%),repeating-linear-gradient(128deg,rgba(255,255,255,.025) 0 1px,transparent 1px 26px); opacity:.72; transform:translate3d(0,var(--page-hero-shift,0px),0) scale(1.06); }
@@ -553,12 +553,23 @@ main { overflow:clip; }
   main .gap-14 { gap:2.75rem; }
   .footer-main { gap:2.5rem; }
 }
-@media (min-width:768px) and (max-width:1023px) {
+@media (min-width:768px) and (max-width:1199px) {
   main .text-5xl { font-size:3.1rem; line-height:1.05; }
   main .text-4xl { font-size:2.15rem; line-height:1.15; }
   main .text-3xl { font-size:1.7rem; line-height:1.2; }
   main .text-2xl { font-size:1.35rem; line-height:1.28; }
-  .hero-membership { padding:1.5rem; }
+  .home-main .hero { min-height:100dvh; height:auto; padding-top:6.5rem; padding-bottom:2rem; }
+  .home-main .hero-content { padding-inline:clamp(2rem,4vw,3rem)!important; }
+  .home-main .hero-layout { grid-template-columns:1fr; gap:1.75rem; }
+  .home-hero-title { font-size:clamp(3.4rem,7.3vw,5.2rem); }
+  .home-hero-label { margin-bottom:1.25rem; }
+  .home-hero-description { margin-top:1.25rem; }
+  .home-hero-actions { margin-top:1.25rem; }
+  .hero-membership { width:min(100%,34rem); justify-self:start; padding:1.5rem; }
+  .hero-membership h2 { margin-top:.45rem; font-size:1.75rem; }
+  .hero-membership-intro { max-width:29rem; margin-top:.75rem; font-size:1rem; line-height:1.55; }
+  .hero-membership-benefits { gap:.6rem; margin-top:1rem; padding-top:1rem; font-size:1rem; }
+  .hero-membership-link { margin-top:1.15rem; font-size:.9rem; }
 }
 @media (max-width:767px) {
   .site-header-inner { padding-inline:1rem!important; }

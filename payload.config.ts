@@ -754,7 +754,7 @@ export default buildConfig({
             condition: (_data, siblingData) =>
               siblingData?.heroMediaType === "video",
             description:
-              "Enter an HTTPS MP4 URL or a site path such as /videos/hero.mp4. Desktop playback is disabled when reduced motion is preferred.",
+              "Enter an HTTPS MP4 URL or a site path such as /videos/hero.mp4. Playback is disabled when reduced motion is preferred.",
           },
         },
         ...workflowFields(),
