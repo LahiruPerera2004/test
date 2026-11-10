@@ -16,6 +16,7 @@ export default function ParallaxHero({ image, images = [], mediaType = 'image', 
   const shouldReduceMotion = useReducedMotion();
   const [desktopViewport, setDesktopViewport] = useState(false);
   const [activeSlide, setActiveSlide] = useState(0);
+  const [playingVideo, setPlayingVideo] = useState<string>();
   useEffect(() => {
     const media = window.matchMedia('(min-width: 768px)');
     const updateViewport = () => setDesktopViewport(media.matches);
@@ -60,7 +61,23 @@ export default function ParallaxHero({ image, images = [], mediaType = 'image', 
             ))}
           </div>
         )}
-        {shouldPlayVideo && <video className="hero-video" autoPlay muted loop playsInline preload="metadata" poster={image} aria-hidden="true" tabIndex={-1}><source src={video} type="video/mp4" /></video>}
+        {shouldPlayVideo && (
+          <video
+            className={`hero-video${playingVideo === video ? ' is-playing' : ''}`}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            poster={image}
+            aria-hidden="true"
+            tabIndex={-1}
+            onPlaying={() => setPlayingVideo(video)}
+            onError={() => setPlayingVideo((current) => current === video ? undefined : current)}
+          >
+            <source src={video} type="video/mp4" />
+          </video>
+        )}
       </motion.div>
       <div className="hero-content mx-auto w-full px-5">{children}</div>
     </section>
