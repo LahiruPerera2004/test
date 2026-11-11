@@ -78,10 +78,23 @@ export default async function HomeContent() {
         >
           <div className="hero-layout text-white">
             <div className="home-hero-copy">
-              <p className="home-hero-label">
-                {homepage?.heroLabel ||
-                  "Welcome To the official website of the"}
-              </p>
+              <div
+                className="home-hero-heritage"
+                role="img"
+                aria-label="Royal College Union, established 1891"
+              >
+                <span className="home-hero-heritage-line" aria-hidden="true" />
+                <span className="home-hero-crest" aria-hidden="true">
+                  <img
+                    src="/Logo.png"
+                    alt=""
+                    width={74}
+                    height={100}
+                  />
+                </span>
+                <span className="home-hero-heritage-line" aria-hidden="true" />
+                <span className="home-hero-founded">Est. 1891</span>
+              </div>
               <h1 className="home-hero-title">
                 <span>{heroTitleParts.lead}</span>
                 {heroTitleParts.accent && (
