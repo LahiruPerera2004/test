@@ -4,8 +4,6 @@ import Reveal from '../../../components/Reveal';
 import ActionIcon from '../../../components/ActionIcon';
 import PageHeroBackground from '../../../components/PageHeroBackground';
 
-// Public website route.
-
 export default function AboutContent() {
   return (
     <main>
@@ -19,8 +17,8 @@ export default function AboutContent() {
 <section className="py-20">
 <div className="max-w-5xl mx-auto px-5 text-center">
 <p className="section-label">Our history</p>
-<h2 className="text-4xl md:text-5xl mt-3">A legacy of devotion to Mother Royal.</h2>
-<p className="max-w-3xl mx-auto text-slate-600 leading-8 mt-7">The RCU has played its part in making Royal College what it is today. Playing the roles of past pupil, guardian, parent, friend and sibling, the Union has nurtured the College to become the country’s premier institution in primary and secondary education.</p>
+<h2 className="text-4xl md:text-5xl mt-3">Supporting Royal College since 1891</h2>
+<p className="max-w-3xl mx-auto text-slate-600 leading-8 mt-7">The Royal College Union brings past pupils together to support the College, its students and its wider community.</p>
 </div>
 </section>
 <section className="bg-[#f5f7fa] py-20">
@@ -69,7 +67,7 @@ export default function AboutContent() {
 <div className="max-w-7xl mx-auto px-5">
 <div className="max-w-2xl">
 <p className="section-label">Explore the Union</p>
-<h2 className="text-4xl mt-3">Our people, purpose and governance.</h2>
+<h2 className="text-4xl mt-3">People and governance</h2>
 <p className="mt-4 leading-7 text-slate-600">Learn more about the RCU, its Council and the people who help guide its work.</p>
 </div>
 <div className="mt-10 grid md:grid-cols-2 gap-6">
@@ -85,7 +83,7 @@ export default function AboutContent() {
 <section className="bg-[#062e67] text-white py-16">
 <div className="max-w-5xl mx-auto px-5 text-center">
 <p className="section-label text-[#e5c24a]">Join the Union</p>
-<h2 className="text-4xl mt-3">Be part of the RCU legacy.</h2>
+<h2 className="text-4xl mt-3">Join the Royal College Union</h2>
 <Link className="btn-primary mt-7" href="/member">Join the RCU <ActionIcon name="arrow-right" /></Link>
 </div>
 </section>

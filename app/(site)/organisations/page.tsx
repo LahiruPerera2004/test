@@ -6,8 +6,6 @@ import {
 import ActionIcon from "../../../components/ActionIcon";
 import PageHeroBackground from "../../../components/PageHeroBackground";
 
-// Public website route.
-
 export default function OrganisationsOverviewPage() {
   return (
     <main>
@@ -20,11 +18,10 @@ export default function OrganisationsOverviewPage() {
       </section>
       <section className="bg-[#f5f7fa] py-20">
         <div className="max-w-7xl mx-auto px-5">
-          <p className="section-label">Explore organisations</p>
-          <h2 className="text-4xl mt-3">Every part of the RCU network.</h2>
+          <p className="section-label">Organisations and facilities</p>
+          <h2 className="text-4xl mt-3">The RCU network</h2>
           <p className="max-w-2xl mt-4 leading-7 text-slate-600">
-            Explore ORGACO, the RCU community, and facilities that support the
-            Royal College network.
+            Find ORGACO groups, clubs and facilities connected to Royal College.
           </p>
           <div className="mt-10 grid lg:grid-cols-[1.35fr_.85fr] gap-6">
             <article className="bg-white p-7 border border-slate-100">

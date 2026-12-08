@@ -72,153 +72,139 @@ export default function HomeEditorialShowcase({
 }: HomeEditorialShowcaseProps) {
   return (
     <div className="home-editorial-sequence">
-      <section
-        data-scroll-section="events"
-        className="home-editorial home-editorial--events"
-        aria-labelledby="home-events-title"
-      >
-        <div className="home-editorial-shell home-editorial-shell--events">
-          <Reveal className="home-editorial-media" repeat>
-            <EditorialVisual
-              kind="event"
-              image={event?.image}
-              alt={event ? event.title : "Royal College Union community event"}
-            />
-          </Reveal>
+      {event && (
+        <section
+          data-scroll-section="events"
+          className="home-editorial home-editorial--events"
+          aria-labelledby="home-events-title"
+        >
+          <div className="home-editorial-shell home-editorial-shell--events">
+            <Reveal className="home-editorial-media" repeat>
+              <EditorialVisual
+                kind="event"
+                image={event.image}
+                alt={event.title}
+              />
+            </Reveal>
 
-          <Reveal delay={0.08} className="home-editorial-copy" repeat>
-            <p className="section-label">Events</p>
-            <h2
-              id="home-events-title"
-              className="home-section-heading home-editorial-title"
-            >
-              <span>Conversations</span>{" "}
-              <strong>that move our community.</strong>
-            </h2>
-            <p className="home-editorial-intro">
-              Join reunions, forums and shared experiences that bring Royalists
-              and the wider College community together.
-            </p>
-
-            <div className="home-editorial-card home-editorial-card--dark">
-              <p className="home-editorial-card-label">Upcoming event</p>
-              <h3>{event?.title || "No events published yet."}</h3>
-              <p>
-                {event
-                  ? `${formatEventDate(event)} · ${event.location}`
-                  : "New events will appear here when published."}
+            <Reveal delay={0.08} className="home-editorial-copy" repeat>
+              <p className="section-label">Events</p>
+              <h2
+                id="home-events-title"
+                className="home-section-heading home-editorial-title"
+              >
+                <span>Events for</span>{" "}
+                <strong>Royalists</strong>
+              </h2>
+              <p className="home-editorial-intro">
+                Find reunions, forums and other RCU events.
               </p>
-            </div>
 
-            <Link
-              className={editorialLinkClass}
-              href="/events"
-            >
-              Explore events <ActionIcon name="arrow-right" />
-            </Link>
-          </Reveal>
-        </div>
-      </section>
+              <div className="home-editorial-card home-editorial-card--dark">
+                <p className="home-editorial-card-label">Upcoming event</p>
+                <h3>{event.title}</h3>
+                <p>{formatEventDate(event)} · {event.location}</p>
+              </div>
 
-      <section
-        data-scroll-section="magazine"
-        className="home-editorial home-editorial--publications"
-        aria-labelledby="home-publications-title"
-      >
-        <div className="home-editorial-shell home-editorial-shell--publications">
-          <Reveal className="home-editorial-copy" repeat>
-            <p className="section-label">Publications</p>
-            <h2
-              id="home-publications-title"
-              className="home-section-heading home-editorial-title"
-            >
-              <span>Insight for</span>{" "}
-              <strong>the next generation.</strong>
-            </h2>
-            <p className="home-editorial-intro">
-              Explore magazines, reports and College stories that preserve our
-              shared legacy and keep the Royalist community informed.
-            </p>
+              <Link
+                className={editorialLinkClass}
+                href="/events"
+              >
+                View all events <ActionIcon name="arrow-right" />
+              </Link>
+            </Reveal>
+          </div>
+        </section>
+      )}
 
-            <div className="home-editorial-card home-editorial-card--light">
-              <p className="home-editorial-card-label">Latest publication</p>
-              <h3>{publication?.title || "No publications published yet."}</h3>
-              <p>
-                {publication
-                  ? `Published ${publicationDateFormatter.format(new Date(publication.issueDate))}`
-                  : "New publications will appear here when published."}
+      {publication && (
+        <section
+          data-scroll-section="magazine"
+          className="home-editorial home-editorial--publications"
+          aria-labelledby="home-publications-title"
+        >
+          <div className="home-editorial-shell home-editorial-shell--publications">
+            <Reveal className="home-editorial-copy" repeat>
+              <p className="section-label">Publications</p>
+              <h2
+                id="home-publications-title"
+                className="home-section-heading home-editorial-title"
+              >
+                <span>RCU</span>{" "}
+                <strong>publications</strong>
+              </h2>
+              <p className="home-editorial-intro">
+                Read RCU magazines, reports and stories from Royal College.
               </p>
-            </div>
 
-            <Link className={editorialLinkClass} href="/publications">
-              Explore publications <ActionIcon name="arrow-right" />
-            </Link>
-          </Reveal>
+              <div className="home-editorial-card home-editorial-card--light">
+                <p className="home-editorial-card-label">Latest publication</p>
+                <h3>{publication.title}</h3>
+                <p>Published {publicationDateFormatter.format(new Date(publication.issueDate))}</p>
+              </div>
 
-          <Reveal delay={0.08} className="home-editorial-media" repeat>
-            <EditorialVisual
-              kind="publication"
-              image={publication?.coverImage}
-              alt={
-                publication
-                  ? `${publication.title} cover`
-                  : "Royal College Union publication"
-              }
-            />
-          </Reveal>
-        </div>
-      </section>
+              <Link className={editorialLinkClass} href="/publications">
+                View all publications <ActionIcon name="arrow-right" />
+              </Link>
+            </Reveal>
 
-      <section
-        data-scroll-section="projects"
-        className="home-editorial home-editorial--projects"
-        aria-labelledby="home-projects-title"
-      >
-        <div className="home-editorial-shell home-editorial-shell--projects">
-          <Reveal className="home-editorial-media" repeat>
-            <EditorialVisual
-              kind="project"
-              image={project?.image}
-              alt={project ? project.title : "Royal College Union community project"}
-            />
-          </Reveal>
+            <Reveal delay={0.08} className="home-editorial-media" repeat>
+              <EditorialVisual
+                kind="publication"
+                image={publication.coverImage}
+                alt={`${publication.title} cover`}
+              />
+            </Reveal>
+          </div>
+        </section>
+      )}
 
-          <Reveal delay={0.08} className="home-editorial-copy" repeat>
-            <p className="section-label">Projects</p>
-            <h2
-              id="home-projects-title"
-              className="home-section-heading home-editorial-title"
-            >
-              <span>Purpose that</span>{" "}
-              <strong>builds tomorrow.</strong>
-            </h2>
-            <p className="home-editorial-intro">
-              Discover the initiatives led by Royalists to strengthen the
-              College, serve society and create lasting impact.
-            </p>
+      {project && (
+        <section
+          data-scroll-section="projects"
+          className="home-editorial home-editorial--projects"
+          aria-labelledby="home-projects-title"
+        >
+          <div className="home-editorial-shell home-editorial-shell--projects">
+            <Reveal className="home-editorial-media" repeat>
+              <EditorialVisual
+                kind="project"
+                image={project.image}
+                alt={project.title}
+              />
+            </Reveal>
 
-            <div className="home-editorial-card home-editorial-card--project">
-              <p className="home-editorial-card-label">
-                {project
-                  ? `${projectCategoryLabels[project.category]}${project.projectYear ? ` · ${project.projectYear}` : ""}`
-                  : "Featured project"}
+            <Reveal delay={0.08} className="home-editorial-copy" repeat>
+              <p className="section-label">Projects</p>
+              <h2
+                id="home-projects-title"
+                className="home-section-heading home-editorial-title"
+              >
+                <span>RCU</span>{" "}
+                <strong>projects</strong>
+              </h2>
+              <p className="home-editorial-intro">
+                See how Royalists support the College and the wider community.
               </p>
-              <h3>{project?.title || "No projects published yet."}</h3>
-              <p>
-                {project?.summary ||
-                  "New projects will appear here when published."}
-              </p>
-            </div>
 
-            <Link
-              className={editorialLinkClass}
-              href="/projects"
-            >
-              Explore projects <ActionIcon name="arrow-right" />
-            </Link>
-          </Reveal>
-        </div>
-      </section>
+              <div className="home-editorial-card home-editorial-card--project">
+                <p className="home-editorial-card-label">
+                  {projectCategoryLabels[project.category]}{project.projectYear ? ` · ${project.projectYear}` : ""}
+                </p>
+                <h3>{project.title}</h3>
+                {project.summary && <p>{project.summary}</p>}
+              </div>
+
+              <Link
+                className={editorialLinkClass}
+                href="/projects"
+              >
+                View all projects <ActionIcon name="arrow-right" />
+              </Link>
+            </Reveal>
+          </div>
+        </section>
+      )}
     </div>
   );
 }

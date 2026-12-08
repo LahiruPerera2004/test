@@ -80,7 +80,7 @@ export default async function HomeContent() {
             <div className="home-hero-copy">
               <p className="home-hero-label">
                 {homepage?.heroLabel ||
-                  "Welcome To the official website of the"}
+                  "Royal College alumni association"}
               </p>
               <h1 className="home-hero-title">
                 <span>{heroTitleParts.lead}</span>
@@ -90,37 +90,39 @@ export default async function HomeContent() {
               </h1>
               <p className="home-hero-description">
                 {homepage?.heroText ||
-                  "The Royal College Union (RCU) is the Official Alumni Association of the past pupils of Royal College and was established in 1891. The Union played its part in no small measure to make Royal College what it is today…"}
+                  "Founded in 1891, the Royal College Union brings past pupils together to support Royal College and its students."}
               </p>
               <div className="home-hero-actions">
                 <Link className="home-hero-cta" href="/about">
-                  Discover the Union <ActionIcon name="arrow-right" />
+                  About the Union <ActionIcon name="arrow-right" />
                 </Link>
               </div>
             </div>
             <HeroMembershipCard />
           </div>
         </ParallaxHero>
-        <OfferScrollScene
-          copy={
-            <>
-              <div className="w-full min-w-0 md:w-auto md:flex-1 lg:max-w-5xl">
-                <p className="section-label">Member benefits</p>
-                <h2 className="home-section-heading home-section-heading--single-line mt-2">
-                  <span>RCU Royalty Plus</span>{" "}
-                  <strong>Offers</strong>
-                </h2>
-              </div>
-              <Link
-                href="/services"
-                className="mt-5 inline-flex shrink-0 border-b-2 border-[#e5b634] pb-1 text-sm font-bold text-[#062e67] md:ml-auto md:mt-0"
-              >
-                Explore more offers <ActionIcon name="arrow-right" />
-              </Link>
-            </>
-          }
-          visual={<OffersCarousel offers={offers} />}
-        />
+        {offers.length > 0 && (
+          <OfferScrollScene
+            copy={
+              <>
+                <div className="w-full min-w-0 md:w-auto md:flex-1 lg:max-w-5xl">
+                  <p className="section-label">Member benefits</p>
+                  <h2 className="home-section-heading home-section-heading--single-line mt-2">
+                    <span>RCU Royalty Plus</span>{" "}
+                    <strong>Offers</strong>
+                  </h2>
+                </div>
+                <Link
+                  href="/services"
+                  className="mt-5 inline-flex shrink-0 border-b-2 border-[#e5b634] pb-1 text-sm font-bold text-[#062e67] md:ml-auto md:mt-0"
+                >
+                  View all offers <ActionIcon name="arrow-right" />
+                </Link>
+              </>
+            }
+            visual={<OffersCarousel offers={offers} />}
+          />
+        )}
         {posts.length > 0 && (
           <section
             data-scroll-section="stories"
@@ -131,8 +133,8 @@ export default async function HomeContent() {
                 <div className="min-w-0 flex-1 lg:max-w-5xl">
                   <p className="section-label">News</p>
                   <h2 className="home-section-heading home-section-heading--single-line mt-2">
-                    <span>Royal Stories.</span>{" "}
-                    <strong>Bold Perspectives.</strong>
+                    <span>News from</span>{" "}
+                    <strong>the RCU</strong>
                   </h2>
                 </div>
                 <Link
@@ -199,11 +201,13 @@ export default async function HomeContent() {
           </section>
         )}
 
-        <HomeEditorialShowcase
-          event={featuredEvent}
-          publication={latestEmagazine}
-          project={featuredProject}
-        />
+        {(featuredEvent || latestEmagazine || featuredProject) && (
+          <HomeEditorialShowcase
+            event={featuredEvent}
+            publication={latestEmagazine}
+            project={featuredProject}
+          />
+        )}
 
         {sponsors.length > 0 && (
           <section className="home-sponsors py-14">

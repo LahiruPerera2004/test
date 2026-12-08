@@ -1,15 +1,19 @@
+## Royal College Union website
+
+For first-time setup, production deployment, CMS access, and transfer of database content and uploads, see [HANDOVER.md](HANDOVER.md).
+
 ## Run locally
 
-This is now a Next.js project. Install dependencies and start the development
-server with:
+Set up `.env.local` as described in [HANDOVER.md](HANDOVER.md), then install
+dependencies and start the development server:
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-Open `http://localhost:3000`. Each route now follows the official App Router
-convention, for example `app/about/page.tsx` for `/about`.
+Open `http://localhost:3000`. Public routes live under `app/(site)/`;
+`app/(site)/about/page.tsx` serves `/about`.
 
 Before publishing a change, run `npm.cmd run typecheck` to verify the TypeScript
 codebase.
@@ -19,28 +23,16 @@ execution policy blocks the `npm.ps1` shim.
 
 ### Architecture
 
-The app uses the Next.js App Router, TypeScript `.tsx` route pages, and a local
-Tailwind CSS/PostCSS build. Shared UI lives in `components/`; static assets
-belong in `public/`. The existing visual theme, responsive behavior, remote
-imagery, theme switching, filters, and local-storage membership prototype are
-preserved. Page-motion and animation effects have been removed.
+The app uses the Next.js App Router and Payload CMS. Public pages live in
+`app/(site)/`, the Payload admin in `app/(payload)/`, shared UI in `components/`,
+and content queries in `lib/content.ts`. Static assets live in `public/`.
+The site uses Tailwind CSS, GSAP, and Lenis for its styles and scroll effects.
 
 ## CMS: Payload + MongoDB
 
 The site uses Payload CMS with MongoDB for editable homepage content, news,
-events, Royalty Plus offers, and SERVE gallery items. It retains the existing
-page content until a MongoDB collection contains entries.
+events, Royalty Plus offers, and SERVE gallery items. CMS content is stored in
+MongoDB and is not included in this repository.
 
-1. Install and start MongoDB locally, then copy `.env.example` to `.env.local`.
-2. Keep `MONGODB_URI=mongodb://127.0.0.1:27017/rcu` for a local database, or
-   replace it with your MongoDB Atlas connection string.
-3. Replace `PAYLOAD_SECRET` with a long, unique secret. In PowerShell, generate
-   one with `[Convert]::ToHexString([System.Security.Cryptography.RandomNumberGenerator]::GetBytes(32)).ToLower()`.
-   This is required to secure editor sessions.
-4. Run `npm run dev`, then open `http://localhost:3000/admin`. Create the first
-   administrator account when prompted, then manage the content collections.
-
-Images are stored as image URLs, so you can use a URL from `public/`, your web
-host, or an image CDN. Do not expose `PAYLOAD_SECRET` in browser code or commit
-`.env.local`. In production, use MongoDB Atlas or another persistent MongoDB
-server; the contents of a local MongoDB instance only exist on that machine.
+Gallery uploads are stored in the server's `media/` directory. See
+[HANDOVER.md](HANDOVER.md) for CMS access, publishing, and data transfer.
