@@ -147,7 +147,8 @@ export function assertSameOrigin(request: Request) {
 
 export function clientAddress(request: Request) {
   const candidates = [
-    request.headers.get("cf-connecting-ip"),
+    // Vercel does not set this header, so a visitor could forge it there.
+    process.env.VERCEL ? null : request.headers.get("cf-connecting-ip"),
     request.headers.get("x-real-ip"),
     request.headers.get("x-forwarded-for")?.split(",", 1)[0]?.trim(),
   ];

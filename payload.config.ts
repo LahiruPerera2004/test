@@ -1,9 +1,11 @@
 import { mongooseAdapter } from "@payloadcms/db-mongodb";
+import { vercelBlobStorage } from "@payloadcms/storage-vercel-blob";
 import path from "path";
 import {
   buildConfig,
   type Field,
   type PayloadRequest,
+  APIError,
   type Where,
 } from "payload";
 import { fileURLToPath } from "url";
@@ -335,6 +337,40 @@ const enforceUserRoleBoundary = ({
 const preventInactiveLogin = ({ user }: { user: CmsUser }) => {
   if (user.active === false) throw new Error("Unable to log in.");
 };
+const protectPrivilegedDelete = async ({
+  id,
+  req,
+}: {
+  id: number | string;
+  req: PayloadRequest;
+}) => {
+  const target = (await req.payload.findByID({
+    collection: "users",
+    id,
+    overrideAccess: true,
+    req,
+  })) as unknown as CmsUser;
+  if (target.role !== "super_admin" && target.role !== "admin") return;
+  if (currentUser(req)?.role !== "super_admin") {
+    throw new APIError("Only a Super Admin can delete this account.", 403);
+  }
+  if (target.role !== "super_admin") return;
+  const { totalDocs } = await req.payload.count({
+    collection: "users",
+    overrideAccess: true,
+    req,
+    where: {
+      and: [
+        { role: { equals: "super_admin" } },
+        { active: { not_equals: false } },
+        { id: { not_equals: id } },
+      ],
+    },
+  });
+  if (totalDocs === 0) {
+    throw new APIError("You cannot delete the last active Super Admin.", 403);
+  }
+};
 const documentTitle = (doc: Record<string, unknown>) => {
   for (const key of ["title", "displayName", "name", "slug"]) {
     if (typeof doc[key] === "string" && doc[key].trim())
@@ -644,6 +680,14 @@ const councilPageFields = (): Field[] => [
 ];
 
 export default buildConfig({
+  plugins: [
+    vercelBlobStorage({
+      enabled: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
+      collections: { media: true },
+      token: process.env.BLOB_READ_WRITE_TOKEN,
+      clientUploads: true,
+    }),
+  ],
   auth: { jwtOrder: ["cookie"] },
   cookiePrefix: "rcu",
   cors: serverURL ? [serverURL] : [],
@@ -787,6 +831,7 @@ export default buildConfig({
       hooks: {
         beforeChange: [enforceUserRoleBoundary],
         beforeLogin: [preventInactiveLogin],
+        beforeDelete: [protectPrivilegedDelete],
       },
       fields: [
         { name: "name", type: "text", required: true, maxLength: 120 },
