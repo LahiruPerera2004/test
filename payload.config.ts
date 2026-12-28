@@ -1161,7 +1161,7 @@ export default buildConfig({
         defaultColumns: ["alt", "filename", "updatedAt"],
         description: "Managed through Gallery folders.",
       },
-      access: editorialAccess,
+      access: { ...editorialAccess, read: () => true },
       hooks: { beforeValidate: [validateMediaUpload] },
       upload: {
         staticDir: path.resolve(dirname, "media"),
